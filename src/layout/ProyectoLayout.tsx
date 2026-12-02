@@ -1,0 +1,187 @@
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
+import { useMenu } from './useMenu';
+import { useCargarProyecto, ProyectoProvider } from '../proyectos/proyecto';
+import { useSesion } from '../auth/sesion';
+import { nombreRol } from '../lib/formato';
+import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
+import { Logo } from '../ui/Logo';
+import { EstadoConexion, FranjaSinConexion } from './BarraSuperior';
+import { MenuRegistrar, accionesRegistro } from './MenuRegistrar';
+import { usePorRevisar } from '../movimientos/usePorRevisar';
+import { useComprasPorDecidir } from '../urgentes/ComprasUrgentes';
+import { useRequisicionesPorAtender } from '../requisiciones/comun';
+import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+
+// Solo se muestran las secciones ya construidas: nada de enlaces a pantallas vacías.
+const SECCIONES = [
+  { ruta: 'inicio', nombre: 'Inicio', icono: 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6' },
+  { ruta: 'inventario', nombre: 'Inventario', icono: 'M4 7h16M4 7v12h16V7M4 7l2-3h12l2 3M9 11h6' },
+  { ruta: 'movimientos', nombre: 'Movimientos', icono: 'M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3' },
+  { ruta: 'requisiciones', nombre: 'Requisiciones', icono: 'M9 4h6l1 2h3v15H5V6h3zM9 4v3h6V4M8 11h8M8 15h5' },
+  { ruta: 'compras-urgentes', nombre: 'Compras urgentes', icono: 'M5 6h15l-2 8H7L5 3H2M9 20a1 1 0 100-2 1 1 0 000 2zM17 20a1 1 0 100-2 1 1 0 000 2z' },
+  { ruta: 'reportes', nombre: 'Reportes', icono: 'M4 20h16M7 16v-5M12 16V6M17 16v-8' },
+  { ruta: 'equipo', nombre: 'Equipo', icono: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6' },
+] as { ruta: string; nombre: string; icono: string }[];
+
+const ICONO_USUARIOS = 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0';
+
+// En celular caben cuatro secciones y «＋ Registrar»; el resto va en «Más».
+const EN_BARRA = ['inicio', 'inventario', 'movimientos'];
+
+/** Menú «Más» de la barra inferior (celular): secciones restantes, cambiar de proyecto y salir. */
+function MenuMas({ contadores, salir, esAdmin }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean }) {
+  const { abierto, setAbierto, caja } = useMenu<HTMLDivElement>();
+  const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta));
+  const total = resto.reduce((n, s) => n + (contadores[s.ruta] ?? 0), 0);
+  // «Más» se resalta si estás en una de sus secciones.
+  const { pathname } = useLocation();
+  const activo = resto.some((s) => pathname.includes(`/${s.ruta}`));
+  return (
+    <div ref={caja} className="relative">
+      <button type="button" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)}
+        className={`relative grid w-full justify-items-center gap-0.5 py-2 text-xs ${activo || abierto ? 'font-semibold text-tinta' : 'text-tenue'}`}>
+        <Icono d="M5 13a1 1 0 100-2 1 1 0 000 2zM12 13a1 1 0 100-2 1 1 0 000 2zM19 13a1 1 0 100-2 1 1 0 000 2z" />Más
+        <span className="absolute right-[calc(50%-1.6rem)] top-1"><Contador n={total} /></span>
+      </button>
+      {abierto && (
+        <ul className="tarjeta absolute bottom-full right-2 z-40 mb-2 grid w-60 gap-0.5 p-1 shadow-lg">
+          {resto.map((s) => (
+            <li key={s.ruta}>
+              <NavLink to={s.ruta} className={({ isActive }) => `flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave ${isActive ? 'font-semibold' : ''}`}>
+                <Icono d={s.icono} /><span className="flex-1">{s.nombre}</span><Contador n={contadores[s.ruta]} />
+              </NavLink>
+            </li>
+          ))}
+          <li className="my-1 border-t border-linea" aria-hidden="true" />
+          {esAdmin && <li><Link to="/admin/usuarios" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_USUARIOS} />Usuarios</Link></li>}
+          <li><Link to="/" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d="M4 7h16M4 12h16M4 17h10" />Cambiar de proyecto</Link></li>
+          <li><button type="button" className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-tenue hover:bg-suave" onClick={salir}><Icono d="M15 12H4M8 8l-4 4 4 4M13 4h6v16h-6" />Salir</button></li>
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Número pequeño junto a una sección (p. ej. entradas por revisar). */
+function Contador({ n }: { n: number | undefined }) {
+  if (!n) return null;
+  return (
+    <span className="min-w-5 rounded-full bg-alerta px-1.5 text-center text-xs font-bold leading-5 text-white" aria-label={`${n} por revisar`}>
+      {n}
+    </span>
+  );
+}
+
+function Icono({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function ProyectoLayout() {
+  const { proyectoId } = useParams();
+  const { perfil, salir } = useSesion();
+  const consulta = useCargarProyecto(proyectoId);
+  const p0 = consulta.data;
+  // El contador de «por revisar» lo ve quien puede revisar: el gerente (o el admin).
+  const veRevisiones = !!p0 && (p0.permisos.esAdmin || p0.permisos.rol === 'gerente');
+  const porRevisar = usePorRevisar(p0?.id ?? '', veRevisiones);
+  const porDecidir = useComprasPorDecidir(p0 ?? undefined, perfil?.id);
+  const porAtender = useRequisicionesPorAtender(p0 ?? undefined);
+  // Si el admin cambia el equipo (roles o permisos), se vuelve a leer todo lo que está en pantalla:
+  // p. ej. al quitar «ver costos», los montos desaparecen sin recargar.
+  useCambiosEnVivo(p0?.id, ['proyecto_miembros'], [[]]);
+  const contadores: Record<string, number | undefined> = {
+    movimientos: veRevisiones ? porRevisar.data : undefined,
+    requisiciones: porAtender.data,
+    'compras-urgentes': porDecidir.data,
+  };
+
+  if (consulta.isPending) return <Cargando pantallaCompleta />;
+  if (consulta.isError) return <div className="p-6"><ErrorDeCarga error={consulta.error} reintentar={() => void consulta.refetch()} /></div>;
+  if (!consulta.data) {
+    return (
+      <main className="mx-auto grid max-w-md gap-4 p-6">
+        <Vacio titulo="Proyecto no disponible">No existe o no tienes acceso a él.</Vacio>
+        <Link to="/" className="boton">Ver mis proyectos</Link>
+      </main>
+    );
+  }
+  const p = consulta.data;
+  const rol = p.permisos.rol ? nombreRol(p.permisos.rol) : p.permisos.esAdmin ? 'Administrador' : '';
+
+  return (
+    <ProyectoProvider proyecto={p}>
+      <FranjaSinConexion />
+      <div className="md:grid md:min-h-dvh md:grid-cols-[15rem_minmax(0,1fr)]">
+        {/* Menú lateral (PC) */}
+        <aside className="hidden border-r border-linea bg-suave md:flex md:flex-col md:gap-1 md:p-3">
+          <Link to="/" className="mb-3 flex items-center gap-2 px-2 py-1 font-bold"><Logo className="h-7 w-7" />Inventario</Link>
+          <Link to="/" className="tarjeta mb-3 grid gap-0.5 px-3 py-2 hover:border-tinta" title="Cambiar de proyecto">
+            <span className="text-sm font-semibold leading-tight">{p.nombre}</span>
+            <span className="text-xs text-tenue">Encargado: {p.encargado ?? 'residente'}</span>
+            <span className="text-xs text-tenue">Cambiar de proyecto ▾</span>
+          </Link>
+          <MenuRegistrar proyecto={p} variante="lateral" />
+          {SECCIONES.map((s) => (
+            <NavLink
+              key={s.ruta}
+              to={s.ruta}
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-md px-3 py-2 text-sm ${isActive ? 'bg-superficie font-semibold text-tinta shadow-[inset_3px_0_0_var(--color-acento)]' : 'text-tenue hover:text-tinta'}`
+              }
+            >
+              <Icono d={s.icono} /><span className="flex-1">{s.nombre}</span><Contador n={contadores[s.ruta]} />
+            </NavLink>
+          ))}
+          <div className="mt-auto grid gap-2 border-t border-linea px-2 pt-3 text-sm">
+            <span className="font-medium">{perfil?.nombre}</span>
+            {rol && <span className="text-xs text-tenue">{rol} en este proyecto</span>}
+            <EstadoConexion />
+            {p.permisos.esAdmin && <Link to="/admin/usuarios" className="justify-self-start text-tenue hover:text-tinta">Administrar usuarios</Link>}
+            <button className="justify-self-start text-tenue hover:text-tinta" onClick={() => void salir()}>Salir</button>
+          </div>
+        </aside>
+
+        <div className="flex min-h-dvh min-w-0 flex-col">
+          {/* Encabezado (celular) */}
+          <header className="sticky top-0 z-20 border-b border-linea bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+            <div className="flex items-center justify-between gap-3 px-4 py-2">
+              <Link to="/" className="min-w-0">
+                <p className="truncate font-semibold leading-tight">{p.nombre}</p>
+                <p className="truncate text-xs text-tenue">Encargado: {p.encargado ?? 'residente'} · cambiar ▾</p>
+              </Link>
+              <EstadoConexion />
+            </div>
+          </header>
+
+          {p.estado === 'archivado' && (
+            <div className="border-b border-linea bg-suave px-4 py-2 text-sm text-tenue">
+              <Pill>Archivado</Pill> Este proyecto solo se puede consultar.
+            </div>
+          )}
+
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 md:pb-8">
+            <Outlet />
+          </main>
+
+          {/* Barra inferior (celular) */}
+          <nav className={`sticky bottom-0 z-20 grid ${accionesRegistro(p).length > 0 ? 'grid-cols-5' : 'grid-cols-4'} border-t border-linea bg-superficie pb-[env(safe-area-inset-bottom)] md:hidden`} aria-label="Secciones">
+            {SECCIONES.filter((s) => EN_BARRA.includes(s.ruta)).map((s, i) => (
+              <div key={s.ruta} className="contents">
+                {i === 2 && <MenuRegistrar proyecto={p} variante="barra" />}
+                <NavLink to={s.ruta} className={({ isActive }) => `relative grid justify-items-center gap-0.5 py-2 text-xs ${isActive ? 'font-semibold text-tinta' : 'text-tenue'}`}>
+                  <Icono d={s.icono} />{s.nombre}
+                  <span className="absolute right-[calc(50%-1.6rem)] top-1"><Contador n={contadores[s.ruta]} /></span>
+                </NavLink>
+              </div>
+            ))}
+            <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} />
+          </nav>
+        </div>
+      </div>
+    </ProyectoProvider>
+  );
+}

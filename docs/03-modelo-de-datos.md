@@ -1,0 +1,296 @@
+# Etapa 3 · Modelo de datos
+
+Sistema de inventarios por proyecto para la empresa. Base: Supabase (PostgreSQL).
+El SQL completo está en `supabase/migrations/` (5 archivos, se aplican en orden) y las pruebas en `pruebas/`.
+
+## Diagrama entidad-relación
+
+Para que se lea mejor, no se dibujan las columnas que apuntan a `perfiles` como autor (`registrado_por`, `creado_por`, `decidido_por`, etc.).
+
+```mermaid
+erDiagram
+  perfiles ||--o{ proyecto_miembros : "tiene rol en"
+  proyectos ||--o{ proyecto_miembros : "equipo"
+  proyectos ||--o| presupuestos : "presupuesto"
+  perfiles |o--o{ proyectos : "encargado de bodega"
+
+  unidades ||--o{ materiales : "unidad base"
+  materiales ||--o{ material_unidades : "unidades alternas"
+  materiales ||--o{ material_proveedores : "SKU y precio de lista"
+  proveedores ||--o{ material_proveedores : ""
+
+  proyectos ||--o{ requisiciones : ""
+  requisiciones ||--|{ requisicion_lineas : ""
+  requisicion_lineas ||--o| requisicion_precios : "precio negociado"
+  proveedores |o--o{ requisiciones : "orden de compra"
+
+  proyectos ||--o{ compras_urgentes : ""
+  compras_urgentes ||--|{ compra_urgente_lineas : ""
+
+  proyectos ||--o{ movimientos : "kardex"
+  movimientos ||--|{ movimiento_lineas : ""
+  movimiento_lineas ||--|| movimiento_lineas_costo : "costo"
+  movimiento_lineas ||--o| valorizaciones : "costo real posterior"
+  movimientos |o--o| movimientos : "revierte a"
+  movimientos ||--o| revisiones_entrada : "revisión del gerente"
+  requisiciones |o--o{ movimientos : "se recibe en"
+  compras_urgentes |o--o| movimientos : "genera"
+  requisicion_lineas |o--o{ movimiento_lineas : "recibida en"
+
+  proyectos ||--o{ saldos : ""
+  materiales ||--o{ saldos : ""
+  saldos ||--|| saldos_costo : "valor"
+
+  proyectos |o--o{ herramientas : "ubicación actual"
+  herramientas ||--o{ prestamos : ""
+  prestamos ||--o| devoluciones : ""
+  herramientas ||--o{ herramienta_cambios : "estado y traslados"
+
+  perfiles {
+    uuid id PK "= auth.users.id"
+    text nombre
+    text correo
+    bool es_admin
+    bool activo
+  }
+  proyectos {
+    uuid id PK
+    text codigo UK
+    text nombre
+    estado_proyecto estado "activo | archivado"
+    uuid encargado_bodega_id FK
+  }
+  proyecto_miembros {
+    uuid proyecto_id PK
+    uuid usuario_id PK
+    rol_proyecto rol
+    bool ver_costos
+    bool compras_urgentes
+    bool ajustes
+    bool aprobar_requisiciones
+    bool exportar
+  }
+  presupuestos {
+    uuid proyecto_id PK
+    numeric monto_usd
+  }
+  unidades {
+    text codigo PK "m, u, rollo, caja"
+    tipo_unidad tipo
+  }
+  materiales {
+    uuid id PK
+    text codigo UK
+    text descripcion
+    text categoria
+    text unidad_base FK
+    numeric stock_minimo
+  }
+  material_unidades {
+    uuid material_id PK
+    text unidad PK
+    numeric factor "1 unidad = factor x base"
+  }
+  proveedores {
+    uuid id PK
+    text nombre
+    tipo_proveedor tipo
+    text nit
+  }
+  material_proveedores {
+    uuid material_id FK
+    uuid proveedor_id FK
+    text sku
+    numeric precio_lista "solo referencia"
+  }
+  requisiciones {
+    uuid id PK
+    bigint numero
+    estado_requisicion estado
+    text numero_oc
+    uuid proveedor_id FK
+  }
+  requisicion_lineas {
+    uuid id PK
+    uuid material_id FK
+    numeric cantidad
+    text unidad
+    numeric cantidad_base
+    numeric cantidad_comprada_base
+  }
+  requisicion_precios {
+    uuid linea_id PK
+    numeric precio_unitario_base
+  }
+  compras_urgentes {
+    uuid id PK
+    estado_compra_urgente estado
+    uuid comprado_por FK
+    text motivo
+    numeric total_usd
+    text comprobante_ruta
+  }
+  compra_urgente_lineas {
+    uuid id PK
+    uuid material_id FK
+    numeric cantidad
+    numeric costo_unitario
+  }
+  movimientos {
+    uuid id PK
+    bigint numero
+    tipo_movimiento tipo
+    timestamptz fecha
+    uuid proveedor_id FK
+    text documento_numero
+    text numero_oc
+    uuid persona_usuario_id FK "quien retira"
+    text destino "para qué"
+    text comprobante_ruta
+    bool requiere_revision
+    uuid movimiento_revertido_id FK
+  }
+  movimiento_lineas {
+    uuid id PK
+    uuid material_id FK
+    numeric cantidad
+    text unidad
+    numeric factor
+    numeric delta_base "+ suma, - resta"
+  }
+  movimiento_lineas_costo {
+    uuid linea_id PK
+    numeric costo_unitario_base
+    numeric valor
+    bool costo_estimado
+  }
+  valorizaciones {
+    uuid linea_id UK
+    numeric costo_nuevo
+    numeric delta_valor
+    text aplicado_a "existencia | consumo"
+  }
+  revisiones_entrada {
+    uuid movimiento_id PK
+    text comentario
+  }
+  saldos {
+    uuid proyecto_id PK
+    uuid material_id PK
+    numeric cantidad "CHECK >= 0"
+  }
+  saldos_costo {
+    uuid proyecto_id PK
+    uuid material_id PK
+    numeric valor
+    numeric costo_promedio
+  }
+  herramientas {
+    uuid id PK
+    text codigo UK "va en el QR"
+    text serie
+    estado_herramienta estado
+    uuid proyecto_id FK "null = bodega de la empresa"
+  }
+  prestamos {
+    uuid id PK
+    uuid responsable_usuario_id FK
+    timestamptz entregado_en
+    date devolver_antes_de
+  }
+  devoluciones {
+    uuid prestamo_id UK
+    timestamptz devuelto_en
+    condicion_herramienta condicion
+  }
+  herramienta_cambios {
+    uuid herramienta_id FK
+    estado_herramienta de_estado
+    estado_herramienta a_estado
+    text motivo
+  }
+  bitacora {
+    bigint id PK
+    uuid usuario_id
+    text accion
+    text tabla
+    jsonb antes
+    jsonb despues
+    text dispositivo
+  }
+```
+
+## Cómo funciona el stock
+
+- **El stock se calcula a partir de los movimientos.** Cada movimiento (entrada, salida, ajuste...) tiene líneas con `delta_base`: positivo suma y negativo resta, siempre en la unidad base. La tabla `saldos` guarda el total actual para que las consultas sean rápidas, y solo la modifican las funciones.
+- **El stock nunca queda negativo**, ni con dos personas despachando al mismo tiempo:
+  1. La función bloquea la fila del saldo (`FOR UPDATE`). Si dos salidas del mismo material llegan juntas, la segunda espera a que termine la primera y entonces ve el saldo real.
+  2. Si el saldo quedaría negativo, la función cancela toda la operación.
+  3. `saldos` tiene `CHECK (cantidad >= 0)` como segunda barrera.
+  4. Las líneas se procesan ordenadas por material, para que dos operaciones no se bloqueen entre sí.
+- **Nada se edita ni se borra.** Las tablas de movimientos, costos, préstamos y bitácora tienen un trigger que rechaza `UPDATE`, `DELETE` y `TRUNCATE`, incluso al administrador de la base. Un error se corrige con un ajuste o con `revertir_movimiento`, que registra el movimiento inverso con su motivo.
+
+## Cómo funcionan los costos
+
+- **Método: costo promedio ponderado por material y por proyecto.** Una entrada suma cantidad y valor. Una salida se valoriza al promedio de ese momento y guarda ese costo en su línea, para que el reporte no cambie después.
+- **De dónde sale el costo de una entrada:**
+  1. Si viene de una requisición, toma el precio negociado que Compras registró en la orden de compra.
+  2. Si quien registra puede ver costos, puede escribirlo.
+  3. Si no hay costo, la línea queda como **costo estimado** (al promedio actual) y Compras registra después el costo real con `valorizar_linea`, sin editar el movimiento.
+- **Reporte por proyecto** (`v_costos_proyecto`): recibido, consumido, trasladado, ajustes y existencia, en USD y contra el presupuesto. Se cumple *existencia ≈ recibido − consumido − trasladado + ajustes*; puede haber diferencias de centavos por redondeo cuando un saldo llega a cero.
+- **Consumido** = salidas a obra − devoluciones. El sobrante que sale del proyecto al cerrarlo se registra como **traslado** y no cuenta como consumo.
+- **Costos ocultos:** van en tablas aparte (`*_costo`, `requisicion_precios`, `presupuestos`, `valorizaciones`) que solo ve quien tiene el permiso "ver costos". Quien no lo tiene ve las cantidades, pero las vistas de costos le salen vacías.
+
+## Funciones que llama la app
+
+| Función | Quién puede |
+|---|---|
+| `registrar_entrada` | Bodeguero o residente |
+| `registrar_carga_inicial` | Bodeguero, residente, gerente o admin |
+| `registrar_salida`, `registrar_devolucion`, `registrar_traslado` | Bodeguero o residente |
+| `registrar_ajuste`, `revertir_movimiento` | Quien tenga el permiso "ajustes" |
+| `revisar_entrada` | Gerente del proyecto |
+| `valorizar_linea` | Compras con permiso "ver costos" |
+| `registrar_compra_urgente` | Quien tenga el permiso "compras urgentes" |
+| `decidir_compra_urgente` | Bodeguero o residente (confirma) o gerente (aprueba); nunca quien compró |
+| `enviar_requisicion` | Autor (residente o supervisor) |
+| `decidir_requisicion` | Solo Compras con permiso "aprobar requisiciones"; ni el admin |
+| `marcar_requisicion_comprada` | Compras |
+| `prestar_herramienta`, `devolver_herramienta` | Bodeguero o residente |
+| `cambiar_herramienta` | Bodega o gerencia del proyecto de origen y de destino |
+| `archivar_proyecto` | Gerente o admin, sin existencia, herramientas ni compras pendientes |
+| `reabrir_proyecto` | Admin, con motivo |
+| `admin_actualizar_usuario` | Admin; no puede desactivarse a sí mismo |
+| `admin_listar_usuarios` | Admin; agrega de Auth si la invitación está pendiente y el último ingreso |
+| `soy_admin` | Cualquiera; la usa la Edge Function `admin-usuarios` antes de usar la clave de servidor |
+
+Además, si alguien deja el proyecto o cambia a un rol que no es de bodega, deja de ser el encargado de bodega (trigger `liberar_encargado`).
+
+Todas revisan que el usuario esté activo y que el proyecto esté activo; un proyecto archivado solo se consulta.
+
+## Seguridad (resumen)
+
+- **RLS en todas las tablas.** Quien no está asignado a un proyecto no lo ve ni ve nada de él, fotos incluidas.
+- **Usuarios desactivados:** RLS revisa `perfiles.activo` en cada consulta, así que un usuario desactivado deja de ver datos al instante, aunque su sesión siga abierta.
+- **2FA del administrador:** si el administrador activó la verificación en dos pasos, sus poderes de administrador solo valen en una sesión verificada (`aal2`).
+- **Funciones auxiliares** en el esquema `interno`, que la API no expone. Las piezas que escriben stock no las puede ejecutar ni un usuario autenticado.
+- **Escrituras directas limitadas por columna.** Por ejemplo, nadie cambia `estado`, `es_admin` o `saldos` con un `UPDATE`; eso solo pasa por las funciones.
+- **Bitácora automática** con usuario, fecha, valores antes y después, y navegador. La ve el admin completa y el gerente la de sus proyectos.
+- **Fotos:** bucket privado `comprobantes`, máximo 1 MB por foto, solo imágenes. La ruta es `<proyecto_id>/...`, y solo se sube a proyectos activos propios. No se pueden cambiar ni borrar.
+
+## Pruebas realizadas
+
+`bash pruebas/correr_pruebas.sh` crea un PostgreSQL 17 desechable con Docker, simula lo mínimo de Supabase (`pruebas/00_stub_supabase.sql`), aplica todas las migraciones y corre:
+
+- **93 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, y usuarios y equipos (solo el admin lista y asigna, encargado de bodega).
+- **Dos salidas simultáneas de 200 m sobre 270 m:** la segunda esperó, vio 70 m y fue rechazada.
+
+**Pendiente:** probar contra un proyecto real de Supabase (Auth, Storage y Realtime de verdad) en la etapa 8.
+
+## Decisiones y límites conocidos
+
+- **Herramientas:** el valor de referencia es visible para todo el proyecto (no es costo de material).
+- **Compras urgentes:** el detalle con costos lo ven quien compró, bodega, gerencia y Compras (el monto ya aparece en la foto del recibo).
+- **Diferencias con la OC:** cualquier diferencia contra lo pendiente de la orden de compra marca la entrada para revisión. Una entrega parcial también se marca; el gerente la revisa con un comentario.
+- **Valorizaciones:** si al registrar el costo real todavía hay existencia, la diferencia ajusta su valor; si ya no hay, se suma al consumo. Es una aproximación aceptable para la demo.
+- **Respaldos:** `pg_dump` no incluye las fotos de Storage (ver arquitectura).

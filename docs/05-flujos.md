@@ -1,0 +1,197 @@
+# Etapa 5 · Flujos
+
+Los seis flujos siguen las funciones y reglas de la base de datos de la Etapa 3. En cada diagrama:
+
+- Los pasos con doble borde (`[[ ]]`) son la llamada a la función de la base. Ahí se validan permisos y datos, todo en una sola transacción: o se guarda completo o no se guarda nada.
+- Al confirmarse un registro, **Realtime** actualiza al instante las pantallas abiertas de las demás personas del proyecto.
+
+## Reglas que aplican a todos los flujos
+
+- **Sin conexión no se registra.** La app muestra «Sin conexión» y desactiva los botones de guardar. Tampoco guarda nada en el teléfono para enviarlo después.
+- **Proyecto archivado = solo consulta.** Ningún flujo de registro funciona en un proyecto archivado.
+- **Las fotos se suben antes de guardar.** La app comprime la foto en el teléfono (~150 KB), la sube a la carpeta privada del proyecto y después llama a la función con la ruta. Si la función rechaza el registro, la foto queda guardada sin usarse. No se puede borrar desde la app, y es un caso raro que ocupa muy poco.
+- **Quién, cuándo y desde qué navegador lo pone la base**, no la persona: `auth.uid()`, `now()` y la bitácora.
+
+---
+
+## 1. Entrada de material
+
+```mermaid
+flowchart TD
+  A([Llega material a la obra]) --> B[Bodeguero o residente abre «Nueva entrada»]
+  B --> C{¿Viene de una requisición<br/>ya comprada?}
+  C -- Sí --> D[Elige la requisición:<br/>se cargan OC, proveedor y lo pendiente]
+  C -- No --> E[Elige proveedor y escribe<br/>N.º de factura, CCF u OC]
+  D --> F[Confirma cantidades recibidas<br/>y la unidad: rollo, caja, m...]
+  E --> F
+  F --> G[Toma la foto de la factura]
+  G --> H[[registrar_entrada]]
+  H --> I{¿Permiso, proyecto activo,<br/>foto y unidades válidas?}
+  I -- No --> I1[Mensaje claro del error<br/>no se guarda nada]
+  I -- Sí --> J{¿Cada cantidad = lo pendiente<br/>de la orden de compra?}
+  J -- No --> K[Se guarda marcada<br/>«Requiere revisión»]
+  J -- Sí --> L[Se guarda normal]
+  K --> M[Convierte a unidad base<br/>y suma al stock]
+  L --> M
+  M --> N{¿De dónde sale el costo?}
+  N -- Precio de la OC --> P[Costo real]
+  N -- Lo escribe quien ve costos --> P
+  N -- Nadie lo sabe --> Q[Costo estimado:<br/>Compras registra el real después]
+  P --> R{¿Ya no falta nada de la OC?}
+  Q --> R
+  R -- Sí --> S([Requisición «recibida»])
+  R -- No --> T([Requisición sigue «comprada»])
+  K -.-> U[El gerente ve la alerta,<br/>revisa y deja un comentario]
+```
+
+| | |
+|---|---|
+| **Datos** | Proveedor, tipo y número de documento u OC, foto de la factura y líneas (material, cantidad, unidad y, si ve costos, costo unitario). |
+| **Validaciones en la base** | Rol Bodeguero o Residente. Foto en la carpeta del proyecto. Proveedor obligatorio. Unidades configuradas para cada material. Cantidades mayores que 0. |
+| **Revisión** | Marca la entrada si una cantidad no coincide con lo pendiente o si llega un material que no venía en la OC. Una entrega parcial también se marca: el gerente la revisa con un comentario y la alerta desaparece. |
+| **Corrección** | Si se registró mal, quien tiene el permiso de ajustes la revierte con un motivo. Si la entrada era de una OC, la requisición vuelve a «comprada». |
+
+---
+
+## 2. Compra urgente en ferretería
+
+```mermaid
+flowchart TD
+  A([Falta material crítico en la obra]) --> B[Alguien con el permiso<br/>«compras urgentes» compra en ferretería]
+  B --> C[Registra: qué compró, cantidades,<br/>costo de cada cosa, total, para qué<br/>y foto del recibo]
+  C --> D[[registrar_compra_urgente]]
+  D --> E([Estado: PENDIENTE<br/>todavía no suma al inventario])
+  E --> F{¿Quién la revisa?}
+  F -- Bodeguero o residente --> G{¿Recibió el material?}
+  F -- Gerente --> H{¿La aprueba?}
+  G -- Sí --> I[[decidir_compra_urgente: aceptar]]
+  H -- Sí --> I
+  G -- No --> J[[decidir_compra_urgente: rechazar<br/>con motivo obligatorio]]
+  H -- No --> J
+  I --> K{¿Quien decide es<br/>quien compró?}
+  K -- Sí --> K1[Rechazado:<br/>nadie confirma su propia compra]
+  K -- No --> L[CONFIRMADA si fue bodega<br/>APROBADA si fue el gerente]
+  L --> M([Suma al stock al costo del recibo<br/>y queda en el kardex])
+  J --> N([RECHAZADA: no suma nada])
+```
+
+| | |
+|---|---|
+| **Quién registra** | Cualquier persona del proyecto con el permiso «compras urgentes» (nunca Solo lectura). |
+| **Quién decide** | Bodeguero o residente confirman; gerente o admin aprueban. Basta una de las dos. |
+| **Control clave** | Quien hizo la compra no puede confirmarla ni aprobarla, aunque tenga el rol (excepto el admin). |
+| **Costo** | El de cada línea según el recibo: sube el costo promedio del material si la compra fue más cara (como en el Anexo A de la propuesta). |
+
+---
+
+## 3. Salida de material
+
+```mermaid
+flowchart TD
+  A([Un técnico pide material en bodega]) --> B[Bodeguero o residente abre «Nueva salida»]
+  B --> C[Agrega materiales: la pantalla<br/>muestra lo disponible en tiempo real]
+  C --> D[Indica quién retira: un usuario<br/>o el nombre si no tiene cuenta]
+  D --> E[Indica para qué y, si quiere,<br/>nivel, local o circuito]
+  E --> F[[registrar_salida]]
+  F --> G[Bloquea el saldo de cada material]
+  G --> H{¿Alcanza el stock?}
+  H -- No --> I[«Stock insuficiente: hay X m<br/>y se intenta sacar Y m»<br/>no se guarda nada]
+  H -- Sí --> J[Resta del stock y valoriza<br/>al costo promedio del momento]
+  J --> K([Salida en el kardex y saldo<br/>actualizado en todas las pantallas])
+```
+
+**Dos salidas al mismo tiempo:** la segunda espera a que termine la primera y entonces ve el saldo real. Si ya no alcanza, se rechaza. Está probado con dos sesiones simultáneas: 200 m + 200 m sobre 270 m dejan la segunda rechazada y el saldo en 70 m.
+
+**Flujos hermanos** (misma pantalla, otra opción):
+- **Devolución de obra:** material que regresa a bodega. Suma al stock y descuenta del consumo.
+- **Traslado de sobrante:** material que sale del proyecto (a la bodega de la empresa o a otro proyecto). Resta, exige motivo y **no** cuenta como consumo.
+- **Ajuste:** corrección por conteo o merma. Suma o resta, exige motivo y requiere el permiso de ajustes.
+
+---
+
+## 4. Requisición
+
+```mermaid
+stateDiagram-v2
+  [*] --> Borrador: residente o supervisor la crea
+  Borrador --> Borrador: edita líneas (solo su autor)
+  Borrador --> [*]: la borra (solo en borrador)
+  Borrador --> Enviada: enviar_requisicion
+  Enviada --> Aprobada: Compras aprueba
+  Enviada --> Rechazada: Compras rechaza con motivo
+  Aprobada --> Comprada: Compras registra OC, proveedor, cantidades y precios
+  Comprada --> Comprada: entrada parcial
+  Comprada --> Recibida: entrada que completa la OC
+  Recibida --> Comprada: se revierte una entrada
+  Rechazada --> [*]
+  Recibida --> [*]
+```
+
+| Paso | Quién | Qué se guarda |
+|---|---|---|
+| Crear y editar | Residente o supervisor (rol Residente) | Título, fecha en que se necesita, materiales, cantidades y unidad. |
+| Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
+| Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
+| Comprar | Compras | Número de OC, proveedor, cantidad comprada y precio negociado por línea (los precios solo los ve quien ve costos). |
+| Recibir | Bodeguero o residente, con una entrada ligada a la requisición | El estado pasa solo a «recibida» cuando no falta nada. |
+
+Una requisición rechazada no se reabre: se crea una nueva. Así queda la historia completa.
+
+---
+
+## 5. Préstamo y devolución de herramienta
+
+```mermaid
+flowchart TD
+  A([Un técnico pide una herramienta]) --> B[Bodeguero escanea el QR con la cámara<br/>normal del celular: abre la ficha en la app]
+  B --> C{¿Estado «disponible»?}
+  C -- No --> C1[La ficha muestra el estado:<br/>prestada a X, en mantenimiento...]
+  C -- Sí --> D[Prestar: responsable, fecha<br/>de devolución opcional, notas]
+  D --> E[[prestar_herramienta]]
+  E --> F([PRESTADA<br/>se marca en rojo si vence])
+  F --> G[Devolución: escanea el QR<br/>e inspecciona]
+  G --> H[[devolver_herramienta]]
+  H --> I{¿En qué estado vuelve?}
+  I -- Buena --> J([DISPONIBLE])
+  I -- Dañada --> K([DAÑADA<br/>descripción obligatoria])
+  I -- Extraviada --> L([EXTRAVIADA<br/>descripción obligatoria])
+  K --> M[cambiar_herramienta con motivo:<br/>mantenimiento → disponible o baja]
+```
+
+| | |
+|---|---|
+| **Historial** | Cada préstamo guarda a quién se entregó, quién entregó, cuándo, cuándo volvió, quién recibió y en qué estado. Los cambios de estado y los traslados se guardan aparte, con motivo. |
+| **QR** | Contiene la dirección de la ficha. Si el celular no tiene la sesión iniciada, pide el ingreso y después abre la ficha. |
+| **Traslados** | Una herramienta se mueve entre proyectos o a la bodega de la empresa con `cambiar_herramienta`, nunca mientras está prestada. |
+
+---
+
+## 6. Archivado de proyecto
+
+```mermaid
+flowchart TD
+  A([La obra termina]) --> B[Gerente abre «Cerrar proyecto»]
+  B --> C[La app muestra la lista de verificación]
+  C --> D{¿Materiales con existencia?}
+  D -- Sí --> D1[Registrar traslado del sobrante<br/>o ajuste por merma o faltante]
+  D1 --> C
+  D -- No --> E{¿Herramientas asignadas<br/>al proyecto?}
+  E -- Sí --> E1[Devolver préstamos y trasladar<br/>a la bodega de la empresa u otro proyecto]
+  E1 --> C
+  E -- No --> F{¿Compras urgentes pendientes?}
+  F -- Sí --> F1[Confirmar o rechazar]
+  F1 --> C
+  F -- No --> G[Avisos que no bloquean:<br/>entradas sin revisar, requisiciones abiertas,<br/>líneas con costo estimado]
+  G --> H[[archivar_proyecto]]
+  H --> I([ARCHIVADO: solo lectura])
+  I --> J[Se oculta de la lista normal;<br/>se consulta con el filtro «Archivados»]
+  J --> K[Reporte final: recibido, consumido,<br/>trasladado, mermas y costo, contra presupuesto]
+  I -.-> L[[reabrir_proyecto:<br/>solo el admin, con motivo en bitácora]]
+```
+
+| | |
+|---|---|
+| **Quién** | Gerente del proyecto o admin. Reabre solo el admin. |
+| **Bloquea el archivado** | Existencia mayor que 0, herramientas asignadas o compras urgentes pendientes. Lo exige la base, no solo la pantalla. |
+| **Reporte del proyecto archivado** | Por material: recibido, consumido (salidas − devoluciones), trasladado, ajustes y su costo, contra el presupuesto. Se exporta a Excel. |
+| **Recomendación** | Valorizar las líneas con costo estimado antes de archivar, para que el reporte final use costos reales. Hoy es un aviso que no bloquea; si quieres que bloquee, es un cambio pequeño. |

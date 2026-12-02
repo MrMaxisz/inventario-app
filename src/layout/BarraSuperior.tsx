@@ -1,0 +1,47 @@
+import { Link } from 'react-router';
+import { useSesion } from '../auth/sesion';
+import { useEnLinea } from '../lib/useEnLinea';
+import { Logo } from '../ui/Logo';
+
+export function EstadoConexion() {
+  const enLinea = useEnLinea();
+  return enLinea ? (
+    <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-ok"><span className="h-2 w-2 rounded-full bg-ok" />En línea</span>
+  ) : (
+    <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-error"><span className="h-2 w-2 rounded-full bg-error" />Sin conexión</span>
+  );
+}
+
+/** Franja visible en todas las pantallas cuando no hay internet. */
+export function FranjaSinConexion() {
+  const enLinea = useEnLinea();
+  if (enLinea) return null;
+  return (
+    <div role="alert" className="bg-error-fondo px-4 py-2 text-center text-sm font-semibold text-error">
+      Sin conexión: no se pueden registrar movimientos. Los datos se actualizan al volver la señal.
+    </div>
+  );
+}
+
+export function BarraSuperior() {
+  const { perfil, salir } = useSesion();
+  return (
+    <>
+      <FranjaSinConexion />
+      <header className="sticky top-0 z-20 border-b border-linea bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+          <Link to="/" className="flex items-center gap-2 font-bold">
+            <Logo className="h-7 w-7" />
+            <span>Inventario</span>
+          </Link>
+          <div className="flex items-center gap-4">
+            <EstadoConexion />
+            <span className="hidden text-sm text-tenue sm:inline">{perfil?.nombre}</span>
+            {perfil?.es_admin && <Link to="/admin/usuarios" className="text-sm font-medium text-tenue hover:text-tinta">Usuarios</Link>}
+            <button className="text-sm font-medium text-tenue hover:text-tinta" onClick={() => void salir()}>Salir</button>
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}

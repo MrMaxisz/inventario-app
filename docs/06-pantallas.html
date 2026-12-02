@@ -1,0 +1,574 @@
+<title>Bocetos del inventario por proyecto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Concepto: hoja de planos. Bocetos de baja fidelidad sobre cuadrícula, trazo fino de tinta,
+   un solo acento ámbar (color de seguridad eléctrica) para la acción principal. */
+:root {
+  --bg: #eef2f5;
+  --grid: #dde4ea;
+  --ink: #1c2631;
+  --muted: #5d6a77;
+  --line: #c3ccd5;
+  --screen: #ffffff;
+  --soft: #f3f6f8;
+  --accent: #e5a019;
+  --accent-ink: #1c2631;
+  --ok: #2e7d4f;
+  --warn: #a8650a;
+  --bad: #b83a32;
+  --ok-bg: #e3f2e9;
+  --warn-bg: #fbefd9;
+  --bad-bg: #f8e2e0;
+  --key: #4a5fa8;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --grid: #1a222b; --ink: #e3e9ef; --muted: #98a5b2; --line: #36424e;
+    --screen: #182028; --soft: #1f2832; --accent: #f0b23a; --accent-ink: #11161c;
+    --ok: #6cc391; --warn: #e9a94a; --bad: #ef7d74; --ok-bg: #1d3528; --warn-bg: #3a2c14; --bad-bg: #3d1f1d;
+    --key: #93a6ec; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --grid: #1a222b; --ink: #e3e9ef; --muted: #98a5b2; --line: #36424e;
+  --screen: #182028; --soft: #1f2832; --accent: #f0b23a; --accent-ink: #11161c;
+  --ok: #6cc391; --warn: #e9a94a; --bad: #ef7d74; --ok-bg: #1d3528; --warn-bg: #3a2c14; --bad-bg: #3d1f1d;
+  --key: #93a6ec; color-scheme: dark;
+}
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header.top { display: grid; gap: 12px; margin-bottom: 28px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Índice */
+.index { background: var(--screen); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; margin-bottom: 36px; }
+.index table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 640px; }
+.index th, .index td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.index th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+.index td:first-child { font-family: var(--font-mono); color: var(--muted); width: 2.5rem; }
+.index a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line); }
+.index a:hover, .index a:focus-visible { border-bottom-color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Sección por pantalla */
+section.pantalla { display: grid; gap: 14px; padding-block: 28px; border-top: 1px dashed var(--line); scroll-margin-top: 12px; }
+.pantalla .cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.pantalla .num { font-family: var(--font-mono); color: var(--muted); font-size: 0.85rem; }
+.quien { font-size: 0.85rem; color: var(--muted); }
+.notas { margin: 0; padding-left: 1.1rem; display: grid; gap: 2px; font-size: 0.92rem; max-width: 80ch; }
+.marcos { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .marcos { grid-template-columns: minmax(0, 1fr); justify-items: center; } .desk { width: 100%; } }
+.rotulo { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+
+/* Marco de celular */
+.phone {
+  width: 290px; max-width: 100%;
+  border: 1.5px solid var(--ink); border-radius: 26px; padding: 10px;
+  background: var(--soft);
+}
+.phone .scr {
+  background: var(--screen); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  height: 560px; display: flex; flex-direction: column; font-size: 12.5px;
+}
+.status { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+.online { color: var(--ok); font-weight: 500; }
+.offline { background: var(--bad-bg); color: var(--bad); padding: 6px 12px; font-size: 11.5px; font-weight: 600; }
+.appbar { padding: 4px 12px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.appbar b { font-size: 15px; }
+.appbar small { color: var(--muted); font-size: 11px; }
+.body { flex: 1; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); font-size: 10px; text-align: center; color: var(--muted); }
+.tabbar div { padding: 7px 0 9px; display: grid; gap: 2px; justify-items: center; }
+.tabbar i { width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; display: block; }
+.tabbar .on { color: var(--ink); font-weight: 600; }
+.tabbar .plus i { background: var(--accent); border-color: var(--accent); border-radius: 50%; }
+
+/* Marco de PC */
+.desk { border: 1.5px solid var(--ink); border-radius: 10px; background: var(--soft); overflow: hidden; }
+.desk .chrome { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.desk .chrome .dots { display: flex; gap: 5px; }
+.desk .chrome .dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--line); display: block; }
+.desk .chrome .url { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--screen); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .app { display: grid; grid-template-columns: 150px minmax(0, 1fr); min-height: 400px; background: var(--screen); font-size: 12px; }
+.side { border-right: 1px solid var(--line); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; background: var(--soft); }
+.side .proj { border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; margin-bottom: 8px; background: var(--screen); font-weight: 600; font-size: 11.5px; }
+.side .proj small { display: block; font-weight: 400; color: var(--muted); font-size: 10px; }
+.side a { color: var(--muted); padding: 4px 7px; border-radius: 4px; text-decoration: none; font-size: 11.5px; }
+.side a.on { background: var(--screen); color: var(--ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+.side .sep { border-top: 1px solid var(--line); margin: 6px 0; }
+.side .sp { flex: 1; }
+.main { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mainbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.mainbar b { font-size: 15px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.cols.eq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .desk .app { grid-template-columns: minmax(0, 1fr); } .side { display: none; } .cols, .cols.eq { grid-template-columns: minmax(0, 1fr); } }
+
+/* Piezas de boceto */
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: grid; gap: 4px; background: var(--screen); }
+.card.hl { border-color: var(--accent); }
+.row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.row > :first-child { min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88em; }
+.mono, .num-col { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.big { font-size: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 560px) { .kpis.k4 { grid-template-columns: repeat(2, 1fr); } }
+.kpi { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; display: grid; gap: 1px; background: var(--screen); }
+.kpi span { color: var(--muted); font-size: 0.85em; }
+.kpi b { font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.field { display: grid; gap: 2px; }
+.field label { font-size: 0.85em; color: var(--muted); }
+.input { border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; background: var(--screen); color: var(--ink); min-height: 1.6em; }
+.input.ph { color: var(--muted); }
+.btn { display: inline-flex; justify-content: center; align-items: center; border: 1px solid var(--ink); border-radius: 5px; padding: 6px 10px; font-weight: 600; background: var(--screen); color: var(--ink); font-size: 0.95em; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.bad { border-color: var(--bad); color: var(--bad); }
+.btn.dis { opacity: 0.45; }
+.btn.full { width: 100%; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.btns .btn { flex: 1; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 0.85em; color: var(--muted); white-space: nowrap; }
+.chip.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.pill { display: inline-block; border-radius: 999px; padding: 0 7px; font-size: 0.82em; font-weight: 600; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.pill.neu { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+.key { color: var(--key); font-size: 0.82em; font-weight: 600; white-space: nowrap; }
+.alert { border-radius: 5px; padding: 5px 8px; font-size: 0.9em; }
+.alert.warn { background: var(--warn-bg); color: var(--warn); }
+.alert.bad { background: var(--bad-bg); color: var(--bad); }
+.alert.ok { background: var(--ok-bg); color: var(--ok); }
+.photo { border: 1.5px dashed var(--line); border-radius: 6px; display: grid; place-items: center; color: var(--muted); font-size: 0.85em; min-height: 54px; background: repeating-linear-gradient(45deg, transparent 0 6px, var(--soft) 6px 7px); }
+.list { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.list > div { padding: 6px 9px; border-bottom: 1px solid var(--line); display: grid; gap: 1px; background: var(--screen); }
+.list > div:last-child { border-bottom: 0; }
+.bar { height: 7px; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--ink); opacity: 0.75; }
+.bar i.acc { background: var(--accent); opacity: 1; }
+table.t { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+table.t th, table.t td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+table.t th { color: var(--muted); font-weight: 500; font-size: 0.88em; }
+table.t td.n, table.t th.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--screen); }
+.steps { display: flex; gap: 3px; flex-wrap: wrap; font-size: 0.82em; }
+.steps span { padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.steps span.done { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.steps span.now { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.qr { width: 64px; height: 64px; border: 1px solid var(--ink); background:
+  conic-gradient(from 90deg at 30% 30%, var(--ink) 25%, transparent 0) 0 0 / 12px 12px, var(--screen); }
+.toggle { display: inline-block; width: 24px; height: 13px; border-radius: 999px; border: 1px solid var(--line); position: relative; background: var(--soft); vertical-align: middle; }
+.toggle::after { content: ""; position: absolute; top: 1px; left: 1px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle.on::after { left: 12px; background: var(--accent-ink); }
+.toggle.no { opacity: 0.3; }
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 6px; overflow-x: auto; }
+.kanban > div { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 6px; display: grid; gap: 5px; align-content: start; }
+.kanban h4 { margin: 0; font-size: 0.85em; color: var(--muted); font-weight: 600; }
+.center { display: grid; place-items: center; height: 100%; }
+footer { margin-top: 32px; font-size: 0.85rem; color: var(--muted); display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Etapa 6 · Pantallas · Sistema de inventarios por proyecto</span>
+    <h1>Bocetos de pantallas para celular y PC</h1>
+    <p>Bocetos de baja fidelidad para revisar contenido y orden con el área de compras. Todos los nombres, cantidades y montos son <b>ficticios</b>. El diseño visual final se define al construir.</p>
+    <div class="legend">
+      <span><span class="key">🔑 ver costos</span> solo aparece con ese permiso</span>
+      <span><span class="pill ok">Verde</span> todo en orden</span>
+      <span><span class="pill warn">Ámbar</span> requiere atención</span>
+      <span><span class="pill bad">Rojo</span> bloqueado o vencido</span>
+      <span><span class="btn pri" style="padding:0 8px">Botón</span> acción principal de la pantalla</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="nav-t" style="display:grid;gap:12px;margin-bottom:28px">
+    <h2 id="nav-t">Navegación y reglas comunes</h2>
+    <ul class="notas">
+      <li><b>Celular:</b> barra inferior con Inicio, Inventario, <b>＋ Registrar</b>, Herramientas y Más. ＋ abre las acciones que la persona tiene permitidas: entrada, salida, compra urgente o requisición.</li>
+      <li><b>PC:</b> menú lateral con el selector de proyecto arriba. Es la misma app; en pantallas anchas usa tablas y dos columnas.</li>
+      <li><b>«● En línea»</b> se ve siempre. Sin internet aparece una franja roja «Sin conexión: no se pueden registrar movimientos» y los botones de guardar se desactivan.</li>
+      <li><b>Cada persona ve solo lo que su rol le permite.</b> Por ejemplo, un técnico no ve montos, y quien no puede registrar salidas no ve ese botón. Aunque alguien forzara la pantalla, la base de datos rechaza la acción.</li>
+      <li><b>No hay pantalla de borrar movimientos.</b> Los errores se corrigen con «Revertir» o «Ajuste», siempre con motivo.</li>
+    </ul>
+  </section>
+
+  <nav class="index" aria-label="Lista de pantallas">
+    <table>
+      <thead><tr><th>#</th><th>Pantalla</th><th>Quién la usa</th><th>Para qué</th></tr></thead>
+      <tbody id="indice"></tbody>
+    </table>
+  </nav>
+
+  <main id="pantallas"></main>
+
+  <footer>
+    <p>Basado en la matriz de permisos (Etapa 4) y los flujos (Etapa 5). Datos de ejemplo ficticios.</p>
+  </footer>
+</div>
+
+<script>
+const TABS = ['Inicio', 'Inventario', 'Registrar', 'Herram.', 'Más'];
+const SIDE = ['Inicio', 'Inventario', 'Movimientos', 'Compras urgentes', 'Requisiciones', 'Herramientas', 'Reportes'];
+
+function phone(title, sub, body, tab, opts = {}) {
+  const tabs = opts.noTabs ? '' : `<div class="tabbar">${TABS.map((t, i) =>
+    `<div class="${i === 2 ? 'plus' : ''} ${t === tab ? 'on' : ''}"><i></i>${t === 'Registrar' ? '＋' : t}</div>`).join('')}</div>`;
+  const bar = opts.noBar ? '' : `<div class="appbar"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  return `<div><div class="rotulo">Celular</div><div class="phone"><div class="scr">
+    <div class="status"><span>9:41</span>${opts.offline ? '<span>sin red</span>' : '<span class="online">● En línea</span>'}</div>
+    ${opts.offline ? '<div class="offline">Sin conexión: no se pueden registrar movimientos</div>' : ''}
+    ${bar}<div class="body">${body}</div>${tabs}</div></div></div>`;
+}
+
+function desk(active, body, opts = {}) {
+  const side = opts.noSide ? '' : `<nav class="side" aria-label="Menú de ejemplo">
+    <div class="proj">Proyecto Demo A ▾<small>Encargado: Bodeguero Demo</small></div>
+    ${SIDE.map(s => `<a class="${s === active ? 'on' : ''}">${s}</a>`).join('')}
+    <div class="sep"></div><a class="${active === 'Administración' ? 'on' : ''}">Administración</a>
+    <span class="sp"></span><a class="${active === 'Mi cuenta' ? 'on' : ''}">Mi cuenta</a>
+    <span class="small online" style="padding:4px 7px">● En línea</span></nav>`;
+  return `<div class="desk-wrap"><div class="rotulo">PC</div><div class="desk">
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">inventario-ejemplo.pages.dev</span></div>
+    <div class="app" style="${opts.noSide ? 'grid-template-columns:minmax(0,1fr)' : ''}">${side}<div class="main">${body}</div></div></div></div>`;
+}
+
+const kardexRows = `
+  <div><div class="row"><b>Salida</b><span class="mono">−150 m</span></div><span class="muted small">15/11 · Nivel 2 · Local 14 · retiró Técnico Demo</span><span class="muted small">Saldo 1,250 m</span></div>
+  <div><div class="row"><b>Entrada</b><span class="mono">+500 m</span></div><span class="muted small">12/11 · CCF-0001 · Proveedor Ejemplo</span><span class="muted small">Saldo 1,400 m</span></div>
+  <div><div class="row"><b>Compra urgente</b><span class="mono">+20 m</span></div><span class="muted small">10/11 · Ticket · Ferretería ficticia</span><span class="muted small">Saldo 900 m</span></div>`;
+
+const S = [
+{
+  id: 'login', titulo: 'Iniciar sesión', quien: 'Todos', para: 'Entrar con correo y contraseña; código de verificación si el admin lo activó.',
+  notas: ['No hay registro abierto: solo entra quien fue invitado por el administrador.',
+          '«¿Olvidaste tu contraseña?» envía un enlace al correo. Nadie, ni el admin, puede ver contraseñas.',
+          'Si el administrador activó la verificación en dos pasos, se pide el código de 6 dígitos de su app autenticadora.'],
+  movil: phone('', '', `<div style="display:grid;gap:10px;padding-top:30px">
+      <div style="text-align:center;display:grid;gap:4px"><b style="font-size:17px">Inventario por proyecto</b><span class="muted small">Ingresa con tu cuenta</span></div>
+      <div class="field"><label>Correo</label><div class="input">bodega@demo.test</div></div>
+      <div class="field"><label>Contraseña</label><div class="input">••••••••••</div></div>
+      <span class="btn pri full">Ingresar</span>
+      <span class="small muted" style="text-align:center">¿Olvidaste tu contraseña?</span>
+      <div class="card" style="margin-top:14px"><b class="small">Paso 2 (solo administradores con 2FA)</b><div class="field"><label>Código de verificación</label><div class="input mono">• • • • • •</div></div></div>
+      <span class="small muted" style="text-align:center">¿No tienes cuenta? Pídele acceso al administrador.</span></div>`, null, { noTabs: true, noBar: true }),
+  pc: desk('', `<div class="center" style="min-height:360px"><div style="width:min(300px,100%);display:grid;gap:9px">
+      <b style="font-size:16px">Inventario por proyecto</b>
+      <div class="field"><label>Correo</label><div class="input">gerente@demo.test</div></div>
+      <div class="field"><label>Contraseña</label><div class="input">••••••••••</div></div>
+      <span class="btn pri full">Ingresar</span>
+      <span class="small muted">¿Olvidaste tu contraseña? Te enviamos un enlace.</span></div></div>`, { noSide: true })
+},
+{
+  id: 'proyectos', titulo: 'Mis proyectos', quien: 'Todos', para: 'Elegir proyecto. Solo aparecen activos; los archivados, con el filtro.',
+  notas: ['Solo aparecen los proyectos donde la persona está asignada (el admin ve todos).',
+          'Cada proyecto muestra su encargado de bodega; si no hay bodeguero, muestra al residente.',
+          'El valor del inventario solo aparece con el permiso «ver costos».'],
+  movil: phone('Mis proyectos', 'Hola, Gerente Demo', `
+      <div class="input ph">Buscar proyecto…</div>
+      <div class="chips"><span class="chip on">Activos (2)</span><span class="chip">Archivados (1)</span></div>
+      <div class="card hl"><div class="row"><b>Proyecto Demo A</b><span class="pill ok">Activo</span></div>
+        <span class="muted small">Encargado de bodega: Bodeguero Demo</span>
+        <div class="row small"><span>312 materiales · <span class="pill warn">3 por atender</span></span><span class="mono">USD 12,480 <span class="key">🔑</span></span></div></div>
+      <div class="card"><div class="row"><b>Proyecto Demo B</b><span class="pill ok">Activo</span></div>
+        <span class="muted small">Encargado de bodega: Residente Demo (sin bodeguero)</span>
+        <div class="row small"><span>148 materiales</span><span class="mono">USD 4,905 <span class="key">🔑</span></span></div></div>
+      <span class="muted small">Los proyectos archivados se consultan con el filtro.</span>`, null, { noTabs: true }),
+  pc: desk('', `<div class="mainbar"><b>Mis proyectos</b><div class="chips"><span class="chip on">Activos</span><span class="chip">Archivados</span></div></div>
+      <div class="tw"><table class="t"><thead><tr><th>Código</th><th>Proyecto</th><th>Encargado de bodega</th><th>Por atender</th><th class="n">Valor 🔑</th></tr></thead><tbody>
+      <tr><td class="mono">DEMO-A</td><td><b>Proyecto Demo A</b></td><td>Bodeguero Demo</td><td><span class="pill warn">3</span></td><td class="n">12,480.00</td></tr>
+      <tr><td class="mono">DEMO-B</td><td><b>Proyecto Demo B</b></td><td>Residente Demo <span class="muted">(residente)</span></td><td><span class="pill ok">0</span></td><td class="n">4,905.00</td></tr>
+      </tbody></table></div>`, { noSide: true })
+},
+{
+  id: 'inicio', titulo: 'Inicio del proyecto', quien: 'Todos (montos solo con 🔑)', para: 'Resumen: lo que requiere atención, costos contra presupuesto y últimos movimientos.',
+  notas: ['«Por atender» cambia según el rol: Compras ve requisiciones enviadas; el gerente, entradas por revisar y compras urgentes; bodega, compras por confirmar.',
+          'Es lo primero que verá el dueño: costo consumido contra presupuesto y valor en bodega.',
+          'Se actualiza en vivo: si bodega registra una salida, el tablero cambia sin recargar.'],
+  movil: phone('Proyecto Demo A', 'Encargado de bodega: Bodeguero Demo', `
+      <div class="kpis"><div class="kpi"><span>Valor en bodega 🔑</span><b>USD 12,480</b></div><div class="kpi"><span>Bajo mínimo</span><b>4</b></div>
+        <div class="kpi"><span>Herramientas prestadas</span><b>6 <span class="pill bad">1 vencida</span></b></div><div class="kpi"><span>Por atender</span><b>3</b></div></div>
+      <div class="card"><div class="row"><b class="small">Consumido vs presupuesto 🔑</b><span class="mono small">41 %</span></div><div class="bar"><i class="acc" style="width:41%"></i></div><span class="muted small mono">USD 8,210 de 20,000</span></div>
+      <b class="small">Por atender</b>
+      <div class="list small"><div><span><span class="pill warn">Revisar</span> Entrada CCF-0001 no coincide con OC-0001</span></div>
+        <div><span><span class="pill warn">Confirmar</span> Compra urgente #12 · Ferretería ficticia</span></div>
+        <div><span><span class="pill neu">Compras</span> Requisición #8 enviada</span></div></div>`, 'Inicio'),
+  pc: desk('Inicio', `<div class="mainbar"><b>Proyecto Demo A</b><span class="muted small">Datos ficticios · se actualiza en vivo</span></div>
+      <div class="kpis k4"><div class="kpi"><span>Valor en bodega 🔑</span><b>USD 12,480</b></div><div class="kpi"><span>Bajo mínimo</span><b>4</b></div><div class="kpi"><span>Herramientas prestadas</span><b>6 · 1 vencida</b></div><div class="kpi"><span>Por atender</span><b>3</b></div></div>
+      <div class="cols"><div class="card"><b class="small">Costos del proyecto 🔑</b>
+          <div class="row small"><span>Recibido</span><span class="mono">USD 21,300</span></div><div class="bar"><i style="width:100%"></i></div>
+          <div class="row small"><span>Consumido</span><span class="mono">USD 8,210</span></div><div class="bar"><i class="acc" style="width:39%"></i></div>
+          <div class="row small"><span>En bodega</span><span class="mono">USD 12,480</span></div><div class="bar"><i style="width:59%"></i></div>
+          <div class="row small"><span>Presupuesto de material</span><span class="mono">USD 20,000 · 41 % usado</span></div></div>
+        <div class="card"><b class="small">Por atender</b><div class="list small"><div>Entrada CCF-0001 por revisar</div><div>Compra urgente #12 por confirmar</div><div>Requisición #8 enviada a Compras</div></div></div></div>
+      <div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Tipo</th><th>Documento</th><th>Material</th><th class="n">Cantidad</th><th>Registró</th></tr></thead><tbody>
+        <tr><td>15/11</td><td>Salida</td><td>—</td><td>Cable THHN #12</td><td class="n">150 m</td><td>Bodeguero Demo</td></tr>
+        <tr><td>12/11</td><td>Entrada</td><td>CCF-0001</td><td>Cable THHN #12</td><td class="n">5 rollos</td><td>Bodeguero Demo</td></tr></tbody></table></div>`)
+},
+{
+  id: 'inventario', titulo: 'Inventario', quien: 'Todos', para: 'Existencias del proyecto en unidad base y en presentación de compra.',
+  notas: ['Cantidad en unidad base y en la presentación más útil (por ejemplo, 1,250 m = 12.5 rollos).',
+          'Marca «Bajo mínimo» cuando la existencia está por debajo del mínimo definido.',
+          'Las columnas de valor y el botón «Exportar a Excel» dependen de los permisos 🔑.'],
+  movil: phone('Inventario', 'Proyecto Demo A', `
+      <div class="input ph">Buscar material o código…</div>
+      <div class="chips"><span class="chip on">Todo</span><span class="chip">Cables</span><span class="chip">Tubería</span><span class="chip">Protecciones</span></div>
+      <div class="list"><div><div class="row"><b>Cable THHN #12 negro</b><span class="mono">1,250 m</span></div><span class="muted small">CAB-THHN-12 · 12.5 rollos de 100 m</span></div>
+        <div><div class="row"><b>Tubería EMT 3/4"</b><span class="mono">252 m</span></div><span class="muted small">TUB-EMT-34 · 84 tubos de 3 m</span></div>
+        <div><div class="row"><b>Breaker 1P 20 A</b><span class="mono">6 u</span></div><span class="small"><span class="pill warn">Bajo mínimo (20)</span></span></div>
+        <div><div class="row"><b>Caja octogonal 4"</b><span class="mono">300 u</span></div><span class="muted small">CAJ-OCT-4 · 3 cajas de 100</span></div></div>`, 'Inventario'),
+  pc: desk('Inventario', `<div class="mainbar"><b>Inventario</b><div class="btns" style="flex:0 0 auto"><span class="btn">Exportar a Excel 🔑</span></div></div>
+      <div class="row"><div class="input ph" style="flex:1">Buscar material o código…</div><div class="chips"><span class="chip on">Todo</span><span class="chip">Bajo mínimo</span><span class="chip">Cables</span></div></div>
+      <div class="tw"><table class="t"><thead><tr><th>Código</th><th>Material</th><th>Categoría</th><th class="n">Existencia</th><th>Presentación</th><th class="n">Mínimo</th><th class="n">Costo prom. 🔑</th><th class="n">Valor 🔑</th></tr></thead><tbody>
+        <tr><td class="mono">CAB-THHN-12</td><td>Cable THHN #12 negro</td><td>Cables</td><td class="n">1,250 m</td><td>12.5 rollos</td><td class="n">100</td><td class="n">0.57</td><td class="n">712.50</td></tr>
+        <tr><td class="mono">TUB-EMT-34</td><td>Tubería EMT 3/4"</td><td>Tubería</td><td class="n">252 m</td><td>84 tubos</td><td class="n">60</td><td class="n">1.10</td><td class="n">277.20</td></tr>
+        <tr><td class="mono">BRK-1P-20</td><td>Breaker 1P 20 A <span class="pill warn">Bajo</span></td><td>Protecciones</td><td class="n">6 u</td><td>1 caja</td><td class="n">20</td><td class="n">8.30</td><td class="n">49.80</td></tr></tbody></table></div>`)
+},
+{
+  id: 'material', titulo: 'Material y kardex', quien: 'Todos (costos con 🔑)', para: 'Ficha del material, conversiones e historial con saldo.',
+  notas: ['El kardex lista cada entrada, salida, compra urgente, ajuste o reversión con documento, persona y saldo.',
+          'Tocar un movimiento abre su detalle, con la foto de la factura o del recibo.',
+          'Proveedores, SKU y precios de lista solo los ve Compras o quien tenga «ver costos». Son precios de referencia.'],
+  movil: phone('Cable THHN #12 negro', 'CAB-THHN-12 · Cables', `
+      <div class="card"><span class="muted small">Existencia en Proyecto Demo A</span><span class="big">1,250 m</span><span class="small">= 12.5 rollos · Mínimo 100 m</span>
+        <div class="chips"><span class="chip">1 rollo = 100 m</span></div><span class="small">Costo promedio <b class="mono">USD 0.57/m</b> <span class="key">🔑</span></span></div>
+      <b class="small">Kardex</b><div class="list small">${kardexRows}</div>`, 'Inventario'),
+  pc: desk('Inventario', `<div class="mainbar"><b>Cable THHN #12 negro <span class="muted mono small">CAB-THHN-12</span></b><span class="btn">Exportar kardex 🔑</span></div>
+      <div class="cols"><div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Tipo</th><th>Documento / destino</th><th class="n">Entra</th><th class="n">Sale</th><th class="n">Saldo</th><th class="n">Costo 🔑</th></tr></thead><tbody>
+          <tr><td>15/11</td><td>Salida</td><td>Nivel 2 · Local 14</td><td class="n"></td><td class="n">150</td><td class="n">1,250</td><td class="n">0.57</td></tr>
+          <tr><td>12/11</td><td>Entrada</td><td>CCF-0001</td><td class="n">500</td><td class="n"></td><td class="n">1,400</td><td class="n">0.55</td></tr>
+          <tr><td>10/11</td><td>Compra urg.</td><td>Ticket</td><td class="n">20</td><td class="n"></td><td class="n">900</td><td class="n">0.65</td></tr></tbody></table></div>
+        <div style="display:grid;gap:8px"><div class="card"><span class="muted small">Existencia</span><span class="big">1,250 m</span><span class="small">12.5 rollos · mínimo 100 m</span></div>
+          <div class="card"><b class="small">Proveedores y SKU <span class="key">🔑</span></b><div class="row small"><span>Proveedor Ejemplo S.A.</span><span class="mono">SKU 4471 · USD 58/rollo</span></div><div class="row small"><span>Distribuidora ficticia</span><span class="mono">SKU A-12 · USD 61/rollo</span></div><span class="muted small">Precio de lista: solo referencia.</span></div></div></div>`)
+},
+{
+  id: 'entrada', titulo: 'Registrar entrada', quien: 'Bodeguero o residente', para: 'Recibir material con proveedor, factura u OC y foto.',
+  notas: ['Si viene de una requisición comprada, se cargan solas la OC, el proveedor y las cantidades pendientes.',
+          'Si una cantidad no coincide con la OC, la pantalla avisa antes de guardar y la entrada queda para revisión del gerente.',
+          'La foto se toma con la cámara y se comprime en el teléfono. Quién registra, la fecha y la hora los pone la base.',
+          'El campo de costo solo aparece con «ver costos». Sin él, el costo sale de la OC o lo completa Compras después.'],
+  movil: phone('Nueva entrada', 'Proyecto Demo A', `
+      <div class="field"><label>¿Viene de una requisición?</label><div class="input">REQ-0008 · OC-0001 · Proveedor Ejemplo ▾</div></div>
+      <div class="field"><label>Documento</label><div class="row"><div class="input" style="width:35%">CCF ▾</div><div class="input" style="flex:1">CCF-0001</div></div></div>
+      <div class="card"><div class="row"><b class="small">Cable THHN #12</b><span class="muted small">pendiente 2 rollos</span></div>
+        <div class="row"><div class="input mono" style="flex:1">1</div><div class="input">rollo ▾</div></div>
+        <div class="alert warn small">No coincide con la OC: se marcará para revisión.</div></div>
+      <span class="small muted">＋ Agregar material fuera de la OC</span>
+      <div class="photo">📷 Foto de la factura (obligatoria)</div>
+      <span class="btn pri full">Guardar entrada</span>`, 'Registrar'),
+  pc: desk('Inventario', `<div class="mainbar"><b>Nueva entrada</b><span class="muted small">Se registra a tu nombre con fecha y hora</span></div>
+      <div class="cols"><div style="display:grid;gap:8px">
+          <div class="field"><label>Requisición (opcional)</label><div class="input">REQ-0008 · OC-0001 ▾</div></div>
+          <div class="cols eq"><div class="field"><label>Proveedor</label><div class="input">Proveedor Ejemplo S.A.</div></div><div class="field"><label>Documento</label><div class="input">CCF · CCF-0001</div></div></div>
+          <div class="tw"><table class="t"><thead><tr><th>Material</th><th class="n">Pendiente OC</th><th class="n">Recibido</th><th>Unidad</th><th></th></tr></thead><tbody>
+            <tr><td>Cable THHN #12</td><td class="n">2</td><td class="n">1</td><td>rollo</td><td><span class="pill warn">Diferencia</span></td></tr></tbody></table></div>
+          <span class="small muted">＋ Agregar material</span></div>
+        <div style="display:grid;gap:8px"><div class="photo" style="min-height:120px">Vista previa de la foto de la factura</div><span class="btn pri full">Guardar entrada</span></div></div>`)
+},
+{
+  id: 'salida', titulo: 'Registrar salida', quien: 'Bodeguero o residente', para: 'Despachar material indicando quién retira y para qué. También: devolución, traslado y ajuste.',
+  notas: ['Cada línea muestra lo disponible en tiempo real.',
+          'Si no alcanza el stock, la base rechaza la salida y la pantalla muestra cuánto hay. Aplica también cuando dos personas despachan a la vez.',
+          'Quien retira puede ser un usuario o un nombre escrito (personal de campo sin cuenta).',
+          'Las pestañas Devolución, Traslado y Ajuste usan el mismo formulario. Traslado y ajuste exigen motivo; el ajuste requiere el permiso.',
+          'Este boceto muestra cómo se ve sin conexión: la franja roja y el botón de guardar desactivado.'],
+  movil: phone('Nueva salida', 'Proyecto Demo A', `
+      <div class="chips"><span class="chip on">Salida</span><span class="chip">Devolución</span><span class="chip">Traslado</span><span class="chip">Ajuste</span></div>
+      <div class="field"><label>Quién retira</label><div class="input">Técnico Demo ▾ <span class="muted">· o escribir nombre</span></div></div>
+      <div class="field"><label>Para qué</label><div class="input">Circuitos de alumbrado</div></div>
+      <div class="field"><label>Ubicación en obra (opcional)</label><div class="input">Nivel 2 · Local 14 · Circuito A-12</div></div>
+      <div class="card"><div class="row"><b class="small">Cable THHN #12</b><span class="muted small">disponible 120 m</span></div>
+        <div class="row"><div class="input mono" style="flex:1">150</div><div class="input">m ▾</div></div>
+        <div class="alert bad small">Stock insuficiente: hay 120 m.</div></div>
+      <span class="btn pri full dis">Confirmar salida</span>`, 'Registrar', { offline: true }),
+  pc: desk('Inventario', `<div class="mainbar"><b>Nueva salida</b><div class="chips"><span class="chip on">Salida</span><span class="chip">Devolución</span><span class="chip">Traslado</span><span class="chip">Ajuste 🔑</span></div></div>
+      <div class="cols"><div class="tw"><table class="t"><thead><tr><th>Material</th><th class="n">Disponible</th><th class="n">Cantidad</th><th>Unidad</th></tr></thead><tbody>
+          <tr><td>Cable THHN #12</td><td class="n">1,250 m</td><td class="n">150</td><td>m</td></tr><tr><td>Caja octogonal 4"</td><td class="n">300 u</td><td class="n">12</td><td>u</td></tr></tbody></table></div>
+        <div style="display:grid;gap:8px"><div class="field"><label>Quién retira</label><div class="input">Técnico Demo</div></div><div class="field"><label>Para qué</label><div class="input">Circuitos de alumbrado</div></div>
+          <div class="field"><label>Ubicación</label><div class="input">Nivel 2 · Local 14 · A-12</div></div><span class="btn pri full">Confirmar salida</span></div></div>`)
+},
+{
+  id: 'movimientos', titulo: 'Movimientos', quien: 'Todos', para: 'Historial por fechas y tipo; detalle con foto; revertir o revisar.',
+  notas: ['Filtros por rango de fechas, tipo, material y persona.',
+          '«Revertir» solo aparece con el permiso de ajustes y pide motivo; crea el movimiento inverso.',
+          '«Marcar revisada» solo la ve el gerente, en entradas que no coincidían con la OC.'],
+  movil: phone('Movimientos', 'Proyecto Demo A', `
+      <div class="row"><div class="input" style="flex:1">01/11 – 30/11</div><div class="input">Tipo ▾</div></div>
+      <div class="list small"><div><div class="row"><b>#1042 Entrada</b><span class="pill warn">Revisar</span></div><span class="muted">12/11 · CCF-0001 · 1 material</span></div>
+        <div><div class="row"><b>#1041 Salida</b><span class="mono">−150 m</span></div><span class="muted">15/11 · Técnico Demo</span></div></div>
+      <div class="card"><b class="small">Detalle #1042 · Entrada</b><span class="muted small">Registró Bodeguero Demo · 12/11 10:32</span><div class="photo">Foto CCF-0001</div>
+        <div class="btns"><span class="btn">Marcar revisada</span><span class="btn bad">Revertir…</span></div></div>`, 'Más'),
+  pc: desk('Movimientos', `<div class="mainbar"><b>Movimientos</b><div class="chips"><span class="chip on">Todos</span><span class="chip">Entradas</span><span class="chip">Salidas</span><span class="chip">Por revisar</span></div></div>
+      <div class="cols"><div class="tw"><table class="t"><thead><tr><th>#</th><th>Fecha</th><th>Tipo</th><th>Documento</th><th>Persona</th><th></th></tr></thead><tbody>
+          <tr><td class="mono">1042</td><td>12/11</td><td>Entrada</td><td>CCF-0001</td><td>Bodeguero Demo</td><td><span class="pill warn">Revisar</span></td></tr>
+          <tr><td class="mono">1041</td><td>15/11</td><td>Salida</td><td>—</td><td>Técnico Demo</td><td></td></tr>
+          <tr><td class="mono">1040</td><td>14/11</td><td>Reversión</td><td>de #1038</td><td>Residente Demo</td><td><span class="pill neu">Motivo</span></td></tr></tbody></table></div>
+        <div class="card"><b class="small">#1042 Entrada · CCF-0001</b><div class="photo" style="min-height:90px">Foto de la factura</div><span class="small">Cable THHN #12 · 1 rollo (OC pedía 2)</span>
+          <div class="btns"><span class="btn">Marcar revisada</span><span class="btn bad">Revertir…</span></div></div></div>`)
+},
+{
+  id: 'urgentes', titulo: 'Compras urgentes', quien: 'Registra: quien tenga el permiso · Decide: bodega o gerente', para: 'Registrar compras de ferretería y confirmarlas antes de que sumen.',
+  notas: ['Pendiente = todavía no suma al inventario. Suma al confirmarla (bodega) o aprobarla (gerente).',
+          'Quien hizo la compra ve el aviso «No puedes confirmar tu propia compra».',
+          'Para registrar: qué compró, cantidad, costo de cada cosa según el recibo, total, para qué y foto del recibo (obligatoria).'],
+  movil: phone('Compras urgentes', 'Proyecto Demo A', `
+      <div class="chips"><span class="chip on">Pendientes (1)</span><span class="chip">Confirmadas</span><span class="chip">Rechazadas</span></div>
+      <div class="card hl"><div class="row"><b>#12 · Ferretería ficticia</b><span class="pill warn">Pendiente</span></div>
+        <span class="small">Breaker 1P 20 A · 5 u · USD 9.50 c/u</span><span class="small mono">Total USD 47.50</span><span class="muted small">Compró Técnico Demo · «Faltaron breakers para TD-2»</span>
+        <div class="photo">Foto del recibo</div><div class="btns"><span class="btn pri">Confirmar</span><span class="btn bad">Rechazar…</span></div></div>
+      <span class="btn full">＋ Registrar compra urgente</span>`, 'Más'),
+  pc: desk('Compras urgentes', `<div class="mainbar"><b>Compras urgentes</b><span class="btn pri">＋ Registrar compra urgente</span></div>
+      <div class="cols"><div class="tw"><table class="t"><thead><tr><th>#</th><th>Fecha</th><th>Compró</th><th>Ferretería</th><th class="n">Total</th><th>Estado</th></tr></thead><tbody>
+          <tr><td class="mono">12</td><td>16/11</td><td>Técnico Demo</td><td>Ferretería ficticia</td><td class="n">47.50</td><td><span class="pill warn">Pendiente</span></td></tr>
+          <tr><td class="mono">11</td><td>10/11</td><td>Residente Demo</td><td>Ferretería ficticia</td><td class="n">13.00</td><td><span class="pill ok">Confirmada</span></td></tr>
+          <tr><td class="mono">10</td><td>08/11</td><td>Técnico Demo</td><td>Otra ferretería</td><td class="n">22.10</td><td><span class="pill bad">Rechazada</span></td></tr></tbody></table></div>
+        <div class="card"><b class="small">#12 · para qué: Faltaron breakers para TD-2</b><div class="photo" style="min-height:90px">Foto del recibo</div><div class="btns"><span class="btn pri">Confirmar</span><span class="btn bad">Rechazar…</span></div></div></div>`)
+},
+{
+  id: 'requisiciones', titulo: 'Requisiciones', quien: 'Crea: residente o supervisor · Decide: solo Compras', para: 'Solicitudes de compra con su estado visible.',
+  notas: ['Estados: borrador, enviada, aprobada, rechazada, comprada y recibida. Siempre se ve en qué paso va cada una.',
+          'Compras ve «Aprobar» y «Rechazar» (rechazar pide motivo) y después «Registrar compra», con OC, proveedor, cantidades y precios.',
+          'Pasa sola a «recibida» cuando bodega registra la entrada completa.',
+          'En PC se ven como un tablero por estado, para seguir rápido qué está detenido.'],
+  movil: phone('Requisiciones', 'Proyecto Demo A', `
+      <div class="chips"><span class="chip">Borrador 1</span><span class="chip on">Enviadas 1</span><span class="chip">Aprobadas 0</span><span class="chip">Compradas 1</span></div>
+      <div class="card hl"><div class="row"><b>#8 · Cable para nivel 3</b><span class="pill neu">Enviada</span></div><span class="muted small">Residente Demo · se necesita el 20/11</span>
+        <div class="steps"><span class="done">Borrador</span><span class="now">Enviada</span><span>Aprobada</span><span>Comprada</span><span>Recibida</span></div>
+        <span class="small">Cable THHN #12 · 2 rollos</span><div class="btns"><span class="btn pri">Aprobar</span><span class="btn bad">Rechazar…</span></div><span class="muted small">Botones visibles solo para Compras</span></div>
+      <span class="btn full">＋ Nueva requisición <span class="muted small">(residente)</span></span>`, 'Más'),
+  pc: desk('Requisiciones', `<div class="mainbar"><b>Requisiciones</b><span class="btn pri">＋ Nueva requisición</span></div>
+      <div class="kanban"><div><h4>Enviadas · 1</h4><div class="card small"><b>#8 Cable nivel 3</b><span class="muted">Residente Demo</span><span class="btn pri">Aprobar</span></div></div>
+        <div><h4>Aprobadas · 0</h4><span class="muted small">Sin pendientes</span></div>
+        <div><h4>Compradas · 1</h4><div class="card small"><b>#7 Breakers TD-2</b><span class="muted mono">OC-0001 · parcial</span></div></div>
+        <div><h4>Recibidas · 4</h4><div class="card small"><b>#6 Tubería EMT</b><span class="muted">10/11</span></div></div></div>`)
+},
+{
+  id: 'herramientas', titulo: 'Herramientas', quien: 'Ver: todos · Prestar y devolver: bodeguero o residente', para: 'Estado actual, préstamos, devoluciones e historial; etiqueta QR.',
+  notas: ['El QR de cada herramienta abre su ficha con la cámara normal del celular, sin instalar nada.',
+          'Los préstamos vencidos se marcan en rojo. Al devolver se elige el estado: buena, dañada o extraviada (dañada y extraviada exigen descripción).',
+          'El historial muestra cada préstamo: a quién, quién entregó, cuándo salió, cuándo volvió y en qué estado.'],
+  movil: phone('Herramientas', 'Proyecto Demo A', `
+      <div class="chips"><span class="chip on">Todas</span><span class="chip">Disponibles 18</span><span class="chip">Prestadas 6</span><span class="chip">Vencidas 1</span></div>
+      <div class="card"><div class="row"><div><b>HER-0001 Taladro percutor</b><br><span class="muted small">Serie SN-0001</span></div><div class="qr" aria-label="Código QR de ejemplo"></div></div>
+        <span class="small"><span class="pill bad">Vencida</span> Prestada a Técnico Demo · debía volver el 03/12</span><span class="btn pri full">Registrar devolución</span></div>
+      <b class="small">Historial</b><div class="list small"><div>01/12 → Técnico Demo · entregó Bodeguero Demo</div><div>20/11 → 25/11 · Residente Demo · <span class="pill ok">Buena</span></div></div>`, 'Herram.'),
+  pc: desk('Herramientas', `<div class="mainbar"><b>Herramientas</b><div class="btns" style="flex:0 0 auto"><span class="btn">Imprimir etiquetas QR</span><span class="btn pri">＋ Alta de herramienta</span></div></div>
+      <div class="cols"><div class="tw"><table class="t"><thead><tr><th>Código</th><th>Herramienta</th><th>Estado</th><th>Responsable</th><th>Devolver antes de</th></tr></thead><tbody>
+          <tr><td class="mono">HER-0001</td><td>Taladro percutor</td><td><span class="pill bad">Vencida</span></td><td>Técnico Demo</td><td>03/12</td></tr>
+          <tr><td class="mono">HER-0002</td><td>Multímetro</td><td><span class="pill ok">Disponible</span></td><td>—</td><td>—</td></tr>
+          <tr><td class="mono">HER-0003</td><td>Megóhmetro</td><td><span class="pill neu">Mantenimiento</span></td><td>—</td><td>—</td></tr></tbody></table></div>
+        <div class="card"><div class="row"><b class="small">HER-0001 · ficha</b><div class="qr" aria-label="Código QR de ejemplo"></div></div><div class="btns"><span class="btn pri">Devolver</span><span class="btn">Cambiar estado…</span></div></div></div>`)
+},
+{
+  id: 'reportes', titulo: 'Reportes', quien: 'Todos (costos y exportar con 🔑)', para: 'Existencias, movimientos por fechas, consumo de proyectos archivados y costos; exportar a Excel.',
+  notas: ['Existencias por proyecto, movimientos por fechas y consumo por proyecto (incluidos los archivados) están en cantidades para todos.',
+          'Costos por proyecto: recibido, consumido, trasladado, ajustes, en bodega y contra el presupuesto. Requiere «ver costos».',
+          '«Exportar a Excel» descarga lo que se ve en pantalla. Requiere el permiso de exportar.'],
+  movil: phone('Reportes', '', `
+      <div class="list"><div><b>Existencias por proyecto</b><span class="muted small">Cantidades actuales y bajo mínimo</span></div>
+        <div><b>Movimientos por fechas</b><span class="muted small">Entradas, salidas y ajustes en un rango</span></div>
+        <div><b>Consumo por proyecto</b><span class="muted small">Incluye proyectos archivados</span></div>
+        <div><b>Costos por proyecto <span class="key">🔑</span></b><span class="muted small">Recibido, consumido, en bodega y presupuesto</span></div></div>
+      <div class="card"><b class="small">Costos · Proyecto Demo A</b><div class="row small"><span>Consumido</span><span class="mono">USD 8,210</span></div><div class="bar"><i class="acc" style="width:41%"></i></div><span class="muted small">41 % del presupuesto</span></div>
+      <span class="btn full">Exportar a Excel 🔑</span>`, 'Más'),
+  pc: desk('Reportes', `<div class="mainbar"><b>Costos por proyecto 🔑</b><div class="btns" style="flex:0 0 auto"><span class="chip">01/01 – 30/11</span><span class="btn">Exportar a Excel 🔑</span></div></div>
+      <div class="tw"><table class="t"><thead><tr><th>Proyecto</th><th>Estado</th><th class="n">Recibido</th><th class="n">Consumido</th><th class="n">Trasladado</th><th class="n">En bodega</th><th class="n">Presupuesto</th><th>Uso</th></tr></thead><tbody>
+        <tr><td>Proyecto Demo A</td><td><span class="pill ok">Activo</span></td><td class="n">21,300</td><td class="n">8,210</td><td class="n">0</td><td class="n">12,480</td><td class="n">20,000</td><td style="min-width:80px"><div class="bar"><i class="acc" style="width:41%"></i></div></td></tr>
+        <tr><td>Proyecto Demo C</td><td><span class="pill neu">Archivado</span></td><td class="n">15,940</td><td class="n">14,880</td><td class="n">1,060</td><td class="n">0</td><td class="n">15,000</td><td><div class="bar"><i class="acc" style="width:99%"></i></div></td></tr></tbody></table></div>
+      <span class="muted small">Tocar un proyecto abre el detalle por material.</span>`)
+},
+{
+  id: 'cierre', titulo: 'Cerrar proyecto', quien: 'Gerente o admin', para: 'Lista de verificación para archivar y reporte final.',
+  notas: ['Bloquean el cierre (lo exige la base): materiales con existencia, herramientas asignadas y compras urgentes pendientes. Cada uno lleva a la pantalla que lo resuelve.',
+          'Solo avisan: entradas sin revisar, requisiciones abiertas y costos estimados.',
+          'Archivado = solo lectura y oculto de la lista normal. Su reporte de consumo y costos sigue disponible. Solo el admin lo reabre, con motivo.'],
+  movil: phone('Cerrar proyecto', 'Proyecto Demo A', `
+      <div class="list small"><div><div class="row"><span><span class="pill bad">Pendiente</span> 3 materiales con existencia</span></div><span class="muted">Registrar traslado del sobrante o ajuste →</span></div>
+        <div><span><span class="pill ok">Listo</span> Herramientas: 0 asignadas</span></div>
+        <div><span><span class="pill ok">Listo</span> Compras urgentes pendientes: 0</span></div>
+        <div><span><span class="pill warn">Aviso</span> 2 líneas con costo estimado</span></div></div>
+      <div class="field"><label>Nota de cierre</label><div class="input">Obra terminada</div></div>
+      <span class="btn pri full dis">Archivar proyecto</span><span class="muted small">Se activa cuando todo lo rojo esté listo.</span>`, 'Más'),
+  pc: desk('Reportes', `<div class="mainbar"><b>Cerrar Proyecto Demo A</b><span class="btn pri dis">Archivar proyecto</span></div>
+      <div class="cols"><div class="list small"><div><span class="pill bad">Pendiente</span> 3 materiales con existencia · <u>Registrar traslado</u></div><div><span class="pill ok">Listo</span> Herramientas asignadas: 0</div><div><span class="pill ok">Listo</span> Compras urgentes pendientes: 0</div><div><span class="pill warn">Aviso</span> 1 entrada sin revisar</div><div><span class="pill warn">Aviso</span> 2 líneas con costo estimado</div></div>
+        <div class="card"><b class="small">Vista previa del reporte final 🔑</b><div class="row small"><span>Recibido</span><span class="mono">USD 21,300</span></div><div class="row small"><span>Consumido</span><span class="mono">USD 19,940</span></div><div class="row small"><span>Sobrante trasladado</span><span class="mono">USD 1,360</span></div><div class="row small"><span>Presupuesto</span><span class="mono">USD 20,000</span></div></div></div>`)
+},
+{
+  id: 'admin', titulo: 'Administración', quien: 'Administrador', para: 'Usuarios, proyectos y equipos con permisos, catálogo y carga inicial desde Excel.',
+  notas: ['Usuarios: invitar por correo, desactivar al instante y enviar enlace para restablecer contraseña. Nunca se ven contraseñas.',
+          'Equipo del proyecto: un rol por persona y 5 interruptores (ver costos, compras urgentes, ajustes, aprobar requisiciones, exportar). Los que su rol no permite aparecen desactivados.',
+          'Catálogo: materiales, unidades alternas (rollo = 100 m), proveedores y SKU.',
+          'Carga inicial: se sube la plantilla de Excel y se ve una vista previa con errores por fila antes de confirmar.'],
+  movil: phone('Equipo · Proyecto Demo A', 'Administración', `
+      <div class="chips"><span class="chip">Usuarios</span><span class="chip on">Equipos</span><span class="chip">Catálogo</span><span class="chip">Carga inicial</span></div>
+      <div class="card"><div class="row"><b>Bodeguero Demo</b><div class="input small">Bodeguero ▾</div></div>
+        <div class="row small"><span>Ver costos</span><span class="toggle"></span></div><div class="row small"><span>Compras urgentes</span><span class="toggle on"></span></div>
+        <div class="row small"><span>Ajustes</span><span class="toggle on"></span></div><div class="row small"><span>Aprobar requisiciones</span><span class="toggle no" title="Solo Compras"></span></div>
+        <div class="row small"><span>Exportar</span><span class="toggle"></span></div></div>
+      <span class="btn full">＋ Asignar persona</span>`, 'Más'),
+  pc: desk('Administración', `<div class="mainbar"><b>Administración</b><div class="chips"><span class="chip">Usuarios</span><span class="chip on">Equipos</span><span class="chip">Catálogo</span><span class="chip">Carga inicial</span></div></div>
+      <div class="tw"><table class="t"><thead><tr><th>Persona</th><th>Rol</th><th>Ver costos</th><th>Compras urg.</th><th>Ajustes</th><th>Aprobar req.</th><th>Exportar</th></tr></thead><tbody>
+        <tr><td>Compras Demo</td><td>Compras</td><td><span class="toggle on"></span></td><td><span class="toggle"></span></td><td><span class="toggle no"></span></td><td><span class="toggle on"></span></td><td><span class="toggle on"></span></td></tr>
+        <tr><td>Gerente Demo</td><td>Gerente</td><td><span class="toggle on"></span></td><td><span class="toggle on"></span></td><td><span class="toggle on"></span></td><td><span class="toggle no"></span></td><td><span class="toggle on"></span></td></tr>
+        <tr><td>Bodeguero Demo</td><td>Bodeguero</td><td><span class="toggle"></span></td><td><span class="toggle on"></span></td><td><span class="toggle on"></span></td><td><span class="toggle no"></span></td><td><span class="toggle"></span></td></tr>
+        <tr><td>Técnico Demo</td><td>Técnico</td><td><span class="toggle"></span></td><td><span class="toggle"></span></td><td><span class="toggle no"></span></td><td><span class="toggle no"></span></td><td><span class="toggle"></span></td></tr></tbody></table></div>
+      <div class="cols eq"><div class="card small"><b>Usuarios</b><div class="row"><span>Técnico Demo · tecnico@demo.test</span><span class="pill ok">Activo</span></div><div class="btns"><span class="btn">Enviar enlace de contraseña</span><span class="btn bad">Desactivar</span></div></div>
+        <div class="card small"><b>Carga inicial desde Excel</b><div class="photo">Arrastra la plantilla .xlsx</div><span class="muted">Vista previa: 312 filas · <span class="pill bad">2 con error</span></span></div></div>`)
+},
+{
+  id: 'cuenta', titulo: 'Mi cuenta', quien: 'Todos', para: 'Datos propios, verificación en dos pasos, instalar en el teléfono y cerrar sesión.',
+  notas: ['Cada persona edita solo su nombre y teléfono.',
+          'Los administradores pueden activar la verificación en dos pasos con una app autenticadora.',
+          'Explica cómo poner el ícono en la pantalla de inicio (PWA) en iPhone y en Android.'],
+  movil: phone('Mi cuenta', '', `
+      <div class="field"><label>Nombre</label><div class="input">Gerente Demo</div></div>
+      <div class="field"><label>Teléfono</label><div class="input">0000-0000</div></div>
+      <div class="card"><div class="row"><b class="small">Verificación en dos pasos</b><span class="pill neu">Opcional</span></div><span class="muted small">Recomendada para administradores.</span><span class="btn">Activar</span></div>
+      <div class="card small"><b>Instalar en el teléfono</b><span>iPhone: Safari → Compartir → «Agregar a inicio».</span><span>Android: Chrome → ⋮ → «Instalar app».</span></div>
+      <span class="btn bad full">Cerrar sesión</span>`, 'Más'),
+  pc: desk('Mi cuenta', `<div class="mainbar"><b>Mi cuenta</b></div>
+      <div class="cols eq"><div style="display:grid;gap:8px"><div class="field"><label>Nombre</label><div class="input">Gerente Demo</div></div><div class="field"><label>Teléfono</label><div class="input">0000-0000</div></div><span class="btn pri" style="justify-self:start">Guardar</span></div>
+        <div style="display:grid;gap:8px"><div class="card small"><b>Verificación en dos pasos</b><span class="muted">Escanea el código con tu app autenticadora.</span><span class="btn">Activar</span></div><span class="btn bad">Cerrar sesión</span></div></div>`)
+}
+];
+
+document.getElementById('indice').innerHTML = S.map((s, i) =>
+  `<tr><td>${String(i + 1).padStart(2, '0')}</td><td><a href="#${s.id}">${s.titulo}</a></td><td>${s.quien}</td><td>${s.para}</td></tr>`).join('');
+
+document.getElementById('pantallas').innerHTML = S.map((s, i) => `
+  <section class="pantalla" id="${s.id}" aria-labelledby="${s.id}-t">
+    <div class="cab"><span class="num">${String(i + 1).padStart(2, '0')}</span><h2 id="${s.id}-t">${s.titulo}</h2><span class="quien">${s.quien}</span></div>
+    <ul class="notas">${s.notas.map(n => `<li>${n}</li>`).join('')}</ul>
+    <div class="marcos">${s.movil}${s.pc}</div>
+  </section>`).join('');
+</script>

@@ -1,0 +1,56 @@
+import type { RolProyecto, Tablas } from '../lib/supabase';
+
+/** Roles por proyecto, en el orden en que se muestran, con lo que hace cada uno. */
+export const ROLES: { valor: RolProyecto; nombre: string; detalle: string }[] = [
+  { valor: 'residente', nombre: 'Residente', detalle: 'Registra entradas y salidas y pide material a Compras' },
+  { valor: 'bodeguero', nombre: 'Bodeguero', detalle: 'Registra entradas, salidas y préstamos' },
+  { valor: 'gerente', nombre: 'Gerente', detalle: 'Revisa entradas con diferencias, aprueba compras urgentes' },
+  { valor: 'compras', nombre: 'Compras', detalle: 'Aprueba requisiciones y registra la compra' },
+  { valor: 'tecnico', nombre: 'Técnico', detalle: 'Consulta existencias; puede registrar compras urgentes' },
+  { valor: 'lectura', nombre: 'Solo lectura', detalle: 'Solo consulta' },
+];
+
+export type ClavePermiso = 'ver_costos' | 'compras_urgentes' | 'ajustes' | 'aprobar_requisiciones' | 'exportar';
+
+/**
+ * Los cinco permisos. «roles» son los que la base acepta (si no, la base rechaza
+ * el cambio); «porDefecto» es lo que la app propone al elegir el rol.
+ */
+export const PERMISOS: { clave: ClavePermiso; nombre: string; detalle: string; roles?: RolProyecto[]; porDefecto: RolProyecto[] }[] = [
+  { clave: 'ver_costos', nombre: 'Ver costos', detalle: 'Montos, costo promedio, presupuesto y precios', porDefecto: ['compras', 'gerente'] },
+  { clave: 'compras_urgentes', nombre: 'Compras urgentes', detalle: 'Registrar compras en ferretería', roles: ['compras', 'gerente', 'bodeguero', 'residente', 'tecnico'], porDefecto: ['gerente', 'bodeguero', 'residente'] },
+  { clave: 'ajustes', nombre: 'Ajustes y reversiones', detalle: 'Corregir existencias y revertir movimientos', roles: ['gerente', 'bodeguero', 'residente'], porDefecto: ['gerente', 'bodeguero'] },
+  { clave: 'aprobar_requisiciones', nombre: 'Aprobar requisiciones', detalle: 'Solo el rol Compras', roles: ['compras'], porDefecto: ['compras'] },
+  { clave: 'exportar', nombre: 'Exportar a Excel', detalle: 'Descargar reportes', porDefecto: ['compras', 'gerente'] },
+];
+
+export type Asignacion = { rol: RolProyecto } & Record<ClavePermiso, boolean>;
+
+export const permitido = (clave: ClavePermiso, rol: RolProyecto) => {
+  const p = PERMISOS.find((x) => x.clave === clave)!;
+  return !p.roles || p.roles.includes(rol);
+};
+
+/** Permisos que la app propone para un rol. */
+export function asignacionPorDefecto(rol: RolProyecto): Asignacion {
+  const a = { rol } as Asignacion;
+  for (const p of PERMISOS) a[p.clave] = p.porDefecto.includes(rol);
+  return a;
+}
+
+/** Quita los permisos que el rol no admite (por si acaso; la base también lo exige). */
+export function limpiar(a: Asignacion): Asignacion {
+  const r = { ...a };
+  for (const p of PERMISOS) r[p.clave] = a[p.clave] && permitido(p.clave, a.rol);
+  return r;
+}
+
+export const deFila = (m: Tablas['proyecto_miembros']['Row']): Asignacion => ({
+  rol: m.rol, ver_costos: m.ver_costos, compras_urgentes: m.compras_urgentes, ajustes: m.ajustes,
+  aprobar_requisiciones: m.aprobar_requisiciones, exportar: m.exportar,
+});
+
+export const iguales = (a: Asignacion, b: Asignacion) => a.rol === b.rol && PERMISOS.every((p) => a[p.clave] === b[p.clave]);
+
+/** Nombres cortos de los permisos activos, para listas. */
+export const permisosActivos = (a: Asignacion) => PERMISOS.filter((p) => a[p.clave]).map((p) => p.nombre);

@@ -1,0 +1,155 @@
+# Etapa 8 · Instalación y despliegue
+
+Hay dos entornos:
+
+- **Local:** tu computadora con Docker. Sirve para desarrollar y probar.
+- **Nube:** Supabase y Cloudflare Pages en planes gratuitos. Sirve para la demo.
+
+Los límites y condiciones de los planes gratuitos cambian, así que hay que verificarlos al crear cada cuenta.
+
+> **Seguridad:** la app solo usa la clave **pública** de Supabase (anon o publishable). La clave `service_role` nunca va en la app, en el repositorio ni en Cloudflare; solo se usa en tu computadora para scripts de administración y en la Edge Function, como secreto.
+
+---
+
+## 1. Entorno local
+
+**Requisitos:** Node 22 o superior, Docker Desktop encendido y Git.
+
+```bash
+npm ci                 # instala dependencias (versiones fijas)
+npm run db:start       # levanta Supabase local en Docker (la primera vez descarga ~2 GB)
+npm run db:reset       # aplica todas las migraciones y carga los datos ficticios de demo
+npm run db:tipos       # genera los tipos de TypeScript a partir de la base
+npm run db:fotos-demo  # sube la imagen «COMPROBANTE FICTICIO» a las fotos de los datos de demo
+```
+
+Después de cada `npm run db:reset`, vuelve a correr `npm run db:fotos-demo`: el reinicio borra el registro de las fotos.
+
+`npm run db:start` imprime la `API URL` y la `anon key`. Copia `.env.example` como `.env.local` y pega esos dos valores. Después:
+
+```bash
+npm run dev            # abre http://localhost:5173
+```
+
+**Usuarios de demo locales** (todos ficticios, contraseña en `supabase/seed/01_usuarios_local.sql`):
+
+| Correo | Qué muestra |
+|---|---|
+| `admin@demo.test` | Administrador: ve los 3 proyectos y costos |
+| `compras@demo.test` | Compras: aprueba requisiciones, ve costos |
+| `gerente@demo.test` | Gerente: costos, revisión de entradas, archivar |
+| `bodega@demo.test` | Bodeguero en A y C; **solo lectura en B** (otro rol en otro proyecto) |
+| `residente@demo.test` | Residente en A; hace de bodeguero en B |
+| `tecnico@demo.test` | Técnico: ve cantidades pero no montos |
+| `lectura@demo.test` | Solo lectura |
+
+**Otros comandos:**
+
+- **Correos de prueba** (invitaciones, restablecer contraseña): en local no salen a internet; se ven en Mailpit, en `http://127.0.0.1:54324`.
+- **Edge Function en local:** `npm run db:start` ya sirve `admin-usuarios` en `http://127.0.0.1:54321/functions/v1/admin-usuarios`. En Windows, si cambias su código, reinicia el contenedor para que lo tome: `docker restart supabase_edge_runtime_inventario-app`. Si la carpeta `supabase/functions` es nueva, hace falta `npm run db:stop` y `npm run db:start` (los datos se conservan).
+- **Pruebas de la base** sin Supabase (Postgres desechable): `npm run db:pruebas`.
+- **Detener:** `npm run db:stop`.
+
+---
+
+## 2. Supabase en la nube (plan gratuito)
+
+1. **Crear el proyecto.** En supabase.com, crea una organización y un proyecto. Elige la región más cercana a El Salvador entre las que ofrezca (verificar) y guarda la contraseña de la base en tu gestor de contraseñas.
+2. **Aplicar las migraciones** desde tu computadora:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref-del-proyecto>
+   npx supabase db push            # aplica supabase/migrations/*.sql
+   ```
+3. **Configurar Auth** en *Authentication*:
+   - **Sign In / Providers → Email:** apaga «Allow new users to sign up». Sin registro abierto, solo entra quien invita el administrador.
+   - **URL Configuration:** en *Site URL* pon la dirección de Cloudflare Pages (paso 3). En *Redirect URLs* agrega `https://<tu-sitio>.pages.dev/**` y, cuando exista, `https://inventario.<dominio-de-la-empresa>/**`.
+   - **Multi-Factor:** activa TOTP (app autenticadora).
+   - **SMTP:** para la demo basta el correo integrado, que envía pocos correos por hora (verificar). Para producción, configura el SMTP de la empresa.
+4. **Crear los usuarios de demo y cargar los datos ficticios.** Lo más simple es el script de PowerShell, que hace todo y no muestra ninguna clave:
+   ```powershell
+   pwsh -File scripts\cargar-demo-nube.ps1            # primera vez: pide la contraseña de demo
+   pwsh -File scripts\cargar-demo-nube.ps1 -Recargar  # después de un ensayo: vuelve a los datos iniciales
+   ```
+   Crea los 7 usuarios, carga `02_datos_demo.sql`, sube las fotos y guarda los dos secretos de GitHub de la sección 5. `-Recargar` borra los datos de demo con `supabase/seed/00_vaciar_demo.sql`, conserva usuarios y contraseña, y los vuelve a cargar. No usa `supabase db reset --linked`, que correría también `01_usuarios_local.sql` con la contraseña local.
+
+   Paso a paso, si prefieres hacerlo a mano:
+   ```bash
+   SUPABASE_URL=https://<ref>.supabase.co \
+   SUPABASE_SERVICE_ROLE_KEY=<service_role> \
+   DEMO_PASSWORD='<clave-larga-solo-para-la-demo>' \
+   node scripts/crear-usuarios-demo.mjs
+   ```
+   Después, en *SQL Editor*, pega y ejecuta todo `supabase/seed/02_datos_demo.sql`. También puedes usar `psql` con la cadena de conexión del proyecto.
+   Por último, sube las fotos de relleno de los comprobantes de demo:
+   ```bash
+   SUPABASE_URL=https://<ref>.supabase.co \
+   SUPABASE_SERVICE_ROLE_KEY=<service_role> \
+   node scripts/subir-fotos-demo.mjs
+   ```
+5. **Verificar:** en *Table Editor* debe haber 3 proyectos. En *Storage*, el bucket privado `comprobantes`.
+6. **Publicar la Edge Function `admin-usuarios`** (invitar, desactivar y enviar enlaces desde la app):
+   ```bash
+   npx supabase functions deploy admin-usuarios
+   ```
+   No hay que copiar ninguna clave: Supabase le da a cada función `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` como variables del servidor (verificar en *Edge Functions → Secrets* que aparezcan). La clave `service_role` nunca sale de ahí. La función primero pregunta a la base, con el token de quien llama, si es administrador (`soy_admin`, que respeta la regla de 2FA), y solo entonces usa esa clave.
+
+> **Primer administrador real (producción):** invita a la persona desde *Authentication → Users → Invite*. Luego, en *SQL Editor*, ejecuta `update perfiles set es_admin = true where correo = '<su correo>';`. Desde ahí, el admin invita a los demás desde la app.
+
+---
+
+## 3. Cloudflare Pages (plan gratuito)
+
+1. Sube el repositorio a GitHub como **privado**.
+2. En Cloudflare, ve a *Workers & Pages → Create → Pages → Connect to Git* y elige el repositorio.
+3. **Configuración de compilación:**
+   - Framework preset: *None* (o Vite).
+   - Build command: `npm ci && npm run build`
+   - Build output directory: `dist`
+   - Variables de entorno (*Production* y *Preview*): `NODE_VERSION = 22`, `VITE_SUPABASE_URL = https://<ref>.supabase.co`, `VITE_SUPABASE_ANON_KEY = <clave pública anon/publishable>`
+4. Guarda y despliega. Queda en `https://<nombre>.pages.dev`. Cada push a `main` publica, y cada rama genera su vista previa.
+5. Vuelve a Supabase y pon esa URL en *Site URL* y *Redirect URLs* (paso 2.3).
+
+**Archivos que ya están en el repo:**
+
+- `public/_redirects`: hace que las rutas de la app (`/p/...`) funcionen al recargar.
+- `public/_headers`: cabeceras de seguridad y caché de los archivos.
+
+**Dominio de la empresa (después):** en el proyecto de Pages, *Custom domains → inventario.<dominio>*. Luego agrega esa URL en *Redirect URLs* de Supabase. No hay que cambiar código.
+
+---
+
+## 4. Instalar en el teléfono (PWA)
+
+- **iPhone:** abre la dirección en **Safari** → botón Compartir → «Agregar a pantalla de inicio».
+- **Android:** abre la dirección en **Chrome** → menú ⋮ → «Instalar app» o «Agregar a la pantalla principal».
+
+En «Mis proyectos» la app ofrece instalarse: en Chrome o Edge con un botón «Instalar»; en iPhone explica los pasos de Safari. Si la persona toca «Ahora no», no vuelve a aparecer en ese dispositivo.
+
+La app instalada necesita internet para registrar. Sin señal abre igual (los archivos de la app quedan guardados), muestra «Sin conexión» y no guarda datos en el teléfono; al volver la señal carga sola.
+
+**Versiones nuevas:** cuando publicas, la app no se recarga sola, porque alguien puede estar a mitad de una entrada. Muestra «Hay una versión nueva de la app» con el botón «Actualizar». Revisa si hay versión nueva al abrir y cada hora.
+
+**Para probar la PWA en local** hay que usar la versión compilada (`npm run build` y `npm run preview`, en `http://localhost:4173`): con `npm run dev` no se registra el service worker.
+
+**Tiempo real:** inventario, movimientos, requisiciones, compras urgentes, inicio y reportes se actualizan solos. Si el admin cambia el rol o los permisos de alguien (migración 8), su app se actualiza al instante; por ejemplo, al quitarle «ver costos» los montos desaparecen sin recargar.
+
+---
+
+## 5. Anti-pausa (GitHub Actions)
+
+`.github/workflows/anti-pausa.yml` llama cada 3 días a la función `latido()` (migración 6), para que el plan gratuito no pause el proyecto por inactividad. Hay que verificar el plazo vigente de pausa.
+
+Al subir el repo a GitHub, agrega estos secretos en *Settings → Secrets and variables → Actions*:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`: la clave pública.
+
+Para probarla, ejecútala a mano desde *Actions → Anti-pausa de Supabase → Run workflow*. Si Supabase no responde, reintenta 3 veces y luego marca la ejecución como fallida; GitHub avisa por correo de las tareas programadas que fallan (verificar en tu configuración de notificaciones).
+
+Dos cosas a verificar cuando exista el repositorio: el plazo de inactividad tras el cual Supabase pausa un proyecto gratuito (la tarea cada 3 días deja margen) y si GitHub desactiva tareas programadas en repositorios sin actividad.
+
+## 6. Pendiente de módulos siguientes
+
+- **Respaldo semanal con `pg_dump`** a un repositorio privado: Fase 2, antes de datos reales.
+- **Correos de Auth en español** (invitación y restablecer contraseña): hoy salen con el texto de Supabase, en inglés. Se cambian en *Authentication → Emails* junto con el SMTP de la empresa (Fase 2).
