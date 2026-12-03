@@ -417,3 +417,12 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# Proyecto de la demo en la nube: `npx supabase config push` aplica estos valores
+# solo a ese proyecto. El resto del archivo sigue sirviendo para el entorno local.
+[remotes.nube]
+project_id = "xzangbrqytvnqrahpdmq"
+
+[remotes.nube.auth]
+site_url = "https://inventario-demo-f5c.pages.dev"
+additional_redirect_urls = ["https://inventario-demo-f5c.pages.dev/**", "http://localhost:5175/**"]

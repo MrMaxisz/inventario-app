@@ -102,15 +102,24 @@ npm run dev            # abre http://localhost:5173
 
 ## 3. Cloudflare Pages (plan gratuito)
 
-1. Sube el repositorio a GitHub como **privado**.
-2. En Cloudflare, ve a *Workers & Pages → Create → Pages → Connect to Git* y elige el repositorio.
-3. **Configuración de compilación:**
-   - Framework preset: *None* (o Vite).
-   - Build command: `npm ci && npm run build`
-   - Build output directory: `dist`
-   - Variables de entorno (*Production* y *Preview*): `NODE_VERSION = 22`, `VITE_SUPABASE_URL = https://<ref>.supabase.co`, `VITE_SUPABASE_ANON_KEY = <clave pública anon/publishable>`
-4. Guarda y despliega. Queda en `https://<nombre>.pages.dev`. Cada push a `main` publica, y cada rama genera su vista previa.
-5. Vuelve a Supabase y pon esa URL en *Site URL* y *Redirect URLs* (paso 2.3).
+**La demo está publicada en `https://inventario-demo-f5c.pages.dev`** (proyecto de Pages `inventario-demo`, creado el 02/12/2026). Cloudflare agregó «-f5c» porque el nombre solo ya estaba ocupado.
+
+**Publicar una versión nueva** desde tu computadora:
+
+```powershell
+npm run publicar
+```
+
+Compila con `.env.nube.local` (URL y clave pública del proyecto en la nube; no se sube al repo) y sube `dist` con Wrangler. Necesita `npx wrangler@4 login` una vez. Los teléfonos verán «Hay una versión nueva de la app». Un push a GitHub **no** publica solo.
+
+**Cómo se hizo** (por si hay que repetirlo en otra cuenta):
+
+1. `npx wrangler@4 login` y autorizar en el navegador.
+2. Desde una carpeta vacía: `npx wrangler@4 pages project create inventario-demo --production-branch main --force`. Sin `--force`, Wrangler intenta crear un Worker en lugar de un proyecto de Pages y modifica `vite.config.ts` y `package.json`. Si pasa, hay que revertir esos cambios.
+3. `npm run publicar`.
+4. En `supabase/config.toml`, el bloque `[remotes.nube]` lleva *Site URL* y *Redirect URLs* con esa dirección. Se aplica con `npx supabase config push`, que solo toca el proyecto de la nube.
+
+**Alternativa con publicación automática:** en Cloudflare, *Workers & Pages → Create → Pages → Connect to Git*, con build `npm ci && npm run build`, salida `dist` y las variables `NODE_VERSION = 22`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Así cada push a `main` publica. Requiere autorizar a Cloudflare en tu GitHub.
 
 **Archivos que ya están en el repo:**
 
