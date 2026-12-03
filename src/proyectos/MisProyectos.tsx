@@ -7,6 +7,7 @@ import { useSesion } from '../auth/sesion';
 import { Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
 import { BarraSuperior } from '../layout/BarraSuperior';
 import { AyudaInstalar } from '../pwa/AyudaInstalar';
+import { SELECT_BODEGA, encargadosBodega, textoBodega } from './proyecto';
 
 type Filtro = 'activo' | 'archivado';
 
@@ -22,7 +23,7 @@ export function MisProyectos() {
       const [lista, costos] = await Promise.all([
         supabase
           .from('proyectos')
-          .select('id, codigo, nombre, cliente, estado, archivado_en, encargado:perfiles!proyectos_encargado_bodega_id_fkey(nombre)')
+          .select(`id, codigo, nombre, cliente, estado, archivado_en, ${SELECT_BODEGA}`)
           .order('nombre'),
         // Vacío para quien no ve costos: la base lo filtra.
         supabase.from('v_costos_proyecto').select('proyecto_id, existencia_usd, consumido_usd'),
@@ -89,7 +90,7 @@ export function MisProyectos() {
                     {p.estado === 'activo' ? <Pill tipo="ok">Activo</Pill> : <Pill>Archivado</Pill>}
                   </div>
                   <p className="text-sm text-tenue">
-                    Encargado de bodega: {p.encargado?.nombre ?? 'sin asignar (lo hace el residente)'}
+                    Encargados de bodega: {textoBodega(encargadosBodega(p.bodega))}
                   </p>
                   {p.costos && (
                     <p className="num flex items-center gap-1 text-sm">

@@ -264,7 +264,7 @@ erDiagram
 | `admin_listar_usuarios` | Admin; agrega de Auth si la invitación está pendiente y el último ingreso |
 | `soy_admin` | Cualquiera; la usa la Edge Function `admin-usuarios` antes de usar la clave de servidor |
 
-Además, si alguien deja el proyecto o cambia a un rol que no es de bodega, deja de ser el encargado de bodega (trigger `liberar_encargado`).
+Los **encargados de bodega** que muestra la app son todos los bodegueros y residentes activos del proyecto (sale de `proyecto_miembros.rol`). La columna `proyectos.encargado_bodega_id`, sus validaciones y el trigger `liberar_encargado` siguen en la base, pero la app ya no los usa (cambio del 03/12/2026).
 
 Todas revisan que el usuario esté activo y que el proyecto esté activo; un proyecto archivado solo se consulta.
 

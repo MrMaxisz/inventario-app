@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { mensajeDeError } from '../lib/errores';
 import { useSesion } from '../auth/sesion';
-import { useProyecto } from '../proyectos/proyecto';
+import { encargadosBodega, textoBodega, useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
 import { EditorAsignacion, TarjetaAsignacion, guardarAsignacion, quitarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import { ROLES, deFila, type Asignacion } from './permisos';
@@ -21,20 +21,15 @@ export function Equipo() {
   const equipo = useQuery({
     queryKey: ['equipo', proyecto.id],
     queryFn: async () => {
-      const [miembros, proy] = await Promise.all([
-        supabase.from('proyecto_miembros').select('*, perfil:perfiles!proyecto_miembros_usuario_id_fkey(id, nombre, correo, telefono, activo)').eq('proyecto_id', proyecto.id),
-        supabase.from('proyectos').select('encargado_bodega_id').eq('id', proyecto.id).single(),
-      ]);
+      const miembros = await supabase.from('proyecto_miembros').select('*, perfil:perfiles!proyecto_miembros_usuario_id_fkey(id, nombre, correo, telefono, activo)').eq('proyecto_id', proyecto.id);
       if (miembros.error) throw miembros.error;
-      if (proy.error) throw proy.error;
-      const lista = [...miembros.data].sort((a, b) => ORDEN.indexOf(a.rol) - ORDEN.indexOf(b.rol) || a.perfil.nombre.localeCompare(b.perfil.nombre, 'es'));
-      return { miembros: lista, encargadoId: proy.data.encargado_bodega_id };
+      return [...miembros.data].sort((a, b) => ORDEN.indexOf(a.rol) - ORDEN.indexOf(b.rol) || a.perfil.nombre.localeCompare(b.perfil.nombre, 'es'));
     },
   });
 
   if (equipo.isPending) return <Cargando />;
   if (equipo.isError) return <ErrorDeCarga error={equipo.error} reintentar={() => void equipo.refetch()} />;
-  const { miembros, encargadoId } = equipo.data;
+  const miembros = equipo.data;
 
   return (
     <div className="grid gap-5">
@@ -47,7 +42,7 @@ export function Equipo() {
         </p>
       </div>
 
-      <EncargadoBodega miembros={miembros} encargadoId={encargadoId} editable={esAdmin} />
+      <EncargadosBodega nombres={encargadosBodega(miembros)} esAdmin={esAdmin} />
 
       <section className="grid gap-3">
         <h2 className="font-semibold">{miembros.length} {miembros.length === 1 ? 'persona' : 'personas'}</h2>
@@ -58,18 +53,16 @@ export function Equipo() {
                 key={m.usuario_id}
                 id={`m-${m.usuario_id}`}
                 editable={esAdmin}
-                esEncargado={m.usuario_id === encargadoId}
                 asignacion={deFila(m)}
                 titulo={
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {esAdmin ? <Link to={`/admin/usuarios/${m.usuario_id}`} className="font-semibold hover:underline">{m.perfil.nombre}</Link> : <span className="font-semibold">{m.perfil.nombre}</span>}
                     {m.usuario_id === perfil?.id && <span className="text-xs text-tenue">(tú)</span>}
-                    {m.usuario_id === encargadoId && <Pill tipo="alerta">Encargado de bodega</Pill>}
                     {!m.perfil.activo && <Pill tipo="error">Desactivado</Pill>}
                     <span className="w-full truncate text-xs text-tenue">{m.perfil.correo}{m.perfil.telefono ? ` · ${m.perfil.telefono}` : ''}</span>
                   </div>
                 }
-                avisoQuitar={`${m.perfil.nombre} dejará de ver este proyecto. Lo que ya registró se conserva.${m.usuario_id === encargadoId ? ' También deja de ser el encargado de bodega.' : ''}`}
+                avisoQuitar={`${m.perfil.nombre} dejará de ver este proyecto. Lo que ya registró se conserva.`}
                 guardar={async (a) => { await guardarAsignacion(proyecto.id, m.usuario_id, a); await refrescarEquipos(qc); }}
                 quitar={async () => { await quitarAsignacion(proyecto.id, m.usuario_id); await refrescarEquipos(qc); }}
               />
@@ -83,41 +76,16 @@ export function Equipo() {
   );
 }
 
-type Miembro = { usuario_id: string; rol: string; perfil: { nombre: string; activo: boolean } };
-
-function EncargadoBodega({ miembros, encargadoId, editable }: { miembros: Miembro[]; encargadoId: string | null; editable: boolean }) {
-  const proyecto = useProyecto();
-  const qc = useQueryClient();
-  const [estado, setEstado] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
-  const [guardando, setGuardando] = useState(false);
-  const candidatos = miembros.filter((m) => (m.rol === 'bodeguero' || m.rol === 'residente') && m.perfil.activo);
-  const actual = miembros.find((m) => m.usuario_id === encargadoId);
-
-  async function cambiar(id: string) {
-    setGuardando(true);
-    setEstado(null);
-    const { error } = await supabase.from('proyectos').update({ encargado_bodega_id: id || null }).eq('id', proyecto.id);
-    setGuardando(false);
-    if (error) return setEstado({ tipo: 'error', texto: mensajeDeError(error) });
-    await refrescarEquipos(qc);
-    setEstado({ tipo: 'ok', texto: 'Guardado.' });
-  }
-
+/** Los encargados de bodega salen de los roles: todos los bodegueros y residentes del proyecto. */
+function EncargadosBodega({ nombres, esAdmin }: { nombres: string[]; esAdmin: boolean }) {
   return (
-    <section className="tarjeta grid gap-2 p-4">
-      <h2 className="font-semibold">Encargado de bodega</h2>
-      {editable ? (
-        <>
-          <select id="encargado-bodega" className="campo sm:max-w-sm" value={encargadoId ?? ''} disabled={guardando} onChange={(e) => void cambiar(e.target.value)}>
-            <option value="">Sin encargado (lo hace el residente)</option>
-            {candidatos.map((m) => <option key={m.usuario_id} value={m.usuario_id}>{m.perfil.nombre}</option>)}
-          </select>
-          <p className="text-xs text-tenue">Se elige entre los bodegueros y residentes del proyecto.</p>
-          {estado && <Aviso tipo={estado.tipo}>{estado.texto}</Aviso>}
-        </>
-      ) : (
-        <p className="text-sm">{actual?.perfil.nombre ?? 'Sin encargado: lo hace el residente.'}</p>
-      )}
+    <section className="tarjeta grid gap-1 p-4">
+      <h2 className="font-semibold">Encargados de bodega</h2>
+      <p className="text-sm">{nombres.length ? textoBodega(nombres) : 'Nadie todavía.'}</p>
+      <p className="text-xs text-tenue">
+        Son los bodegueros y residentes del proyecto: registran entradas, salidas y préstamos.
+        {esAdmin ? ' Para cambiarlos, cambia el rol de la persona abajo.' : ''}
+      </p>
     </section>
   );
 }

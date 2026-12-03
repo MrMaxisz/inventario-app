@@ -20,7 +20,8 @@ export type ProyectoActual = {
   codigo: string;
   nombre: string;
   estado: 'activo' | 'archivado';
-  encargado: string | null;
+  /** Encargados de bodega: bodegueros y residentes activos del proyecto. */
+  bodega: string[];
   permisos: Permisos;
 };
 
@@ -37,7 +38,7 @@ export function useCargarProyecto(proyectoId: string | undefined) {
       const [proy, miembro] = await Promise.all([
         supabase
           .from('proyectos')
-          .select('id, codigo, nombre, estado, encargado:perfiles!proyectos_encargado_bodega_id_fkey(nombre)')
+          .select(`id, codigo, nombre, estado, ${SELECT_BODEGA}`)
           .eq('id', proyectoId!)
           .maybeSingle(),
         supabase.from('proyecto_miembros').select('*').eq('proyecto_id', proyectoId!).eq('usuario_id', perfil!.id).maybeSingle(),
@@ -52,7 +53,7 @@ export function useCargarProyecto(proyectoId: string | undefined) {
         codigo: proy.data.codigo,
         nombre: proy.data.nombre,
         estado: proy.data.estado,
-        encargado: proy.data.encargado?.nombre ?? null,
+        bodega: encargadosBodega(proy.data.bodega),
         permisos: {
           esAdmin,
           rol: m?.rol ?? null,
@@ -67,6 +68,24 @@ export function useCargarProyecto(proyectoId: string | undefined) {
     },
   });
 }
+
+/** Columna para pedir, junto con un proyecto, a sus bodegueros y residentes. */
+export const SELECT_BODEGA = 'bodega:proyecto_miembros!proyecto_miembros_proyecto_id_fkey(rol, perfil:perfiles!proyecto_miembros_usuario_id_fkey(nombre, activo))';
+
+type MiembroBodega = { rol: string; perfil: { nombre: string; activo: boolean } | null };
+
+/** Los encargados de bodega son quienes tienen rol de bodeguero o residente (y están activos). */
+export function encargadosBodega(miembros: MiembroBodega[] | null | undefined): string[] {
+  const orden = ['bodeguero', 'residente'];
+  return (miembros ?? [])
+    .filter((m) => orden.includes(m.rol) && m.perfil?.activo)
+    .sort((a, b) => orden.indexOf(a.rol) - orden.indexOf(b.rol) || a.perfil!.nombre.localeCompare(b.perfil!.nombre, 'es'))
+    .map((m) => m.perfil!.nombre);
+}
+
+/** «Bodeguero Demo y Residente Demo», o «sin asignar». */
+export const textoBodega = (nombres: string[]) =>
+  nombres.length ? new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres) : 'sin asignar';
 
 const ProyectoContext = createContext<ProyectoActual | null>(null);
 

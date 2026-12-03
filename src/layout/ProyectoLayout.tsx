@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { useMenu } from './useMenu';
-import { useCargarProyecto, ProyectoProvider } from '../proyectos/proyecto';
+import { useCargarProyecto, ProyectoProvider, textoBodega } from '../proyectos/proyecto';
 import { useSesion } from '../auth/sesion';
 import { nombreRol } from '../lib/formato';
 import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
@@ -121,7 +121,7 @@ export function ProyectoLayout() {
           <Link to="/" className="mb-3 flex items-center gap-2 px-2 py-1 font-bold"><Logo className="h-7 w-7" />Inventario</Link>
           <Link to="/" className="tarjeta mb-3 grid gap-0.5 px-3 py-2 hover:border-tinta" title="Cambiar de proyecto">
             <span className="text-sm font-semibold leading-tight">{p.nombre}</span>
-            <span className="text-xs text-tenue">Encargado: {p.encargado ?? 'residente'}</span>
+            <span className="text-xs text-tenue">Bodega: {textoBodega(p.bodega)}</span>
             <span className="text-xs text-tenue">Cambiar de proyecto ▾</span>
           </Link>
           <MenuRegistrar proyecto={p} variante="lateral" />
@@ -151,7 +151,7 @@ export function ProyectoLayout() {
             <div className="flex items-center justify-between gap-3 px-4 py-2">
               <Link to="/" className="min-w-0">
                 <p className="truncate font-semibold leading-tight">{p.nombre}</p>
-                <p className="truncate text-xs text-tenue">Encargado: {p.encargado ?? 'residente'} · cambiar ▾</p>
+                <p className="truncate text-xs text-tenue">Bodega: {textoBodega(p.bodega)} · cambiar ▾</p>
               </Link>
               <EstadoConexion />
             </div>

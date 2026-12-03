@@ -166,7 +166,7 @@ function Proyectos({ u }: { u: Usuario }) {
     queryKey: ['asignaciones', u.id],
     queryFn: async () => {
       const [mias, todos] = await Promise.all([
-        supabase.from('proyecto_miembros').select('*, proyecto:proyectos!proyecto_miembros_proyecto_id_fkey(id, codigo, nombre, estado, encargado_bodega_id)').eq('usuario_id', u.id),
+        supabase.from('proyecto_miembros').select('*, proyecto:proyectos!proyecto_miembros_proyecto_id_fkey(id, codigo, nombre, estado)').eq('usuario_id', u.id),
         supabase.from('proyectos').select('id, codigo, nombre, estado').order('estado').order('codigo'),
       ]);
       if (mias.error) throw mias.error;
@@ -195,13 +195,11 @@ function Proyectos({ u }: { u: Usuario }) {
               key={m.proyecto_id}
               id={`p-${m.proyecto_id}`}
               editable
-              esEncargado={m.proyecto.encargado_bodega_id === u.id}
               asignacion={deFila(m)}
               titulo={
                 <div className="flex flex-wrap items-center gap-2">
                   <Link to={`/p/${m.proyecto_id}/equipo`} className="font-semibold hover:underline"><span className="font-mono text-xs text-tenue">{m.proyecto.codigo}</span> {m.proyecto.nombre}</Link>
                   {m.proyecto.estado === 'archivado' && <Pill>Archivado</Pill>}
-                  {m.proyecto.encargado_bodega_id === u.id && <Pill tipo="alerta">Encargado de bodega</Pill>}
                 </div>
               }
               avisoQuitar={`Dejará de ver ${m.proyecto.codigo}. Lo que ya registró se conserva.`}

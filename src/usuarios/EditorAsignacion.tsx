@@ -73,11 +73,9 @@ export function ResumenAsignacion({ a }: { a: Asignacion }) {
  * Una asignación (persona en un proyecto) que el admin puede editar o quitar.
  * Quien no es admin solo la ve.
  */
-export function TarjetaAsignacion({ id, titulo, extra, asignacion, editable, guardar, quitar, avisoQuitar, esEncargado = false }: {
+export function TarjetaAsignacion({ id, titulo, extra, asignacion, editable, guardar, quitar, avisoQuitar }: {
   id: string; titulo: ReactNode; extra?: ReactNode; asignacion: Asignacion; editable: boolean;
   guardar: (a: Asignacion) => Promise<void>; quitar: () => Promise<void>; avisoQuitar: string;
-  /** Es el encargado de bodega del proyecto: se avisa si el nuevo rol no es de bodega. */
-  esEncargado?: boolean;
 }) {
   const [editando, setEditando] = useState(false);
   const [borrador, setBorrador] = useState(asignacion);
@@ -114,9 +112,6 @@ export function TarjetaAsignacion({ id, titulo, extra, asignacion, editable, gua
       {editando && (
         <div className="grid gap-3 border-t border-linea pt-3">
           <EditorAsignacion id={id} valor={borrador} cambiar={setBorrador} />
-          {esEncargado && borrador.rol !== 'bodeguero' && borrador.rol !== 'residente' && (
-            <Aviso tipo="alerta">Con este rol deja de ser el encargado de bodega; lo hará el residente hasta que elijas otro.</Aviso>
-          )}
           {error && <Aviso tipo="error">{error}</Aviso>}
           {confirmarQuitar ? (
             <div className="grid gap-2 rounded-md bg-error-fondo p-3">

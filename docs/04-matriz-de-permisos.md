@@ -32,7 +32,7 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 
 | Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
 |---|---|---|---|---|---|---|---|
-| Ver el proyecto, su equipo y su encargado de bodega | ✅ todos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver el proyecto, su equipo y sus encargados de bodega | ✅ todos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Crear y editar proyectos | ✅ | — | — | — | — | — | — |
 | Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — |
 | Ver presupuesto | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
@@ -120,5 +120,5 @@ En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 1. **Exportar a Excel lo controla la app, no la base.** El archivo se arma en el navegador con datos que la persona ya puede ver. Quitar el permiso evita la descarga, pero no impide que alguien copie lo que tiene en pantalla. Los costos sí están protegidos en la base: sin "ver costos" no salen ni en pantalla ni en el Excel.
 2. **El gerente no registra entradas ni salidas.** Si en un proyecto también hace de bodeguero, se le asigna el rol Bodeguero o Residente en ese proyecto (un rol por proyecto).
 3. **El administrador no aprueba requisiciones** ni registra compras, para cumplir "solo Compras". Puede asignarse el rol Compras en un proyecto si hace falta.
-4. **Encargado de bodega:** se elige entre los bodegueros o residentes del proyecto. Si no hay bodeguero, el residente registra entradas y salidas con los mismos permisos.
+4. **Encargados de bodega:** son todos los bodegueros y residentes del proyecto; no se eligen aparte. Ambos registran entradas, salidas y préstamos con los mismos permisos. Para cambiar quién es encargado, se cambia su rol en *Equipo*.
 5. **Verificación en dos pasos:** si un administrador la activa, sus poderes de administrador solo valen en una sesión verificada.
