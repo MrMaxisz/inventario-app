@@ -29,10 +29,12 @@ Todo es en el proyecto **DEMO-A · Edificio de oficinas**.
 | Material | Existencia | Se usa en |
 |---|---|---|
 | BRK-1P-20 · Breaker 1P 20 A | 6 u (mínimo 20: está **bajo mínimo**) | Paso 2, compra urgente |
-| CAB-THHN-8N · Cable THHN #8 negro | 300 m (3 rollos) | Pasos 3 y 4, requisición y entrada |
+| CAB-THHN-8N · Cable THHN #8 negro | 237 m en la nube (300 m en local)* | Pasos 3 y 4, requisición y entrada |
 | BRK-2P-50 · Breaker 2P 50 A | 5 u | Pasos 5 y 7, salidas al mismo tiempo y reversión |
 
 La requisición nueva será **REQ-0007** y la compra urgente, la **#3**.
+
+\* Los datos de relleno sacan materiales al azar y la nube eligió otros que tu computadora. El cable no cambia nada del guion: se piden 2 rollos y llega 1. Después de cada `-Recargar`, confirma estos valores en Inventario.
 
 ---
 

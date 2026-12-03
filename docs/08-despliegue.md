@@ -31,6 +31,8 @@ Después de cada `npm run db:reset`, vuelve a correr `npm run db:fotos-demo`: el
 npm run dev            # abre http://localhost:5173
 ```
 
+**Probar la nube desde tu computadora** (sin Cloudflare): crea `.env.nube.local` con la URL y la clave pública del proyecto en la nube (no se sube al repo) y corre `npx vite --mode nube --port 5175`.
+
 **Usuarios de demo locales** (todos ficticios, contraseña en `supabase/seed/01_usuarios_local.sql`):
 
 | Correo | Qué muestra |
@@ -92,7 +94,7 @@ npm run dev            # abre http://localhost:5173
    ```bash
    npx supabase functions deploy admin-usuarios
    ```
-   No hay que copiar ninguna clave: Supabase le da a cada función `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` como variables del servidor (verificar en *Edge Functions → Secrets* que aparezcan). La clave `service_role` nunca sale de ahí. La función primero pregunta a la base, con el token de quien llama, si es administrador (`soy_admin`, que respeta la regla de 2FA), y solo entonces usa esa clave.
+   No hay que copiar ninguna clave: Supabase le da a cada función `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` como variables del servidor (verificado el 02/12/2026 con `npx supabase secrets list`). La clave `service_role` nunca sale de ahí. La función primero pregunta a la base, con el token de quien llama, si es administrador (`soy_admin`, que respeta la regla de 2FA), y solo entonces usa esa clave.
 
 > **Primer administrador real (producción):** invita a la persona desde *Authentication → Users → Invite*. Luego, en *SQL Editor*, ejecuta `update perfiles set es_admin = true where correo = '<su correo>';`. Desde ahí, el admin invita a los demás desde la app.
 

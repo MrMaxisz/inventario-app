@@ -16,13 +16,14 @@ La app ya se probó en local: navegador de PC con tamaños de celular, tablet y 
 
 ## 2. Pasos de publicación (detalle en `08-despliegue.md`)
 
-- [ ] Supabase: crear el proyecto → `supabase link` → `supabase db push` (8 migraciones).
-- [ ] Supabase Auth: registro abierto **apagado**, *Site URL* y *Redirect URLs* con la dirección de Cloudflare, TOTP activado.
-- [ ] Usuarios, datos, fotos y secretos de GitHub con `pwsh -File scripts\cargar-demo-nube.ps1` (lo corres tú: pide la contraseña de demo).
-- [ ] Edge Function: `npx supabase functions deploy admin-usuarios`. Verificar en *Edge Functions → Secrets* que existan `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
+- [x] Supabase: proyecto `inventario-demo` (organización en plan Free con límite de gasto, región us-east-1) → `supabase link` → `supabase db push` (8 migraciones). Hecho el 02/12/2026. La contraseña de la base se generó al azar y no se guardó: si hace falta, se cambia en *Project Settings → Database*.
+- [x] Supabase Auth: registro abierto **apagado** y TOTP activado (`supabase config push`, solo Auth).
+- [ ] Supabase Auth: *Site URL* y *Redirect URLs* con la dirección de Cloudflare (hoy apuntan a localhost).
+- [x] Usuarios, datos, fotos y secretos de GitHub con `pwsh -File scripts\cargar-demo-nube.ps1` (lo corres tú: pide la contraseña de demo).
+- [x] Edge Function `admin-usuarios` publicada. Supabase le da `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (verificado con `supabase secrets list`).
 - [ ] Cloudflare Pages conectado al repositorio, con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-- [ ] GitHub: secretos `SUPABASE_URL` y `SUPABASE_ANON_KEY`, y ejecutar a mano **Anti-pausa de Supabase** una vez (debe responder `true`).
-- [ ] Prueba rápida en la PC: ingresar con cada rol y abrir Inicio, Inventario, Reportes y Equipo.
+- [x] GitHub: secretos `SUPABASE_URL` y `SUPABASE_ANON_KEY`; **Anti-pausa de Supabase** ejecutada a mano el 02/12/2026 y respondió `true`.
+- [ ] Prueba rápida en la PC: ingresar con cada rol y abrir Inicio, Inventario, Reportes y Equipo. (02/12/2026: el admin ingresó bien desde la app local conectada a la nube; faltan los otros roles y la app publicada.)
 - [ ] **Recargar datos antes de la demo:** `pwsh -File scripts\cargar-demo-nube.ps1 -Recargar`. Borra y vuelve a cargar solo los datos de demo; conserva usuarios, contraseña y fotos. Probado en local; falta la primera prueba en la nube.
 
 ## 3. Pruebas en dispositivos
