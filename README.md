@@ -3,6 +3,7 @@
 Sistema web de inventarios por proyecto para una empresa de ingeniería eléctrica (media y baja tensión). Controla materiales, herramientas, requisiciones, compras urgentes y costos por proyecto. Funciona en celular (como app instalable, PWA) y en PC, siempre en línea.
 
 - **Front:** React + Vite + TypeScript + Tailwind, en Cloudflare Pages.
+- **App de Windows:** la misma interfaz empaquetada con Tauri 2 (núcleo en Rust), con instalador `.msi` y `.exe`. Ver [docs/11-app-escritorio.md](docs/11-app-escritorio.md).
 - **Datos:** Supabase (PostgreSQL con RLS, Auth, Storage y Realtime).
 - **Costo de operación previsto:** USD 0 al mes con los planes gratuitos (verificar límites vigentes).
 
@@ -28,6 +29,7 @@ supabase/seed/            Datos de demostración ficticios
 pruebas/                  Pruebas de la base en un Postgres desechable (npm run db:pruebas)
 scripts/                  Utilidades de administración (usuarios y fotos de demo)
 public/                   Íconos de la PWA, _redirects y _headers de Cloudflare Pages
+src-tauri/                App de escritorio para Windows (Rust + Tauri 2): comandos, permisos e instalador
 src/
   lib/                    Cliente de Supabase, errores, formatos, tiempo real, conexión
   auth/                   Sesión, ingreso, verificación en dos pasos, crear contraseña
@@ -42,6 +44,7 @@ src/
   reportes/               Existencias, movimientos por fechas, consumo y costos por proyecto; exportar a Excel
   usuarios/               Usuarios (admin): invitar, desactivar, enlaces; equipo del proyecto con rol y 5 permisos
   pwa/                    Instalar la app, aviso de versión nueva
+  escritorio/             Puente con la app de Windows: guardar Excel, abrir enlaces, aviso «Archivo guardado»
   ui/                     Piezas comunes (avisos, estados, logo)
 ```
 

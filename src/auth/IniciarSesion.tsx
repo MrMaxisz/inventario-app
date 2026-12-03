@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { supabase } from '../lib/supabase';
 import { mensajeDeError } from '../lib/errores';
 import { useSesion } from './sesion';
+import { urlRestablecer } from '../escritorio/escritorio';
 import { Aviso } from '../ui/Estados';
 import { Logo } from '../ui/Logo';
 
@@ -69,7 +70,7 @@ export function IniciarSesion() {
     setError(null);
     setEnviando(true);
     const { error: err } = await supabase.auth.resetPasswordForEmail(correo.trim(), {
-      redirectTo: `${window.location.origin}/restablecer`,
+      redirectTo: urlRestablecer(),
     });
     setEnviando(false);
     if (err) {

@@ -1,0 +1,84 @@
+# Compila los instaladores de Windows (.msi y .exe) de la app de escritorio (Tauri 2).
+# Cómo correrlo:
+#   - Manual: GitHub > Actions > "Instalador de escritorio (Windows)" > Run workflow.
+#   - Automático: al subir una etiqueta que empiece por "escritorio-v" (ej. escritorio-v0.1.0).
+# Configuración en Settings > Secrets and variables > Actions:
+#   Secretos:  SUPABASE_URL, SUPABASE_ANON_KEY (clave pública, nunca la service_role)
+#   Variable:  URL_WEB (dirección pública de la web para enlaces de correo)
+name: Instalador de escritorio (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "escritorio-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-windows:
+    name: Compilar instalador para Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Verificar secretos requeridos
+        shell: pwsh
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          URL_WEB: ${{ vars.URL_WEB }}
+        run: |
+          $faltantes = @()
+          if ([string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) { $faltantes += "SUPABASE_URL" }
+          if ([string]::IsNullOrWhiteSpace($env:SUPABASE_ANON_KEY)) { $faltantes += "SUPABASE_ANON_KEY" }
+          if ($faltantes.Count -gt 0) {
+            $lista = $faltantes -join ", "
+            Write-Host "::error::Faltan los secretos obligatorios en el repositorio (Settings > Secrets and variables > Actions): $lista. Configúralos antes de compilar el instalador."
+            exit 1
+          }
+          if (-not ($env:URL_WEB -match '^https://')) {
+            Write-Host "::error::Falta la variable del repositorio URL_WEB o no empieza con https:// (Settings > Secrets and variables > Actions > Variables). Los enlaces de correo (invitación y restablecer contraseña) la necesitan."
+            exit 1
+          }
+          Write-Host "Secretos requeridos verificados."
+
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar Rust estable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Restaurar caché de Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Instalar dependencias de Node
+        shell: pwsh
+        run: npm ci
+
+      - name: Compilar instaladores de Windows
+        shell: pwsh
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          VITE_URL_WEB: ${{ vars.URL_WEB }}
+        run: npx tauri build
+
+      - name: Subir instaladores de Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador-windows
+          path: |
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/nsis/*.exe
+          retention-days: 14
+          if-no-files-found: error
