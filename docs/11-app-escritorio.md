@@ -22,7 +22,7 @@ src-tauri/
   src/lib.rs           arranque y plugins
   src/archivos.rs      guardar y abrir el Excel
   src/info.rs          versión del programa
-  icons/               íconos generados desde public/icono-512.png
+  icons/               íconos generados desde public/icono-512.png (npx tauri icon); los de la PWA salen de scripts/generar-iconos.py
 src/escritorio/        detección del escritorio, guardar archivo, aviso «Archivo guardado»
 .github/workflows/escritorio.yml   compila el instalador en GitHub
 docs/escritorio/       contrato y briefs del trabajo entre IAs
