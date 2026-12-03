@@ -115,6 +115,16 @@ En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 | Exportar a Excel | ✅ | 🔑 exportar | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
 | Ver bitácora de auditoría | ✅ todo | — | ✅ su proyecto | — | — | — | — |
 
+### Ayuda, preguntas y sugerencias
+
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
+|---|---|---|---|---|---|---|---|
+| Ver la guía inicial y las preguntas frecuentes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Enviar una pregunta, sugerencia o problema (hasta 20 al día) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver sus propios mensajes y la respuesta | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver los mensajes de todos y responder | ✅ | — | — | — | — | — | — |
+| Borrar mensajes | — | — | — | — | — | — | — |
+
 ## Notas importantes
 
 1. **Exportar a Excel lo controla la app, no la base.** El archivo se arma en el navegador con datos que la persona ya puede ver. Quitar el permiso evita la descarga, pero no impide que alguien copie lo que tiene en pantalla. Los costos sí están protegidos en la base: sin "ver costos" no salen ni en pantalla ni en el Excel.

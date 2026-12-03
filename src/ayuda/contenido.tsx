@@ -1,0 +1,172 @@
+import type { ReactNode } from 'react';
+import type { RolProyecto } from '../lib/supabase';
+
+/** Una tarea paso a paso de la guía. «roles» vacío = la puede hacer cualquiera. */
+export type Tarea = { id: string; titulo: string; quien: string; roles: RolProyecto[]; pasos: ReactNode[]; nota?: ReactNode };
+
+// Solo lo que la app ya hace. Si cambia una pantalla, actualiza aquí el paso.
+export const TAREAS: Tarea[] = [
+  {
+    id: 'consultar',
+    titulo: 'Consultar existencias',
+    quien: 'Todos',
+    roles: [],
+    pasos: [
+      <>Abre el proyecto y toca <b>Inventario</b>.</>,
+      'Busca el material por código o descripción. Los que están bajo el mínimo aparecen marcados.',
+      <>Toca un material para ver su <b>kardex</b>: cada entrada y salida, con quién la hizo y cuándo.</>,
+    ],
+  },
+  {
+    id: 'entrada',
+    titulo: 'Registrar una entrada de material',
+    quien: 'Bodeguero y residente',
+    roles: ['bodeguero', 'residente'],
+    pasos: [
+      <>Toca <b>＋ Registrar → Entrada de material</b>.</>,
+      'Si viene de una requisición ya comprada, elígela: se cargan la orden de compra, el proveedor y lo pendiente. Si no, elige el proveedor y escribe el número de factura, CCF u OC.',
+      'Confirma las cantidades recibidas y la unidad (rollo, caja, metro…).',
+      'Toma la foto de la factura y guarda.',
+    ],
+    nota: <>Si una cantidad no coincide con la orden de compra, igual puedes guardar: la entrada queda <b>«Por revisar»</b> y el gerente la revisa.</>,
+  },
+  {
+    id: 'salida',
+    titulo: 'Registrar una salida, devolución o traslado',
+    quien: 'Bodeguero y residente',
+    roles: ['bodeguero', 'residente'],
+    pasos: [
+      <>Toca <b>＋ Registrar</b> y elige <b>Salida a obra</b>, <b>Devolución de obra</b> o <b>Traslado de sobrante</b>.</>,
+      'Agrega los materiales: la pantalla muestra lo disponible en ese momento.',
+      'En una salida, indica quién retira (un usuario o el nombre de la persona) y para qué; si quieres, el nivel, local o circuito.',
+      'Guarda. El saldo se actualiza al instante en todas las pantallas.',
+    ],
+    nota: 'Si no alcanza el material, la app no deja guardar y te dice cuánto hay.',
+  },
+  {
+    id: 'requisicion',
+    titulo: 'Pedir material a Compras (requisición)',
+    quien: 'Residente',
+    roles: ['residente'],
+    pasos: [
+      <>Toca <b>＋ Registrar → Requisición a Compras</b>.</>,
+      'Escribe un título, la fecha en que se necesita y agrega los materiales con cantidad y unidad.',
+      <>Mientras sea borrador puedes editarla. Cuando esté lista, toca <b>Enviar a Compras</b>.</>,
+      <>En <b>Requisiciones</b> ves si Compras la aprobó, la rechazó (con el motivo) o ya registró la compra.</>,
+    ],
+    nota: 'Cuando llegue el material, bodega lo recibe con una entrada ligada a la requisición.',
+  },
+  {
+    id: 'aprobar',
+    titulo: 'Aprobar requisiciones y registrar la compra',
+    quien: 'Compras',
+    roles: ['compras'],
+    pasos: [
+      <>Abre <b>Requisiciones</b>: el número junto a la sección indica las que esperan tu decisión.</>,
+      'Revisa lo que se pide y apruébala, o recházala con un motivo.',
+      <>Cuando hagas la orden de compra, toca <b>Registrar compra</b>: número de OC, proveedor, cantidades y precio de cada línea.</>,
+    ],
+  },
+  {
+    id: 'urgente',
+    titulo: 'Registrar una compra urgente en ferretería',
+    quien: 'Quien tenga el permiso «compras urgentes»',
+    roles: ['bodeguero', 'residente', 'gerente', 'compras', 'tecnico'],
+    pasos: [
+      <>Toca <b>＋ Registrar → Compra urgente</b>.</>,
+      'Escribe qué compraste, cantidades, costo de cada cosa, para qué y toma la foto del recibo.',
+      <>Queda <b>pendiente</b>: todavía no suma al inventario.</>,
+      'Bodega la confirma al recibir el material, o el gerente la aprueba. Entonces suma al inventario.',
+    ],
+    nota: 'Quien hizo la compra no puede confirmarla ni aprobarla: siempre la revisa otra persona.',
+  },
+  {
+    id: 'revisar',
+    titulo: 'Revisar entradas con diferencias',
+    quien: 'Gerente',
+    roles: ['gerente'],
+    pasos: [
+      <>En <b>Movimientos</b>, el número junto a la sección indica las entradas por revisar.</>,
+      <>Abre la entrada, mira la diferencia y toca <b>Revisar</b> para dejar un comentario.</>,
+    ],
+  },
+  {
+    id: 'corregir',
+    titulo: 'Corregir un error o un conteo',
+    quien: 'Quien tenga el permiso «ajustes»',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Si un movimiento se registró mal: ábrelo en <b>Movimientos</b> y toca <b>Revertir…</b> con un motivo. Se crea el movimiento contrario y los dos quedan en la historia.</>,
+      <>Si el conteo físico no coincide: <b>＋ Registrar → Ajuste de inventario</b>, con el motivo (conteo, merma o faltante).</>,
+    ],
+    nota: 'Nada se borra: así siempre se sabe qué pasó.',
+  },
+  {
+    id: 'reportes',
+    titulo: 'Ver reportes y exportar a Excel',
+    quien: 'Todos ven reportes; exporta quien tenga el permiso «exportar»',
+    roles: [],
+    pasos: [
+      <>Abre <b>Reportes</b> y elige uno: existencias, movimientos por fechas, consumo o costos.</>,
+      'Ajusta los filtros.',
+      <>Toca <b>Exportar a Excel</b>. En el navegador se descarga; en el programa de Windows se abre «Guardar como» y después puedes tocar <b>Abrir</b>.</>,
+    ],
+  },
+];
+
+export type Pregunta = { pregunta: string; respuesta: ReactNode };
+
+export const PREGUNTAS: Pregunta[] = [
+  {
+    pregunta: 'Olvidé mi contraseña. ¿Qué hago?',
+    respuesta: <>En la pantalla de ingreso toca <b>«¿Olvidaste tu contraseña?»</b> y escribe tu correo. Te llega un enlace para crear una nueva. En el programa de Windows el enlace abre la web; después entras al programa con la contraseña nueva.</>,
+  },
+  {
+    pregunta: 'No veo un proyecto en el que trabajo.',
+    respuesta: 'Solo ves los proyectos a los que te asignaron. Pídele al administrador que te agregue al equipo de ese proyecto.',
+  },
+  {
+    pregunta: '¿Por qué no veo montos ni costos?',
+    respuesta: <>Los montos solo aparecen con el permiso <b>«Ver costos»</b> (lo marca la llave 🔑). Lo asigna el administrador según tu rol.</>,
+  },
+  {
+    pregunta: 'No me aparece el botón para registrar algo.',
+    respuesta: <>En <b>＋ Registrar</b> solo aparece lo que tu rol y tus permisos permiten en ese proyecto. Si el proyecto está archivado, solo se puede consultar.</>,
+  },
+  {
+    pregunta: '¿Puedo registrar sin internet?',
+    respuesta: 'No. Sin señal aparece la franja roja «Sin conexión» y no se puede guardar nada, para que nunca haya datos a medias. Anota lo necesario y regístralo cuando vuelva la señal.',
+  },
+  {
+    pregunta: 'Me equivoqué al registrar. ¿Lo puedo borrar?',
+    respuesta: <>No se borra, se corrige: quien tenga el permiso de ajustes abre el movimiento y toca <b>Revertir…</b> con un motivo. Si no tienes el permiso, avísale al bodeguero o al gerente.</>,
+  },
+  {
+    pregunta: '¿Por qué mi entrada dice «Por revisar»?',
+    respuesta: 'Porque alguna cantidad no coincide con la orden de compra, o llegó un material que no venía en ella. La entrada ya sumó al inventario; el gerente solo la revisa y deja un comentario.',
+  },
+  {
+    pregunta: '¿Por qué no puedo confirmar mi propia compra urgente?',
+    respuesta: 'Es un control: otra persona (bodega o el gerente) confirma que el material llegó. Así nadie aprueba su propio gasto.',
+  },
+  {
+    pregunta: '¿Quién ve lo que registro?',
+    respuesta: 'Las personas asignadas al proyecto. Cada registro guarda quién lo hizo y cuándo, y las fotos de facturas y recibos solo las ve el equipo del proyecto.',
+  },
+  {
+    pregunta: '¿Cómo pongo la app en mi celular?',
+    respuesta: <>En Android (Chrome), entra a la web y toca <b>Instalar</b> en la tarjeta de «Mis proyectos». En iPhone (Safari), toca <b>Compartir</b> y luego <b>«Agregar a pantalla de inicio»</b>. Queda como un ícono más.</>,
+  },
+  {
+    pregunta: 'Windows dice «Windows protegió tu PC» al instalar el programa.',
+    respuesta: <>Aparece porque el programa todavía no tiene firma digital. Si te lo dio el administrador, toca <b>Más información → Ejecutar de todas formas</b>. Si no sabes de dónde salió el archivo, no lo instales y pregunta.</>,
+  },
+  {
+    pregunta: 'Uso una computadora o un celular compartido.',
+    respuesta: <>Toca <b>Salir</b> al terminar. Así la siguiente persona no entra con tu usuario.</>,
+  },
+  {
+    pregunta: '¿Dónde veo la respuesta a mi pregunta o sugerencia?',
+    respuesta: <>En <b>Ayuda → Mis mensajes</b>. Ahí aparece cada mensaje que enviaste y la respuesta del administrador.</>,
+  },
+];

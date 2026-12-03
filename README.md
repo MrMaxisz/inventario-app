@@ -36,6 +36,7 @@ src/
   proyectos/              Mis proyectos y permisos del usuario en el proyecto
   layout/                 Menú lateral (PC), barra inferior (celular), aviso sin conexión
   inventario/             Existencias y ficha de material con kardex
+  ayuda/                  Guía inicial por rol, preguntas frecuentes, y preguntas y sugerencias del personal (con bandeja del admin)
   inicio/                 Tablero del proyecto: costos contra presupuesto, por atender, últimos movimientos; costo real de entradas estimadas
   registrar/              Formularios de registro (entrada, salida, devolución, traslado, ajuste) y sus piezas
   movimientos/            Historial, detalle con foto, revisión del gerente y reversión

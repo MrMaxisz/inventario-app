@@ -911,6 +911,32 @@ isOneToOne: true
       referencedColumns: ["proyecto_id","material_id"]
     }
                   ]
+                },"sugerencias": {
+                  Row: {
+                    "creado_en": string,"id": number,"mensaje": string,"respondida_en": string | null,"respondida_por": string | null,"respuesta": string | null,"tipo": Database["public"]['Enums']["tipo_sugerencia"],"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"id"?: never,"mensaje": string,"respondida_en"?: string | null,"respondida_por"?: string | null,"respuesta"?: string | null,"tipo": Database["public"]['Enums']["tipo_sugerencia"],"usuario_id"?: string
+                  }
+                  Update: {
+                    "creado_en"?: string,"id"?: never,"mensaje"?: string,"respondida_en"?: string | null,"respondida_por"?: string | null,"respuesta"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_sugerencia"],"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sugerencias_respondida_por_fkey"
+      columns: ["respondida_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sugerencias_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"unidades": {
                   Row: {
                     "codigo": string,"nombre": string,"tipo": Database["public"]['Enums']["tipo_unidad"]
@@ -1344,7 +1370,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
+            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_sugerencia": "pregunta"|"sugerencia"|"problema","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1460,7 +1486,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
+            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_sugerencia": ["pregunta", "sugerencia", "problema"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
           }
         }
 } as const
