@@ -102,6 +102,19 @@ export const TAREAS: Tarea[] = [
     nota: 'Nada se borra: así siempre se sabe qué pasó.',
   },
   {
+    id: 'catalogo',
+    titulo: 'Agregar un material, proveedor o presentación al catálogo',
+    quien: 'Agregan admin, Compras, gerente, bodeguero y residente; editan Compras y el admin',
+    roles: ['compras', 'gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Abre <b>Catálogo</b> (en la computadora, arriba o en el menú del proyecto; en el celular, en <b>Más</b>).</>,
+      <>Antes de crear, búscalo: si ya existe con otro nombre, úsalo para no repetirlo.</>,
+      <>Toca <b>＋ Nuevo material</b>: código, descripción, categoría, unidad base (en la que se cuenta) y, si se compra en rollos o cajas, su presentación. Ej.: 1 rollo = 100 m.</>,
+      <>Los proveedores se agregan en la pestaña <b>Proveedores</b> o desde la misma entrada, con «＋ Agregar proveedor nuevo».</>,
+    ],
+    nota: 'El catálogo es el mismo para todos los proyectos. Un material con existencia o pedidos abiertos no se puede desactivar, y su unidad base no cambia después del primer movimiento.',
+  },
+  {
     id: 'reportes',
     titulo: 'Ver reportes y exportar a Excel',
     quien: 'Todos ven reportes; exporta quien tenga el permiso «exportar»',
@@ -140,6 +153,10 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: 'Me equivoqué al registrar. ¿Lo puedo borrar?',
     respuesta: <>No se borra, se corrige: quien tenga el permiso de ajustes abre el movimiento y toca <b>Revertir…</b> con un motivo. Si no tienes el permiso, avísale al bodeguero o al gerente.</>,
+  },
+  {
+    pregunta: 'No encuentro un material al registrar.',
+    respuesta: <>Búscalo por código o por una parte del nombre. Si no está, agrégalo en <b>Catálogo → ＋ Nuevo material</b> (o pídeselo a Compras). Si estaba desactivado, Compras o el administrador lo pueden activar de nuevo.</>,
   },
   {
     pregunta: '¿Por qué mi entrada dice «Por revisar»?',

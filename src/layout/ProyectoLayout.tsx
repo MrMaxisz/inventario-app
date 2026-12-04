@@ -24,6 +24,7 @@ const SECCIONES = [
 ] as { ruta: string; nombre: string; icono: string }[];
 
 const ICONO_USUARIOS = 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0';
+const ICONO_CATALOGO = 'M4 5h7v14H4zM13 5h7v14h-7M7 9h1M7 13h1M16 9h1M16 13h1';
 const ICONO_AYUDA = 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01';
 
 // En celular caben cuatro secciones y «＋ Registrar»; el resto va en «Más».
@@ -55,6 +56,7 @@ function MenuMas({ contadores, salir, esAdmin }: { contadores: Record<string, nu
           ))}
           <li className="my-1 border-t border-linea" aria-hidden="true" />
           {esAdmin && <li><Link to="/admin/usuarios" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_USUARIOS} />Usuarios</Link></li>}
+          <li><Link to="/catalogo" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_CATALOGO} />Catálogo</Link></li>
           <li><EnlaceAyuda className="flex w-full gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_AYUDA} /><span className="flex-1">Ayuda y sugerencias</span></EnlaceAyuda></li>
           <li><Link to="/" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d="M4 7h16M4 12h16M4 17h10" />Cambiar de proyecto</Link></li>
           <li><button type="button" className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-tenue hover:bg-suave" onClick={salir}><Icono d="M15 12H4M8 8l-4 4 4 4M13 4h6v16h-6" />Salir</button></li>
@@ -142,6 +144,7 @@ export function ProyectoLayout() {
             <span className="font-medium">{perfil?.nombre}</span>
             {rol && <span className="text-xs text-tenue">{rol} en este proyecto</span>}
             <EstadoConexion />
+            <Link to="/catalogo" className="justify-self-start text-tenue hover:text-tinta">Catálogo</Link>
             <EnlaceAyuda className="justify-self-start text-tenue hover:text-tinta">Ayuda y sugerencias</EnlaceAyuda>
             {p.permisos.esAdmin && <Link to="/admin/usuarios" className="justify-self-start text-tenue hover:text-tinta">Administrar usuarios</Link>}
             <button className="justify-self-start text-tenue hover:text-tinta" onClick={() => void salir()}>Salir</button>

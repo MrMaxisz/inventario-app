@@ -314,6 +314,64 @@ select pruebas.falla('lectura no crea requisiciones',
   'row-level security');
 reset role;
 
+-- ---------------------------------------------------------------------------
+-- Catálogo editable desde la app
+-- ---------------------------------------------------------------------------
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.materiales (codigo, descripcion, categoria, unidad_base)
+values ('  TUB-EMT-12  ', '  Tubo EMT 1/2" (ficticio) ', '  ', 'm');
+select pruebas.guardar('emt', (select id from public.materiales where codigo = 'TUB-EMT-12'));
+select pruebas.ok('bodega crea material (código y texto sin espacios, categoría General)',
+  (select descripcion = 'Tubo EMT 1/2" (ficticio)' and categoria = 'General' from public.materiales where id = pruebas.v('emt')));
+insert into public.material_unidades (material_id, unidad, factor) values (pruebas.v('emt'), 'rollo', 3);
+select pruebas.ok('bodega define la presentación de compra', exists (select 1 from public.material_unidades where material_id = pruebas.v('emt')));
+select pruebas.falla('la unidad alterna no puede ser la base',
+  format('insert into public.material_unidades (material_id, unidad, factor) values (%L, %L, 1)', pruebas.v('emt'), 'm'),
+  'ya es la unidad base');
+update public.materiales set descripcion = 'Cambiado por bodega' where id = pruebas.v('emt');
+select pruebas.ok('bodega no edita materiales', (select descripcion from public.materiales where id = pruebas.v('emt')) = 'Tubo EMT 1/2" (ficticio)');
+select pruebas.falla('bodega no administra unidades',
+  $$insert into public.unidades values ('kg', 'kilogramo', 'peso')$$, 'row-level security');
+reset role;
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.falla('lectura no crea materiales',
+  $$insert into public.materiales (codigo, descripcion, unidad_base) values ('X-1', 'x', 'u')$$, 'row-level security');
+select pruebas.falla('lectura no crea proveedores',
+  $$insert into public.proveedores (nombre) values ('Proveedor de lectura')$$, 'row-level security');
+reset role;
+select pruebas.usuario('compras');
+set role authenticated;
+update public.materiales set descripcion = 'Tubo EMT 1/2" pared delgada (ficticio)', stock_minimo = 30 where id = pruebas.v('emt');
+select pruebas.ok('compras edita materiales', (select stock_minimo from public.materiales where id = pruebas.v('emt')) = 30);
+update public.materiales set unidad_base = 'u' where id = pruebas.v('emt');
+select pruebas.ok('sin movimientos sí cambia la unidad base', (select unidad_base from public.materiales where id = pruebas.v('emt')) = 'u');
+select pruebas.falla('con movimientos no cambia la unidad base',
+  format('update public.materiales set unidad_base = %L where id = %L', 'u', pruebas.v('thhn')), 'ya tiene movimientos');
+select pruebas.falla('con existencia no se desactiva',
+  format('update public.materiales set activo = false where id = %L', pruebas.v('thhn')), 'todavía hay existencia');
+update public.materiales set activo = false where id = pruebas.v('emt');
+select pruebas.ok('sin existencia sí se desactiva', not (select activo from public.materiales where id = pruebas.v('emt')));
+update public.materiales set activo = true where id = pruebas.v('emt');
+insert into public.proveedores (nombre, tipo, nit, correo) values ('  Distribuidora Ficticia  ', 'empresa', '  ', ' Ventas@Ficticia.test ');
+select pruebas.ok('proveedor sin espacios, NIT vacío como nulo y correo en minúsculas',
+  (select nit is null and correo = 'ventas@ficticia.test' from public.proveedores where nombre = 'Distribuidora Ficticia'));
+select pruebas.falla('no se repite un proveedor (sin importar mayúsculas)',
+  $$insert into public.proveedores (nombre) values ('distribuidora ficticia')$$, 'duplicate key');
+insert into public.material_proveedores (material_id, proveedor_id, sku, precio_lista, unidad)
+values (pruebas.v('emt'), (select id from public.proveedores where nombre = 'Distribuidora Ficticia'), 'EMT-12-F', 2.5, 'u');
+select pruebas.ok('compras registra SKU y precio de lista', exists (select 1 from public.material_proveedores where sku = 'EMT-12-F'));
+reset role;
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.unidades values ('kg', 'kilogramo', 'peso');
+update public.unidades set nombre = 'kilogramos' where codigo = 'kg';
+select pruebas.ok('el admin agrega y renombra unidades', (select nombre from public.unidades where codigo = 'kg') = 'kilogramos');
+select pruebas.falla('el código de una unidad no se cambia',
+  $$update public.unidades set codigo = 'kilo' where codigo = 'kg'$$, 'permission denied');
+reset role;
+
 select pruebas.usuario('gerente');
 set role authenticated;
 select pruebas.ok('gerente ve costo de la OC en la entrada (0.60/m)',
