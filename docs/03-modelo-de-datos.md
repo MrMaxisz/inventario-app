@@ -263,7 +263,7 @@ erDiagram
 | `valorizar_linea` | Compras con permiso "ver costos" |
 | `registrar_compra_urgente` | Quien tenga el permiso "compras urgentes" |
 | `decidir_compra_urgente` | Bodeguero o residente (confirma) o gerente (aprueba); nunca quien compró |
-| `enviar_requisicion` | Autor (residente o supervisor) |
+| `enviar_requisicion` | Autor (residente o supervisor, gerente, bodeguero o admin) |
 | `decidir_requisicion` | Solo Compras con permiso "aprobar requisiciones"; ni el admin |
 | `marcar_requisicion_comprada` | Compras |
 | `prestar_herramienta`, `devolver_herramienta` | Bodeguero o residente |
@@ -292,7 +292,7 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 
 `bash pruebas/correr_pruebas.sh` crea un PostgreSQL 17 desechable con Docker, simula lo mínimo de Supabase (`pruebas/00_stub_supabase.sql`), aplica todas las migraciones y corre:
 
-- **103 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, usuarios y equipos (solo el admin lista y asigna, encargado de bodega), y preguntas y sugerencias (cada quien ve las suyas, solo el admin responde, nadie borra).
+- **109 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, quién crea requisiciones (residente, gerente, bodeguero y admin; compras y lectura no), compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, usuarios y equipos (solo el admin lista y asigna, encargado de bodega), y preguntas y sugerencias (cada quien ve las suyas, solo el admin responde, nadie borra).
 - **Dos salidas simultáneas de 200 m sobre 270 m:** la segunda esperó, vio 70 m y fue rechazada.
 
 **Pendiente:** probar contra un proyecto real de Supabase (Auth, Storage y Realtime de verdad) en la etapa 8.

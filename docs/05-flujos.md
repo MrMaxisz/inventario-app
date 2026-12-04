@@ -113,7 +113,7 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Borrador: residente o supervisor la crea
+  [*] --> Borrador: residente, gerente, bodeguero o admin la crea
   Borrador --> Borrador: edita líneas (solo su autor)
   Borrador --> [*]: la borra (solo en borrador)
   Borrador --> Enviada: enviar_requisicion
@@ -129,7 +129,7 @@ stateDiagram-v2
 
 | Paso | Quién | Qué se guarda |
 |---|---|---|
-| Crear y editar | Residente o supervisor (rol Residente) | Título, fecha en que se necesita, materiales, cantidades y unidad. |
+| Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades y unidad. |
 | Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
 | Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
 | Comprar | Compras | Número de OC, proveedor, cantidad comprada y precio negociado por línea (los precios solo los ve quien ve costos). |

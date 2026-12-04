@@ -46,8 +46,8 @@ export const TAREAS: Tarea[] = [
   {
     id: 'requisicion',
     titulo: 'Pedir material a Compras (requisición)',
-    quien: 'Residente',
-    roles: ['residente'],
+    quien: 'Residente o supervisor, gerente, bodeguero y administrador',
+    roles: ['residente', 'gerente', 'bodeguero'],
     pasos: [
       <>Toca <b>＋ Registrar → Requisición a Compras</b>.</>,
       'Escribe un título, la fecha en que se necesita y agrega los materiales con cantidad y unidad.',

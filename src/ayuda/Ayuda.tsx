@@ -147,7 +147,7 @@ function Guia() {
           {esAdmin && (
             <li className="tarjeta grid gap-0.5 border-tinta p-3">
               <span className="flex items-center gap-2 font-semibold">Administrador <Pill tipo="ok">Tú</Pill></span>
-              <span className="text-sm text-tenue">Invita usuarios, los asigna a proyectos con su rol y permisos, y responde las preguntas del personal.</span>
+              <span className="text-sm text-tenue">Invita usuarios, los asigna a proyectos con su rol y permisos, pide material a Compras y responde las preguntas del personal.</span>
             </li>
           )}
           {ROLES.map((r) => (

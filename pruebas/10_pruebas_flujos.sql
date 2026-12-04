@@ -277,6 +277,43 @@ select pruebas.ok('stock: 150 + 200 = 350 m',
   (select cantidad from public.saldos where proyecto_id = pruebas.v('pa') and material_id = pruebas.v('thhn')) = 350);
 reset role;
 
+-- Quién crea requisiciones: residente, gerente, bodeguero y admin; compras y lectura no.
+select pruebas.usuario('gerente');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del gerente');
+select pruebas.ok('el gerente crea requisiciones', exists (select 1 from public.requisiciones where titulo = 'Req del gerente'));
+reset role;
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del bodeguero');
+select pruebas.guardar('reqbod', (select id from public.requisiciones where titulo = 'Req del bodeguero'));
+insert into public.requisicion_lineas (requisicion_id, material_id, cantidad, unidad)
+values (pruebas.v('reqbod'), pruebas.v('thhn'), 1, 'rollo');
+select public.enviar_requisicion(pruebas.v('reqbod'));
+select pruebas.ok('el bodeguero crea y envía requisiciones',
+  (select estado from public.requisiciones where id = pruebas.v('reqbod')) = 'enviada');
+select pruebas.falla('el bodeguero no envía la requisición de otro',
+  format('select public.enviar_requisicion(%L)', (select id from public.requisiciones where titulo = 'Req del gerente')),
+  'Solo quien creó');
+reset role;
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del admin');
+select pruebas.ok('el admin crea requisiciones', exists (select 1 from public.requisiciones where titulo = 'Req del admin'));
+reset role;
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.falla('compras no crea requisiciones',
+  format('insert into public.requisiciones (proyecto_id, titulo) values (%L, %L)', pruebas.v('pa'), 'x'),
+  'row-level security');
+reset role;
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.falla('lectura no crea requisiciones',
+  format('insert into public.requisiciones (proyecto_id, titulo) values (%L, %L)', pruebas.v('pa'), 'x'),
+  'row-level security');
+reset role;
+
 select pruebas.usuario('gerente');
 set role authenticated;
 select pruebas.ok('gerente ve costo de la OC en la entrada (0.60/m)',
