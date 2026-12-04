@@ -4,7 +4,8 @@
 -- bitácora, y reinicia los números (REQ-0001, compra #1…), para volver a cargar
 -- supabase/seed/02_datos_demo.sql después de un ensayo.
 --
--- Conserva los usuarios (auth.users y perfiles) y las fotos ya subidas a Storage.
+-- Conserva los usuarios (auth.users y perfiles), las fotos ya subidas a Storage y
+-- las preguntas y sugerencias del personal (tabla sugerencias).
 -- Se niega a correr si existe algún proyecto que no sea de demo (código DEMO-…),
 -- para que nunca borre datos reales.
 --

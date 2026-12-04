@@ -42,6 +42,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorDePantalla />,
     children: [
       { path: '/', element: <MisProyectos /> },
+      { path: '/ayuda', lazy: () => import('./ayuda/Ayuda').then((m) => ({ Component: m.Ayuda })) },
       { path: '/admin/usuarios', lazy: () => import('./usuarios/Usuarios').then((m) => ({ Component: m.Usuarios })) },
       { path: '/admin/usuarios/:usuarioId', lazy: () => import('./usuarios/DetalleUsuario').then((m) => ({ Component: m.DetalleUsuario })) },
       {

@@ -24,6 +24,7 @@ La app ya se probó en local: navegador de PC con tamaños de celular, tablet y 
 - [x] Cloudflare Pages: publicada en `https://inventario-demo-f5c.pages.dev` con `npm run publicar` (subida directa con Wrangler; un push no publica solo).
 - [x] GitHub: secretos `SUPABASE_URL` y `SUPABASE_ANON_KEY`; **Anti-pausa de Supabase** ejecutada a mano el 02/12/2026 y respondió `true`.
 - [ ] Prueba rápida en la PC: ingresar con cada rol y abrir Inicio, Inventario, Reportes y Equipo. (02/12/2026: el admin ingresó bien desde la app local conectada a la nube; faltan los otros roles y la app publicada.)
+- [ ] Aplicar en la nube la migración de preguntas y sugerencias (`20261203000100_sugerencias.sql`) con `npx supabase db push --linked` y publicar la web con `npm run publicar`.
 - [x] **Recargar datos antes de la demo:** `pwsh -File scripts\cargar-demo-nube.ps1 -Recargar`. Borra y vuelve a cargar solo los datos de demo; conserva usuarios, contraseña y fotos. Probado en local y en la nube (02/12/2026).
 
 ## 3. Pruebas en dispositivos

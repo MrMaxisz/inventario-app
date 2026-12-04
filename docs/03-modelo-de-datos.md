@@ -10,6 +10,7 @@ Para que se lea mejor, no se dibujan las columnas que apuntan a `perfiles` como 
 ```mermaid
 erDiagram
   perfiles ||--o{ proyecto_miembros : "tiene rol en"
+  perfiles ||--o{ sugerencias : "envía"
   proyectos ||--o{ proyecto_miembros : "equipo"
   proyectos ||--o| presupuestos : "presupuesto"
   perfiles |o--o{ proyectos : "encargado de bodega"
@@ -218,6 +219,15 @@ erDiagram
     jsonb despues
     text dispositivo
   }
+  sugerencias {
+    bigint id PK
+    uuid usuario_id FK
+    tipo_sugerencia tipo
+    text mensaje
+    text respuesta
+    uuid respondida_por FK
+    timestamptz respondida_en
+  }
 ```
 
 ## Cómo funciona el stock
@@ -253,7 +263,7 @@ erDiagram
 | `valorizar_linea` | Compras con permiso "ver costos" |
 | `registrar_compra_urgente` | Quien tenga el permiso "compras urgentes" |
 | `decidir_compra_urgente` | Bodeguero o residente (confirma) o gerente (aprueba); nunca quien compró |
-| `enviar_requisicion` | Autor (residente o supervisor) |
+| `enviar_requisicion` | Autor (residente o supervisor, gerente, bodeguero o admin) |
 | `decidir_requisicion` | Solo Compras con permiso "aprobar requisiciones"; ni el admin |
 | `marcar_requisicion_comprada` | Compras |
 | `prestar_herramienta`, `devolver_herramienta` | Bodeguero o residente |
@@ -282,7 +292,7 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 
 `bash pruebas/correr_pruebas.sh` crea un PostgreSQL 17 desechable con Docker, simula lo mínimo de Supabase (`pruebas/00_stub_supabase.sql`), aplica todas las migraciones y corre:
 
-- **93 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, y usuarios y equipos (solo el admin lista y asigna, encargado de bodega).
+- **109 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, quién crea requisiciones (residente, gerente, bodeguero y admin; compras y lectura no), compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, usuarios y equipos (solo el admin lista y asigna, encargado de bodega), y preguntas y sugerencias (cada quien ve las suyas, solo el admin responde, nadie borra).
 - **Dos salidas simultáneas de 200 m sobre 270 m:** la segunda esperó, vio 70 m y fue rechazada.
 
 **Pendiente:** probar contra un proyecto real de Supabase (Auth, Storage y Realtime de verdad) en la etapa 8.
@@ -293,4 +303,5 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 - **Compras urgentes:** el detalle con costos lo ven quien compró, bodega, gerencia y Compras (el monto ya aparece en la foto del recibo).
 - **Diferencias con la OC:** cualquier diferencia contra lo pendiente de la orden de compra marca la entrada para revisión. Una entrega parcial también se marca; el gerente la revisa con un comentario.
 - **Valorizaciones:** si al registrar el costo real todavía hay existencia, la diferencia ajusta su valor; si ya no hay, se suma al consumo. Es una aproximación aceptable para la demo.
+- **Sugerencias:** las envía cualquier usuario activo desde «Ayuda» (migración 9); quién y cuándo lo pone la base. Máximo 20 por persona al día para evitar abusos. No se borran, y la recarga de datos de demo las conserva.
 - **Respaldos:** `pg_dump` no incluye las fotos de Storage (ver arquitectura).

@@ -277,6 +277,43 @@ select pruebas.ok('stock: 150 + 200 = 350 m',
   (select cantidad from public.saldos where proyecto_id = pruebas.v('pa') and material_id = pruebas.v('thhn')) = 350);
 reset role;
 
+-- Quién crea requisiciones: residente, gerente, bodeguero y admin; compras y lectura no.
+select pruebas.usuario('gerente');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del gerente');
+select pruebas.ok('el gerente crea requisiciones', exists (select 1 from public.requisiciones where titulo = 'Req del gerente'));
+reset role;
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del bodeguero');
+select pruebas.guardar('reqbod', (select id from public.requisiciones where titulo = 'Req del bodeguero'));
+insert into public.requisicion_lineas (requisicion_id, material_id, cantidad, unidad)
+values (pruebas.v('reqbod'), pruebas.v('thhn'), 1, 'rollo');
+select public.enviar_requisicion(pruebas.v('reqbod'));
+select pruebas.ok('el bodeguero crea y envía requisiciones',
+  (select estado from public.requisiciones where id = pruebas.v('reqbod')) = 'enviada');
+select pruebas.falla('el bodeguero no envía la requisición de otro',
+  format('select public.enviar_requisicion(%L)', (select id from public.requisiciones where titulo = 'Req del gerente')),
+  'Solo quien creó');
+reset role;
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del admin');
+select pruebas.ok('el admin crea requisiciones', exists (select 1 from public.requisiciones where titulo = 'Req del admin'));
+reset role;
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.falla('compras no crea requisiciones',
+  format('insert into public.requisiciones (proyecto_id, titulo) values (%L, %L)', pruebas.v('pa'), 'x'),
+  'row-level security');
+reset role;
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.falla('lectura no crea requisiciones',
+  format('insert into public.requisiciones (proyecto_id, titulo) values (%L, %L)', pruebas.v('pa'), 'x'),
+  'row-level security');
+reset role;
+
 select pruebas.usuario('gerente');
 set role authenticated;
 select pruebas.ok('gerente ve costo de la OC en la entrada (0.60/m)',
@@ -520,6 +557,41 @@ select pruebas.falla('gerente no asigna personas',
   format('insert into public.proyecto_miembros (proyecto_id, usuario_id, rol) values (%L, %L, %L)', pruebas.v('pa'), pruebas.v('externo'), 'lectura'),
   'row-level security');
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Preguntas y sugerencias (pantalla «Ayuda»)
+-- ---------------------------------------------------------------------------
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.sugerencias (tipo, mensaje) values ('sugerencia', 'Que la salida recuerde el último nivel usado');
+select pruebas.ok('cualquier usuario envía una sugerencia',
+  (select usuario_id = pruebas.v('bodeguero') and respuesta is null from public.sugerencias where mensaje like 'Que la salida%'));
+select pruebas.falla('no se envía a nombre de otro',
+  format('insert into public.sugerencias (usuario_id, tipo, mensaje) values (%L, %L, %L)', pruebas.v('tecnico'), 'pregunta', 'Mensaje ajeno'),
+  'permission denied');
+select pruebas.falla('mensaje demasiado corto', $$insert into public.sugerencias (tipo, mensaje) values ('pregunta', 'hola')$$, 'check');
+-- RLS no le deja ver la fila para cambiarla: el update no toca nada.
+update public.sugerencias set respuesta = 'Listo' where mensaje like 'Que la salida%';
+select pruebas.ok('el autor no se responde solo',
+  (select respuesta is null from public.sugerencias where mensaje like 'Que la salida%'));
+select pruebas.falla('nadie borra sugerencias', 'delete from public.sugerencias', 'permission denied');
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.ok('cada quien ve solo sus mensajes', (select count(*) from public.sugerencias) = 0);
+reset role;
+select pruebas.usuario('admin');
+select set_config('request.jwt.claims', '{"aal":"aal2"}', false);
+set role authenticated;
+select pruebas.ok('el admin ve todos los mensajes', (select count(*) from public.sugerencias) = 1);
+update public.sugerencias set respuesta = '  Buena idea: queda para la próxima versión.  ' where mensaje like 'Que la salida%';
+select pruebas.ok('el admin responde y queda quién y cuándo',
+  (select respuesta = 'Buena idea: queda para la próxima versión.' and respondida_por = pruebas.v('admin') and respondida_en is not null
+     from public.sugerencias where mensaje like 'Que la salida%'));
+select pruebas.falla('el admin no cambia el mensaje original',
+  $$update public.sugerencias set mensaje = 'Otro texto' where mensaje like 'Que la salida%'$$, 'permission denied');
+reset role;
+select pruebas.ok('sin sesión no se lee nada', not has_table_privilege('anon', 'public.sugerencias', 'select'));
 
 -- ---------------------------------------------------------------------------
 -- Resultado

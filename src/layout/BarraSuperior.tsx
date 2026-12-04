@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useSugerenciasSinResponder } from '../ayuda/sinResponder';
 import { useSesion } from '../auth/sesion';
 import { useEnLinea } from '../lib/useEnLinea';
 import { Logo } from '../ui/Logo';
@@ -23,6 +25,21 @@ export function FranjaSinConexion() {
   );
 }
 
+/** Enlace a «Ayuda». Al administrador le muestra cuántos mensajes del personal esperan respuesta. */
+export function EnlaceAyuda({ className, children = 'Ayuda' }: { className?: string; children?: ReactNode }) {
+  const { perfil } = useSesion();
+  const esAdmin = !!perfil?.es_admin;
+  const sinResponder = useSugerenciasSinResponder(esAdmin).data ?? 0;
+  return (
+    <Link to={esAdmin && sinResponder > 0 ? '/ayuda?ver=bandeja' : '/ayuda'} className={`inline-flex items-center gap-1.5 ${className ?? ''}`}>
+      {children}
+      {sinResponder > 0 && (
+        <span className="min-w-5 rounded-full bg-alerta px-1.5 text-center text-xs font-bold leading-5 text-white" aria-label={`${sinResponder} ${sinResponder === 1 ? 'mensaje' : 'mensajes'} sin responder`}>{sinResponder}</span>
+      )}
+    </Link>
+  );
+}
+
 export function BarraSuperior() {
   const { perfil, salir } = useSesion();
   return (
@@ -37,6 +54,7 @@ export function BarraSuperior() {
           <div className="flex items-center gap-4">
             <EstadoConexion />
             <span className="hidden text-sm text-tenue sm:inline">{perfil?.nombre}</span>
+            <EnlaceAyuda className="text-sm font-medium text-tenue hover:text-tinta" />
             {perfil?.es_admin && <Link to="/admin/usuarios" className="text-sm font-medium text-tenue hover:text-tinta">Usuarios</Link>}
             <button className="text-sm font-medium text-tenue hover:text-tinta" onClick={() => void salir()}>Salir</button>
           </div>
