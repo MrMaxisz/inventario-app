@@ -55,6 +55,8 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 
 En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 
+Reglas que aplica la base para todos: la **unidad base** de un material no cambia después de su primer movimiento, pedido o saldo; un material **no se desactiva** si tiene existencia, requisiciones abiertas o compras urgentes pendientes; el **código de una unidad** no se cambia. Desactivar quita el material o proveedor de los formularios sin borrar su historial.
+
 ### Inventario y movimientos
 
 | Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
