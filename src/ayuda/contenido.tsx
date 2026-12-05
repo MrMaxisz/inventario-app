@@ -102,6 +102,19 @@ export const TAREAS: Tarea[] = [
     nota: 'Nada se borra: así siempre se sabe qué pasó.',
   },
   {
+    id: 'cerrar-proyecto',
+    titulo: 'Cerrar (archivar) un proyecto al terminar la obra',
+    quien: 'Archiva el gerente o el admin; bodega deja la bodega en cero',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Abre <b>Cerrar proyecto</b> (en la computadora, abajo en el menú; en el celular, en <b>Más</b>). Verás la lista de verificación.</>,
+      <>Si hay existencia, bodega toca <b>Trasladar todo el sobrante</b> (va a la bodega de la empresa). Lo que falta o se dañó se registra antes como ajuste.</>,
+      <>Si hay herramientas, se reciben las prestadas y se tocan <b>Mover todas a la bodega de la empresa</b>.</>,
+      <>Cuando todo esté en «Listo», el gerente escribe una nota y toca <b>Archivar proyecto</b>.</>,
+    ],
+    nota: 'Archivado = solo consulta: no admite movimientos, pero su consumo y costos siguen en Reportes. Solo el administrador lo reabre, con un motivo que queda en la bitácora.',
+  },
+  {
     id: 'herramientas',
     titulo: 'Prestar y recibir una herramienta',
     quien: 'Prestan y reciben bodeguero y residente; dan de alta y trasladan también el gerente',

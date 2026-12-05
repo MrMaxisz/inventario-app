@@ -639,8 +639,18 @@ reset role;
 -- ---------------------------------------------------------------------------
 select pruebas.usuario('gerente');
 set role authenticated;
+select pruebas.ok('resumen de cierre: 3 materiales con existencia y 1 herramienta',
+  (select (r ->> 'materiales_con_existencia')::int = 3 and (r ->> 'herramientas_asignadas')::int = 1
+          and (r ->> 'compras_pendientes')::int = 0
+   from public.resumen_cierre(pruebas.v('pa')) r));
 select pruebas.falla('no se archiva con existencia',
   format('select public.archivar_proyecto(%L)', pruebas.v('pa')), 'Quedan 3 materiales');
+reset role;
+
+select pruebas.usuario('externo');
+set role authenticated;
+select pruebas.falla('resumen de cierre: quien no es del proyecto no lo ve',
+  format('select public.resumen_cierre(%L)', pruebas.v('pa')), 'No tienes acceso');
 reset role;
 
 select pruebas.usuario('bodeguero');
@@ -649,12 +659,35 @@ select public.registrar_traslado(pruebas.v('pa'),
   (select jsonb_agg(jsonb_build_object('material_id', material_id, 'cantidad', cantidad, 'unidad', unidad_base))
    from public.v_existencias where proyecto_id = pruebas.v('pa') and cantidad > 0),
   'Bodega de la empresa', 'Sobrante al cierre del proyecto');
+reset role;
+
+select pruebas.usuario('gerente');
+set role authenticated;
+select pruebas.falla('no se archiva con herramientas asignadas',
+  format('select public.archivar_proyecto(%L)', pruebas.v('pa')), 'herramientas asignadas');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
 select public.cambiar_herramienta(pruebas.v('her'), 'disponible', null, 'Regresa a la bodega de la empresa');
+select pruebas.falla('el bodeguero no archiva',
+  format('select public.archivar_proyecto(%L)', pruebas.v('pa')), 'Solo el gerente');
+reset role;
+
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.ok('resumen de cierre: todo listo (también lo ve lectura)',
+  (select (r ->> 'materiales_con_existencia')::int = 0 and (r ->> 'herramientas_asignadas')::int = 0
+   from public.resumen_cierre(pruebas.v('pa')) r));
 reset role;
 
 select pruebas.usuario('gerente');
 set role authenticated;
 select public.archivar_proyecto(pruebas.v('pa'), 'Obra terminada');
+select pruebas.falla('el gerente no reabre',
+  format('select public.reabrir_proyecto(%L, %L)', pruebas.v('pa'), 'Quiero reabrir'), 'Solo el administrador');
+select pruebas.ok('el gerente ve la nota de cierre en la bitácora',
+  exists (select 1 from public.bitacora where accion = 'ARCHIVAR' and proyecto_id = pruebas.v('pa') and motivo = 'Obra terminada'));
 select pruebas.ok('proyecto archivado', (select estado from public.proyectos where id = pruebas.v('pa')) = 'archivado');
 select pruebas.ok('archivado: el reporte de consumo sigue disponible',
   exists (select 1 from public.v_consumo_material where proyecto_id = pruebas.v('pa')));
