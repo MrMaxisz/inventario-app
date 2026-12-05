@@ -19,6 +19,8 @@ npm run dev
 
 Instrucciones completas, usuarios de demo y despliegue: [docs/08-despliegue.md](docs/08-despliegue.md).
 
+Respaldo semanal cifrado de la base y cómo restaurarlo: [docs/12-respaldos.md](docs/12-respaldos.md).
+
 ## Estructura
 
 ```
@@ -27,7 +29,7 @@ supabase/migrations/      Esquema, RLS, funciones de stock, storage y vistas (se
 supabase/functions/       Edge Function admin-usuarios (invitar, desactivar, enviar enlace de contraseña)
 supabase/seed/            Datos de demostración ficticios
 pruebas/                  Pruebas de la base en un Postgres desechable (npm run db:pruebas)
-scripts/                  Utilidades de administración (usuarios y fotos de demo)
+scripts/                  Utilidades de administración (usuarios y fotos de demo, restaurar un respaldo)
 public/                   Íconos de la PWA, _redirects y _headers de Cloudflare Pages
 src-tauri/                App de escritorio para Windows (Rust + Tauri 2): comandos, permisos e instalador
 src/
