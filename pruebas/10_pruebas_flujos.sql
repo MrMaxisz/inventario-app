@@ -372,6 +372,99 @@ select pruebas.falla('el código de una unidad no se cambia',
   $$update public.unidades set codigo = 'kilo' where codigo = 'kg'$$, 'permission denied');
 reset role;
 
+-- ---------------------------------------------------------------------------
+-- Carga inicial desde Excel (proyecto C, para no mover los números del A)
+-- ---------------------------------------------------------------------------
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.proyectos (codigo, nombre, cliente) values ('DEMO-C', 'Proyecto Demo C (ficticio)', 'Cliente ficticio');
+select pruebas.guardar('pc', (select id from public.proyectos where codigo = 'DEMO-C'));
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol, ver_costos) values
+  (pruebas.v('pc'), pruebas.v('bodeguero'), 'bodeguero', false),
+  (pruebas.v('pc'), pruebas.v('residente'), 'residente', true),
+  (pruebas.v('pc'), pruebas.v('compras'),   'compras',   true),
+  (pruebas.v('pc'), pruebas.v('tecnico'),   'tecnico',   false);
+reset role;
+
+select pruebas.usuario('residente');
+set role authenticated;
+select pruebas.guardar('cargaxl', public.cargar_inventario_inicial(pruebas.v('pc'),
+  jsonb_build_array(jsonb_build_object('fila', 4, 'codigo', ' TUB-PVC-34F ', 'descripcion', 'Tubo PVC 3/4" (ficticio)', 'categoria', null, 'unidad_base', 'u')),
+  jsonb_build_array(
+    jsonb_build_object('fila', 2, 'codigo', 'cab-thhn-12', 'cantidad', 2, 'unidad', 'rollo', 'costo_unitario', 60),
+    jsonb_build_object('fila', 3, 'codigo', 'BRK-1P-20', 'cantidad', 12, 'unidad', '', 'costo_unitario', null),
+    jsonb_build_object('fila', 4, 'codigo', 'TUB-PVC-34F', 'cantidad', 40, 'unidad', 'u', 'costo_unitario', 1.25)),
+  'Archivo: inventario-ficticio.xlsx'));
+select pruebas.ok('excel: crea el material nuevo (código sin espacios, categoría General)',
+  (select categoria = 'General' and unidad_base = 'u' from public.materiales where codigo = 'TUB-PVC-34F'));
+select pruebas.ok('excel: un solo movimiento de carga inicial con 3 líneas',
+  (select tipo = 'carga_inicial' and notas = 'Archivo: inventario-ficticio.xlsx' from public.movimientos where id = pruebas.v('cargaxl'))
+  and (select count(*) from public.movimiento_lineas where movimiento_id = pruebas.v('cargaxl')) = 3);
+select pruebas.ok('excel: el código no distingue mayúsculas y la unidad alterna convierte (2 rollos = 200 m)',
+  (select cantidad from public.saldos where proyecto_id = pruebas.v('pc') and material_id = pruebas.v('thhn')) = 200);
+select pruebas.ok('excel: unidad vacía = unidad base (12 breakers)',
+  (select cantidad from public.saldos where proyecto_id = pruebas.v('pc') and material_id = pruebas.v('brk')) = 12);
+select pruebas.ok('excel: con «ver costos» toma el costo (60 por rollo = 0.60/m)',
+  (select costo_promedio from public.saldos_costo where proyecto_id = pruebas.v('pc') and material_id = pruebas.v('thhn')) = 0.6);
+select pruebas.falla('excel: el error dice la fila y no deja el material nuevo a medias',
+  format('select public.cargar_inventario_inicial(%L, %L::jsonb, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 7, "codigo": "NUEVO-F1", "descripcion": "Nuevo (ficticio)", "unidad_base": "u"}]',
+    '[{"fila": 7, "codigo": "NUEVO-F1", "cantidad": 1}, {"fila": 8, "codigo": "NO-EXISTE", "cantidad": 1}]'),
+  'Fila 8: el código NO-EXISTE no está en el catálogo');
+select pruebas.ok('excel: tras el error no queda el material nuevo', not exists (select 1 from public.materiales where codigo = 'NUEVO-F1'));
+select pruebas.falla('excel: un material nuevo no repite un código del catálogo',
+  format('select public.cargar_inventario_inicial(%L, %L::jsonb, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 2, "codigo": "brk-1p-20", "descripcion": "Otro breaker", "unidad_base": "u"}]',
+    '[{"fila": 2, "codigo": "BRK-1P-20", "cantidad": 1}]'),
+  'ya existe en el catálogo');
+select pruebas.falla('excel: código repetido en el archivo',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 2, "codigo": "BRK-1P-20", "cantidad": 1}, {"fila": 3, "codigo": "brk-1p-20", "cantidad": 2}]'),
+  'Fila 3: el código brk-1p-20 está repetido');
+select pruebas.falla('excel: unidad que el material no tiene',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 5, "codigo": "BRK-1P-20", "cantidad": 1, "unidad": "rollo"}]'),
+  'Fila 5: la unidad «rollo» no está configurada');
+select pruebas.falla('excel: cantidad en cero',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 6, "codigo": "BRK-1P-20", "cantidad": 0}]'),
+  'mayor que cero');
+select pruebas.falla('excel: unidad base que no existe',
+  format('select public.cargar_inventario_inicial(%L, %L::jsonb, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 9, "codigo": "NUEVO-F2", "descripcion": "Nuevo (ficticio)", "unidad_base": "galon"}]',
+    '[{"fila": 9, "codigo": "NUEVO-F2", "cantidad": 1}]'),
+  'Fila 9: la unidad base «galon» no existe');
+select pruebas.falla('excel: hasta 1000 líneas por carga',
+  format('select public.registrar_carga_inicial(%L, %L::jsonb)', pruebas.v('pc'),
+    (select jsonb_agg(jsonb_build_object('material_id', pruebas.v('brk'), 'cantidad', 1, 'unidad', 'u')) from generate_series(1, 1001))),
+  'Máximo 1000');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select public.cargar_inventario_inicial(pruebas.v('pc'), null,
+  '[{"fila": 2, "codigo": "CAJ-OCT-4", "cantidad": 1, "unidad": "caja", "costo_unitario": 30}]'::jsonb);
+reset role;
+-- (el costo se revisa como dueño de la base: el bodeguero sin «ver costos» no lo ve)
+select pruebas.ok('excel: el bodeguero carga (1 caja = 100 u) y sin «ver costos» el costo queda estimado',
+  (select s.cantidad = 100 and c.costo_estimado
+   from public.saldos s
+   join public.movimiento_lineas l on l.proyecto_id = s.proyecto_id and l.material_id = s.material_id
+   join public.movimiento_lineas_costo c on c.linea_id = l.id
+   where s.proyecto_id = pruebas.v('pc') and s.material_id = pruebas.v('caja')));
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.falla('excel: compras no hace la carga inicial',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'), '[{"codigo": "BRK-1P-20", "cantidad": 1}]'),
+  'No tienes permiso');
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.falla('excel: el técnico no hace la carga inicial',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'), '[{"codigo": "BRK-1P-20", "cantidad": 1}]'),
+  'No tienes permiso');
+reset role;
+
 select pruebas.usuario('gerente');
 set role authenticated;
 select pruebas.ok('gerente ve costo de la OC en la entrada (0.60/m)',

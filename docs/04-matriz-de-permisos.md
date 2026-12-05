@@ -77,6 +77,8 @@ Reglas que aplica la base para todos: la **unidad base** de un material no cambi
 
 "Editar o borrar un movimiento" no lo puede nadie, ni el dueño de la base de datos.
 
+La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los materiales que la plantilla trae y no están en el catálogo se crean al guardar; quienes pueden cargar también pueden crear materiales.
+
 ### Compras urgentes (ferretería)
 
 | Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |

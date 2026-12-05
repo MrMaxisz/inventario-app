@@ -102,6 +102,20 @@ export const TAREAS: Tarea[] = [
     nota: 'Nada se borra: así siempre se sabe qué pasó.',
   },
   {
+    id: 'carga-inicial',
+    titulo: 'Cargar desde Excel lo que ya hay en bodega',
+    quien: 'Admin, gerente, bodeguero o residente del proyecto',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Entra al proyecto y toca <b>＋ Registrar → Carga inicial desde Excel</b>.</>,
+      <>Toca <b>Descargar plantilla</b>: trae todos los materiales del catálogo. Escribe la cantidad de los que hay hoy; deja vacíos los demás.</>,
+      'Si un material no está en la lista, agrégalo en una fila nueva con código, descripción, categoría y unidad base. Se crea en el catálogo al guardar.',
+      <>Sube el archivo. Revisa la vista previa: las filas con error dicen qué corregir. Corrige el Excel y vuelve a subirlo.</>,
+      <>Cuando no haya errores, toca <b>Cargar … materiales al inventario</b>.</>,
+    ],
+    nota: 'Todo se guarda en un solo movimiento de carga inicial. Lo que subas se suma a lo que ya hay: no subas el mismo archivo dos veces. Si algo salió mal, se revierte como cualquier movimiento.',
+  },
+  {
     id: 'catalogo',
     titulo: 'Agregar un material, proveedor o presentación al catálogo',
     quien: 'Agregan admin, Compras, gerente, bodeguero y residente; editan Compras y el admin',

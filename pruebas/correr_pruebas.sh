@@ -44,7 +44,7 @@ select public.registrar_salida(pruebas.v('pa'), jsonb_build_array(jsonb_build_ob
 SQL
 wait
 SALDO=$(docker exec "$CONT" psql -U postgres -d inv -tAc \
-  "select cantidad from public.saldos s join public.materiales m on m.id = s.material_id where m.codigo = 'CAB-THHN-12'")
+  "select cantidad from public.saldos s join public.materiales m on m.id = s.material_id join public.proyectos p on p.id = s.proyecto_id where m.codigo = 'CAB-THHN-12' and p.codigo = 'DEMO-A'")
 if grep -q "Stock insuficiente" "$TMP/inv_b.out" && [ "$SALDO" = "70.0000" ]; then
   echo "OK: la segunda salida esperó, vio 70 m y fue rechazada. Saldo final: $SALDO"
 else
