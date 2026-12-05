@@ -166,4 +166,4 @@ Dos cosas a verificar cuando exista el repositorio: el plazo de inactividad tras
 - **Celular perdido de alguien con 2FA:** el administrador quita el factor en *Authentication → Users → (persona) → Multi-Factor* del panel de Supabase. La app no lo hace porque necesitaría la clave de servicio.
 
 - **Respaldo semanal:** listo en `.github/workflows/respaldo.yml`. Falta crear los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE` y correrlo una vez a mano. Pasos completos y restauración en `12-respaldos.md`.
-- **Correos de Auth en español:** listos en `supabase/templates/` y en `config.toml`. Se aplican a la nube con `npx supabase config push`, respondiendo `y` solo a Auth. **Falta el SMTP de la empresa**, que requiere sus datos. Todo está en `13-correos.md`.
+- **Correos de Auth en español:** listos en `supabase/templates/` y en `config.toml`. En la nube **no se pueden aplicar hasta configurar el SMTP de la empresa**: el plan gratuito no permite plantillas propias con el correo incluido (confirmado el 05/12/2026). Después se aplican con `npx supabase config push`, respondiendo `y` solo a Auth. Todo está en `13-correos.md`.

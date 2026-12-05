@@ -17,6 +17,8 @@ Todos dicen «Inventario por proyecto» y «la empresa», sin el nombre de la em
 
 ## Aplicarlas en la nube
 
+**Antes hace falta el SMTP de la empresa.** El 05/12/2026, `config push` respondió que los proyectos del plan gratuito no pueden modificar las plantillas mientras usen el servicio de correo incluido de Supabase (código `entitlement_required`). No se aplicó nada. Por eso, en la nube los correos siguen saliendo en inglés hasta configurar el SMTP (siguiente sección). Después:
+
 ```powershell
 npx supabase config push
 ```
@@ -26,7 +28,7 @@ El comando muestra qué cambia y pregunta por cada servicio:
 - **Auth:** responde `y`. Solo cambian los asuntos y el contenido de las plantillas y los avisos.
 - **Storage** (u otro servicio que no esperabas): responde `N`.
 
-Hay que verificar en el panel si el servicio de correo incluido de Supabase permite plantillas propias y a quién envía. Es posible que solo envíe a los miembros del equipo del proyecto y con un límite bajo de correos por hora. Por eso, para usar la app con el personal hace falta el SMTP de la empresa.
+Además, el servicio incluido tiene un límite bajo de correos por hora y puede que solo envíe a los miembros del equipo del proyecto (verificar en el panel). Por eso, para usar la app con el personal hace falta el SMTP de la empresa.
 
 ## SMTP de la empresa (pendiente)
 
