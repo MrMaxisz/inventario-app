@@ -23,7 +23,7 @@ declare
     'compra_urgente_lineas', 'movimientos', 'movimiento_lineas',
     'movimiento_lineas_costo', 'saldos', 'saldos_costo', 'valorizaciones',
     'revisiones_entrada', 'herramientas', 'prestamos', 'devoluciones',
-    'herramienta_cambios', 'bitacora'];
+    'herramienta_cambios', 'solicitudes_herramienta', 'bitacora'];
   -- Tablas que en uso normal no se pueden vaciar (migración de seguridad).
   inmutables text[] := array[
     'movimientos', 'movimiento_lineas', 'movimiento_lineas_costo', 'valorizaciones',
