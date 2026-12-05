@@ -162,5 +162,8 @@ Dos cosas a verificar cuando exista el repositorio: el plazo de inactividad tras
 
 ## 6. Pendiente de módulos siguientes
 
+- **Verificación en dos pasos en la nube:** en *Authentication → Multi-Factor*, confirmar que la app autenticadora (TOTP) esté habilitada para inscribir y verificar (verificar en el panel; en local está activa en `supabase/config.toml`). Opcional: activar que cambiar la contraseña exija la actual o una sesión reciente, si el panel lo ofrece (verificar).
+- **Celular perdido de alguien con 2FA:** el administrador quita el factor en *Authentication → Users → (persona) → Multi-Factor* del panel de Supabase. La app no lo hace porque necesitaría la clave de servicio.
+
 - **Respaldo semanal con `pg_dump`** a un repositorio privado: Fase 2, antes de datos reales.
 - **Correos de Auth en español** (invitación y restablecer contraseña): hoy salen con el texto de Supabase, en inglés. Se cambian en *Authentication → Emails* junto con el SMTP de la empresa (Fase 2).

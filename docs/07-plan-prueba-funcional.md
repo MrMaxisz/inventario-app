@@ -43,7 +43,7 @@ Una demo que el dueño revisará con el área de compras. Debe mostrar:
 | ~~Carga inicial desde Excel (plantilla, vista previa, errores)~~ **Hecho el 04/12/2026** (＋ Registrar → Carga inicial desde Excel) | 8 | En la demo los datos vienen cargados |
 | ~~Catálogo en la app (materiales, unidades, proveedores, SKU)~~ **Hecho el 03/12/2026** (`/catalogo`) | 10 | En la demo viene cargado |
 | ~~Cerrar proyecto (lista de verificación, archivar, reabrir)~~ **Hecho el 05/12/2026** (Cerrar proyecto, en el menú del proyecto) | 5 | La demo trae un proyecto ya archivado con su reporte |
-| Mi cuenta y 2FA para administradores | 5 | No es crítico para la demo |
+| ~~Mi cuenta y 2FA para administradores~~ **Hecho el 05/12/2026** (Mi cuenta: datos, contraseña, 2FA, proyectos y cerrar sesión en todos lados) | 5 | No es crítico para la demo |
 | Respaldo semanal con `pg_dump` a repositorio privado | 3 | Necesario antes de datos reales |
 | Correo SMTP de la empresa y correos en español | 2 | En la demo los usuarios se crean antes |
 | Cuentas a nombre de la empresa y paso del proyecto | 3 | Cuando la empresa apruebe |

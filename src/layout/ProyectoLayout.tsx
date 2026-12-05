@@ -67,6 +67,7 @@ function MenuMas({ contadores, salir, esAdmin, cierre }: { contadores: Record<st
           )}
           <li className="my-1 border-t border-linea" aria-hidden="true" />
           {esAdmin && <li><Link to="/admin/usuarios" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_USUARIOS} />Usuarios</Link></li>}
+          <li><Link to="/cuenta" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_USUARIOS} />Mi cuenta</Link></li>
           <li><Link to="/catalogo" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_CATALOGO} />Catálogo</Link></li>
           <li><EnlaceAyuda className="flex w-full gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_AYUDA} /><span className="flex-1">Ayuda y sugerencias</span></EnlaceAyuda></li>
           <li><Link to="/" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d="M4 7h16M4 12h16M4 17h10" />Cambiar de proyecto</Link></li>
@@ -159,7 +160,7 @@ export function ProyectoLayout() {
             </NavLink>
           ))}
           <div className="mt-auto grid gap-2 border-t border-linea px-2 pt-3 text-sm">
-            <span className="font-medium">{perfil?.nombre}</span>
+            <Link to="/cuenta" className="font-medium hover:underline" title="Mi cuenta">{perfil?.nombre}</Link>
             {rol && <span className="text-xs text-tenue">{rol} en este proyecto</span>}
             <EstadoConexion />
             {etiquetaCierre && <Link to="cerrar" className="justify-self-start text-tenue hover:text-tinta">{etiquetaCierre}</Link>}

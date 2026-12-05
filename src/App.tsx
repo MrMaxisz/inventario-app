@@ -43,6 +43,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <MisProyectos /> },
       { path: '/ayuda', lazy: () => import('./ayuda/Ayuda').then((m) => ({ Component: m.Ayuda })) },
+      { path: '/cuenta', lazy: () => import('./cuenta/MiCuenta').then((m) => ({ Component: m.MiCuenta })) },
       { path: '/catalogo', lazy: () => import('./catalogo/Catalogo').then((m) => ({ Component: m.Catalogo })) },
       { path: '/catalogo/materiales/nuevo', lazy: () => import('./catalogo/FichaMaterial').then((m) => ({ Component: m.FichaMaterial })) },
       { path: '/catalogo/materiales/:materialId', lazy: () => import('./catalogo/FichaMaterial').then((m) => ({ Component: m.FichaMaterial })) },

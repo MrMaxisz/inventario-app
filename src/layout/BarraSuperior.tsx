@@ -53,7 +53,7 @@ export function BarraSuperior() {
           </Link>
           <div className="flex items-center gap-4">
             <EstadoConexion />
-            <span className="hidden text-sm text-tenue sm:inline">{perfil?.nombre}</span>
+            <Link to="/cuenta" className="whitespace-nowrap text-sm font-medium text-tenue hover:text-tinta" title="Mi cuenta"><span className="hidden sm:inline">{perfil?.nombre}</span><span className="sm:hidden">Cuenta</span></Link>
             <Link to="/catalogo" className="hidden text-sm font-medium text-tenue hover:text-tinta sm:inline">Catálogo</Link>
             <EnlaceAyuda className="text-sm font-medium text-tenue hover:text-tinta" />
             {perfil?.es_admin && <Link to="/admin/usuarios" className="text-sm font-medium text-tenue hover:text-tinta">Usuarios</Link>}

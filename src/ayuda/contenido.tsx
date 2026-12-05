@@ -154,6 +154,18 @@ export const TAREAS: Tarea[] = [
     nota: 'Todo se guarda en un solo movimiento de carga inicial. Lo que subas se suma a lo que ya hay: no subas el mismo archivo dos veces. Si algo salió mal, se revierte como cualquier movimiento.',
   },
   {
+    id: 'mi-cuenta',
+    titulo: 'Cambiar mi contraseña o activar la verificación en dos pasos',
+    quien: 'Todos',
+    roles: [],
+    pasos: [
+      <>Abre <b>Mi cuenta</b>: en la computadora, toca tu nombre arriba o en el menú; en el celular, <b>Cuenta</b> arriba o <b>Más → Mi cuenta</b>.</>,
+      <>Para cambiar la contraseña escribe la actual y dos veces la nueva (al menos 8 caracteres).</>,
+      <>Para la verificación en dos pasos instala en tu celular una app autenticadora (por ejemplo Google Authenticator o Microsoft Authenticator), toca <b>Activar verificación en dos pasos</b>, escanea el código y escribe los 6 dígitos que muestra la app.</>,
+    ],
+    nota: 'Con la verificación activa, al entrar se pide también el código de la app. Es muy recomendable para el administrador. Si perdiste el celular, toca «Cerrar sesión en todos los dispositivos» y avisa al administrador.',
+  },
+  {
     id: 'catalogo',
     titulo: 'Agregar un material, proveedor o presentación al catálogo',
     quien: 'Agregan admin, Compras, gerente, bodeguero y residente; editan Compras y el admin',
@@ -185,6 +197,10 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: 'Olvidé mi contraseña. ¿Qué hago?',
     respuesta: <>En la pantalla de ingreso toca <b>«¿Olvidaste tu contraseña?»</b> y escribe tu correo. Te llega un enlace para crear una nueva. En el programa de Windows el enlace abre la web; después entras al programa con la contraseña nueva.</>,
+  },
+  {
+    pregunta: 'Cambié de celular o perdí la app autenticadora y no puedo entrar.',
+    respuesta: <>Avísale al administrador: él quita tu verificación en dos pasos desde el panel de Supabase y entras solo con la contraseña. Después vuelve a activarla en <b>Mi cuenta</b> con el celular nuevo.</>,
   },
   {
     pregunta: 'No veo un proyecto en el que trabajo.',

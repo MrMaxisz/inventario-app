@@ -42,6 +42,8 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 | Ver la lista de verificación de cierre | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Invitar, desactivar o restablecer contraseña | ✅ | — | — | — | — | — | — |
 | Editar su propio nombre y teléfono | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cambiar su contraseña y activar o quitar su verificación en dos pasos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Quitar la verificación en dos pasos de otra persona (celular perdido) | Panel de Supabase | — | — | — | — | — | — |
 
 ### Catálogo (común a todos los proyectos)
 
