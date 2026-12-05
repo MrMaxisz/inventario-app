@@ -102,6 +102,19 @@ export const TAREAS: Tarea[] = [
     nota: 'Nada se borra: así siempre se sabe qué pasó.',
   },
   {
+    id: 'herramientas',
+    titulo: 'Prestar y recibir una herramienta',
+    quien: 'Prestan y reciben bodeguero y residente; dan de alta y trasladan también el gerente',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Escanea el QR de la etiqueta con la cámara del celular, o abre <b>Herramientas</b> (en el celular, en <b>Más</b>) y búscala.</>,
+      <>Toca <b>Prestar</b>, elige a quién (o escribe el nombre si no tiene usuario) y, si quieres, hasta qué día.</>,
+      <>Cuando vuelva, toca <b>Recibir devolución</b> e indica si viene bien, dañada o no volvió. Si no viene bien, describe qué pasó.</>,
+      <>Para mandarla a reparar, darla de baja o moverla a otro proyecto o a la bodega de la empresa: <b>Cambiar estado o trasladar</b>, con el motivo.</>,
+    ],
+    nota: 'Para una herramienta nueva: «＋ Alta de herramienta» y después «Imprimir etiqueta». Todo queda en el historial de la herramienta; nada se borra.',
+  },
+  {
     id: 'carga-inicial',
     titulo: 'Cargar desde Excel lo que ya hay en bodega',
     quien: 'Admin, gerente, bodeguero o residente del proyecto',

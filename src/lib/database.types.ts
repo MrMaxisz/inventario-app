@@ -1110,6 +1110,50 @@ isOneToOne: true
       referencedColumns: ["proyecto_id","material_id"]
     }
                   ]
+                },"v_herramienta_cambios": {
+                  Row: {
+                    "a_estado": Database["public"]['Enums']["estado_herramienta"],"a_proyecto": string | null,"a_proyecto_id": string | null,"de_estado": Database["public"]['Enums']["estado_herramienta"],"de_proyecto": string | null,"de_proyecto_id": string | null,"herramienta_id": string,"id": string,"motivo": string,"registrado_en": string,"registrado_por": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "herramienta_cambios_a_proyecto_id_fkey"
+      columns: ["a_proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "herramienta_cambios_a_proyecto_id_fkey"
+      columns: ["a_proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "herramienta_cambios_de_proyecto_id_fkey"
+      columns: ["de_proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "herramienta_cambios_de_proyecto_id_fkey"
+      columns: ["de_proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "herramienta_cambios_herramienta_id_fkey"
+      columns: ["herramienta_id"]
+isOneToOne: false
+      referencedRelation: "herramientas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "herramienta_cambios_herramienta_id_fkey"
+      columns: ["herramienta_id"]
+isOneToOne: false
+      referencedRelation: "v_herramientas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"v_herramientas": {
                   Row: {
                     "codigo": string,"devolver_antes_de": string | null,"entregado_en": string | null,"estado": Database["public"]['Enums']["estado_herramienta"],"id": string,"marca": string | null,"modelo": string | null,"nombre": string,"prestamo_id": string | null,"proyecto_id": string | null,"proyecto_nombre": string | null,"responsable": string | null,"serie": string | null,"vencida": boolean | null
@@ -1364,6 +1408,9 @@ isOneToOne: false
                            },
 "revisar_entrada":
 { Args: { "p_comentario": string,"p_movimiento": string }; Returns: undefined
+                           },
+"siguiente_codigo_herramienta":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "soy_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean

@@ -110,6 +110,8 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 | Prestar y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — |
 | Cambiar estado (mantenimiento, baja) o trasladar | ✅ | — | ✅ | ✅ | ✅ | — | — |
 
+Una herramienta prestada no cambia de estado ni se traslada hasta registrar la devolución. Desde la bodega de la empresa, gerente, bodeguero y residente solo pueden traerla a su proyecto; el administrador puede todo. El código no se edita porque va en la etiqueta QR.
+
 ### Reportes y auditoría
 
 | Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |

@@ -59,6 +59,14 @@ export function urlRestablecer(): string {
   return `${base}/restablecer`;
 }
 
+/**
+ * Dirección pública de la web (para los QR de las herramientas): en la web, la de la
+ * propia página; en el escritorio, VITE_URL_WEB.
+ */
+export function urlPublica(): string {
+  return esEscritorio() ? (urlWeb() ?? window.location.origin) : window.location.origin;
+}
+
 /** VITE_URL_WEB sin la barra final, solo si es una dirección https válida. */
 function urlWeb(): string | null {
   try {
