@@ -58,6 +58,7 @@ const router = createBrowserRouter([
           { path: 'inventario/:materialId', lazy: () => import('./inventario/Material').then((m) => ({ Component: m.Material })) },
           { path: 'registrar/entrada', lazy: () => import('./registrar/NuevaEntrada').then((m) => ({ Component: m.NuevaEntrada })) },
           { path: 'registrar/salida', lazy: () => import('./registrar/NuevaSalida').then((m) => ({ Component: m.NuevaSalida })) },
+          { path: 'registrar/carga-inicial', lazy: () => import('./carga/CargaInicial').then((m) => ({ Component: m.CargaInicial })) },
           { path: 'registrar/compra-urgente', lazy: () => import('./urgentes/NuevaCompraUrgente').then((m) => ({ Component: m.NuevaCompraUrgente })) },
           { path: 'requisiciones', lazy: () => import('./requisiciones/Requisiciones').then((m) => ({ Component: m.Requisiciones })) },
           { path: 'requisiciones/nueva', lazy: () => import('./requisiciones/EditarRequisicion').then((m) => ({ Component: m.EditarRequisicion })) },

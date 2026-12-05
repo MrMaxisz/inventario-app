@@ -1311,6 +1311,9 @@ isOneToOne: false
 "cambiar_herramienta":
 { Args: { "p_estado": Database["public"]['Enums']["estado_herramienta"],"p_herramienta": string,"p_motivo": string,"p_proyecto": string }; Returns: undefined
                            },
+"cargar_inventario_inicial":
+{ Args: { "p_lineas": Json,"p_notas"?: string,"p_nuevos": Json,"p_proyecto": string }; Returns: string
+                           },
 "decidir_compra_urgente":
 { Args: { "p_aceptar": boolean,"p_compra": string,"p_nota"?: string }; Returns: string
                            },
