@@ -12,6 +12,7 @@ import { useComprasPorDecidir } from '../urgentes/ComprasUrgentes';
 import { useRequisicionesPorAtender } from '../requisiciones/comun';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useVencidas } from '../herramientas/api';
+import { veCierre } from '../proyectos/cierre';
 
 // Solo se muestran las secciones ya construidas: nada de enlaces a pantallas vacías.
 const SECCIONES = [
@@ -27,13 +28,14 @@ const SECCIONES = [
 
 const ICONO_USUARIOS = 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0';
 const ICONO_CATALOGO = 'M4 5h7v14H4zM13 5h7v14h-7M7 9h1M7 13h1M16 9h1M16 13h1';
+const ICONO_CIERRE = 'M5 4h14v5H5zM6 9v11h12V9M10 13h4';
 const ICONO_AYUDA = 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01';
 
 // En celular caben cuatro secciones y «＋ Registrar»; el resto va en «Más».
 const EN_BARRA = ['inicio', 'inventario', 'movimientos'];
 
 /** Menú «Más» de la barra inferior (celular): secciones restantes, cambiar de proyecto y salir. */
-function MenuMas({ contadores, salir, esAdmin }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean }) {
+function MenuMas({ contadores, salir, esAdmin, cierre }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; cierre: string | null }) {
   const { abierto, setAbierto, caja } = useMenu<HTMLDivElement>();
   const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta));
   const total = resto.reduce((n, s) => n + (contadores[s.ruta] ?? 0), 0);
@@ -56,6 +58,13 @@ function MenuMas({ contadores, salir, esAdmin }: { contadores: Record<string, nu
               </NavLink>
             </li>
           ))}
+          {cierre && (
+            <li>
+              <NavLink to="cerrar" className={({ isActive }) => `flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave ${isActive ? 'font-semibold' : ''}`}>
+                <Icono d={ICONO_CIERRE} />{cierre}
+              </NavLink>
+            </li>
+          )}
           <li className="my-1 border-t border-linea" aria-hidden="true" />
           {esAdmin && <li><Link to="/admin/usuarios" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_USUARIOS} />Usuarios</Link></li>}
           <li><Link to="/catalogo" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_CATALOGO} />Catálogo</Link></li>
@@ -120,6 +129,7 @@ export function ProyectoLayout() {
   }
   const p = consulta.data;
   const rol = p.permisos.rol ? nombreRol(p.permisos.rol) : p.permisos.esAdmin ? 'Administrador' : '';
+  const etiquetaCierre = p.estado === 'archivado' ? 'Ver cierre del proyecto' : veCierre(p) ? 'Cerrar proyecto' : null;
 
   return (
     <ProyectoProvider proyecto={p}>
@@ -149,6 +159,7 @@ export function ProyectoLayout() {
             <span className="font-medium">{perfil?.nombre}</span>
             {rol && <span className="text-xs text-tenue">{rol} en este proyecto</span>}
             <EstadoConexion />
+            {etiquetaCierre && <Link to="cerrar" className="justify-self-start text-tenue hover:text-tinta">{etiquetaCierre}</Link>}
             <Link to="/catalogo" className="justify-self-start text-tenue hover:text-tinta">Catálogo</Link>
             <EnlaceAyuda className="justify-self-start text-tenue hover:text-tinta">Ayuda y sugerencias</EnlaceAyuda>
             {p.permisos.esAdmin && <Link to="/admin/usuarios" className="justify-self-start text-tenue hover:text-tinta">Administrar usuarios</Link>}
@@ -170,7 +181,8 @@ export function ProyectoLayout() {
 
           {p.estado === 'archivado' && (
             <div className="border-b border-linea bg-suave px-4 py-2 text-sm text-tenue">
-              <Pill>Archivado</Pill> Este proyecto solo se puede consultar.
+              <Pill>Archivado</Pill> Este proyecto solo se puede consultar.{' '}
+              <Link to="cerrar" className="underline hover:text-tinta">{p.permisos.esAdmin ? 'Ver cierre o reabrir' : 'Ver cierre'}</Link>
             </div>
           )}
 
@@ -189,7 +201,7 @@ export function ProyectoLayout() {
                 </NavLink>
               </div>
             ))}
-            <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} />
+            <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} cierre={etiquetaCierre} />
           </nav>
         </div>
       </div>

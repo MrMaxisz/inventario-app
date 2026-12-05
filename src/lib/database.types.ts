@@ -1403,6 +1403,9 @@ isOneToOne: false
 "registrar_traslado":
 { Args: { "p_destino": string,"p_lineas": Json,"p_motivo": string,"p_notas"?: string,"p_proyecto": string }; Returns: string
                            },
+"resumen_cierre":
+{ Args: { "p_proyecto": string }; Returns: Json
+                           },
 "revertir_movimiento":
 { Args: { "p_motivo": string,"p_movimiento": string }; Returns: string
                            },

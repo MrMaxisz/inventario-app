@@ -39,6 +39,7 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 | Definir presupuesto | ✅ | — | — | — | — | — | — |
 | Archivar proyecto | ✅ | — | ✅ | — | — | — | — |
 | Reabrir proyecto archivado (con motivo) | ✅ | — | — | — | — | — | — |
+| Ver la lista de verificación de cierre | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Invitar, desactivar o restablecer contraseña | ✅ | — | — | — | — | — | — |
 | Editar su propio nombre y teléfono | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
