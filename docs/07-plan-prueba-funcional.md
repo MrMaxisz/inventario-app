@@ -46,7 +46,7 @@ Una demo que el dueño revisará con el área de compras. Debe mostrar:
 | ~~Mi cuenta y 2FA para administradores~~ **Hecho el 05/12/2026** (Mi cuenta: datos, contraseña, 2FA, proyectos y cerrar sesión en todos lados) | 5 | No es crítico para la demo |
 | ~~Respaldo semanal con `pg_dump` a repositorio privado~~ **Hecho el 05/12/2026** (GitHub Actions, cifrado, 90 días; ver `12-respaldos.md`; falta configurar los secretos) | 3 | Necesario antes de datos reales |
 | Correo SMTP de la empresa y correos en español (**plantillas en español hechas el 05/12/2026**; falta el SMTP, que depende de los datos de la empresa: ver `13-correos.md`) | 2 | En la demo los usuarios se crean antes |
-| Cuentas a nombre de la empresa y paso del proyecto | 3 | Cuando la empresa apruebe |
+| Cuentas a nombre de la empresa y paso del proyecto (**guía y código listos el 05/12/2026**, ver `14-cuentas-empresa.md`; faltan las cuentas, que crea la empresa) | 3 | Cuando la empresa apruebe |
 | Piloto en una obra: capacitación y correcciones | 20 a 30 | Depende de lo que salga en el uso real |
 
 **Fase 3: mejoras opcionales**, si la empresa las pide:

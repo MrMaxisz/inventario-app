@@ -25,6 +25,7 @@ La app ya se probó en local: navegador de PC con tamaños de celular, tablet y 
 - [x] GitHub: secretos `SUPABASE_URL` y `SUPABASE_ANON_KEY`; **Anti-pausa de Supabase** ejecutada a mano el 02/12/2026 y respondió `true`.
 - [ ] Prueba rápida en la PC: ingresar con cada rol y abrir Inicio, Inventario, Reportes y Equipo. (02/12/2026: el admin ingresó bien desde la app local conectada a la nube; faltan los otros roles y la app publicada.)
 - [x] Aplicar en la nube la migración de preguntas y sugerencias (`20261203000100_sugerencias.sql`) con `npx supabase db push --linked` y publicar la web con `npm run publicar`.
+- [ ] **Cuentas de la empresa:** la empresa crea sus cuentas de GitHub, Supabase y Cloudflare; después se siguen los pasos de `14-cuentas-empresa.md`.
 - [ ] **SMTP de la empresa:** pedir servidor, puerto, usuario, contraseña y remitente, y configurarlo en el panel. Después, `npx supabase config push` (`y` solo a Auth) para los correos en español; sin SMTP, Supabase no lo permite en el plan gratuito (`13-correos.md`).
 - [ ] **Respaldo semanal:** crear la contraseña de la base y los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE`, y correr *Respaldo semanal de la base* a mano una vez (pasos en `12-respaldos.md`).
 - [x] **Recargar datos antes de la demo:** `pwsh -File scripts\cargar-demo-nube.ps1 -Recargar`. Borra y vuelve a cargar solo los datos de demo; conserva usuarios, contraseña y fotos. Probado en local y en la nube (02/12/2026).

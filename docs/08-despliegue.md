@@ -110,7 +110,7 @@ npm run dev            # abre http://localhost:5173
 npm run publicar
 ```
 
-Compila con `.env.nube.local` (URL y clave pública del proyecto en la nube; no se sube al repo) y sube `dist` con Wrangler. Necesita `npx wrangler@4 login` una vez. Los teléfonos verán «Hay una versión nueva de la app». Un push a GitHub **no** publica solo.
+Compila con `.env.nube.local` (URL y clave pública del proyecto en la nube; no se sube al repo) y sube `dist` con Wrangler al proyecto de Pages de `PAGES_PROYECTO` (si falta, al de la demo). Para pasar a las cuentas de la empresa, ver `14-cuentas-empresa.md`. Necesita `npx wrangler@4 login` una vez. Los teléfonos verán «Hay una versión nueva de la app». Un push a GitHub **no** publica solo.
 
 **Cómo se hizo** (por si hay que repetirlo en otra cuenta):
 

@@ -15,7 +15,7 @@
     "db:tipos": "supabase gen types typescript --local --schema public > src/lib/database.types.ts",
     "db:pruebas": "bash pruebas/correr_pruebas.sh",
     "db:fotos-demo": "node scripts/subir-fotos-demo.mjs",
-    "publicar": "tsc -b && vite build --mode nube && npx --yes wrangler@4 pages deploy dist --project-name inventario-demo --branch main --commit-dirty=true",
+    "publicar": "node scripts/publicar.mjs",
     "tauri": "tauri",
     "escritorio:dev": "tauri dev",
     "escritorio:build": "tauri build"

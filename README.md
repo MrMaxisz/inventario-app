@@ -19,7 +19,7 @@ npm run dev
 
 Instrucciones completas, usuarios de demo y despliegue: [docs/08-despliegue.md](docs/08-despliegue.md).
 
-Respaldo semanal cifrado de la base y cómo restaurarlo: [docs/12-respaldos.md](docs/12-respaldos.md). Correos en español y SMTP: [docs/13-correos.md](docs/13-correos.md).
+Respaldo semanal cifrado de la base y cómo restaurarlo: [docs/12-respaldos.md](docs/12-respaldos.md). Correos en español y SMTP: [docs/13-correos.md](docs/13-correos.md). Pasar a las cuentas de la empresa y a datos reales: [docs/14-cuentas-empresa.md](docs/14-cuentas-empresa.md).
 
 ## Estructura
 
