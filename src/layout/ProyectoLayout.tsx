@@ -11,7 +11,7 @@ import { usePorRevisar } from '../movimientos/usePorRevisar';
 import { useComprasPorDecidir } from '../urgentes/ComprasUrgentes';
 import { useRequisicionesPorAtender } from '../requisiciones/comun';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
-import { useVencidas } from '../herramientas/api';
+import { usePendientes, useVencidas } from '../herramientas/api';
 import { veCierre } from '../proyectos/cierre';
 
 // Solo se muestran las secciones ya construidas: nada de enlaces a pantallas vacías.
@@ -107,6 +107,9 @@ export function ProyectoLayout() {
   const porAtender = useRequisicionesPorAtender(p0 ?? undefined);
   // Préstamos de herramientas vencidos: los atiende bodega.
   const vencidas = useVencidas(p0 && p0.permisos.bodega ? p0.id : undefined);
+  // Solicitudes de herramientas por despachar (bodega), al instante.
+  const pendientes = usePendientes(p0 && p0.permisos.bodega && p0.estado === 'activo' ? p0.id : undefined);
+  useCambiosEnVivo(p0 && p0.permisos.bodega ? p0.id : undefined, ['solicitudes_herramienta', 'herramientas'], [['herramientas', p0?.id ?? '', 'pendientes'], ['herramientas', p0?.id ?? '', 'vencidas']]);
   // Si el admin cambia el equipo (roles o permisos), se vuelve a leer todo lo que está en pantalla:
   // p. ej. al quitar «ver costos», los montos desaparecen sin recargar.
   useCambiosEnVivo(p0?.id, ['proyecto_miembros'], [[]]);
@@ -114,7 +117,7 @@ export function ProyectoLayout() {
     movimientos: veRevisiones ? porRevisar.data : undefined,
     requisiciones: porAtender.data,
     'compras-urgentes': porDecidir.data,
-    herramientas: vencidas.data,
+    herramientas: (vencidas.data ?? 0) + (pendientes.data ?? 0) || undefined,
   };
 
   if (consulta.isPending) return <Cargando pantallaCompleta />;

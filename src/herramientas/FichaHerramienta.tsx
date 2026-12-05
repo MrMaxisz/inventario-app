@@ -10,14 +10,15 @@ import { leerNumero } from '../catalogo/api';
 import { useProyecto, type ProyectoActual } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Vacio } from '../ui/Estados';
 import {
-  CONDICIONES, ESTADOS, nombreCondicion, nombreEstado, puedeCambiar, puedeDarDeAlta, puedeEditarFicha, puedePrestar,
-  refrescarHerramientas, urlQr, useDestinos, useEquipoProyecto, useFicha,
+  CONDICIONES, ESTADOS, ESTADOS_SOLICITUD, nombreCondicion, nombreEstado, puedeCambiar, puedeDarDeAlta, puedeDespachar, puedeEditarFicha, puedePrestar,
+  puedeSolicitar, refrescarHerramientas, useDestinos, useEquipoProyecto, useFicha,
   type CondicionHerramienta, type EstadoHerramienta, type Ficha, type Herramienta,
 } from './api';
 import { EstadoPill } from './Herramientas';
-import { Qr } from './Qr';
+import { FormSolicitar, SolicitudesPendientes } from './Solicitudes';
+import { useSesion } from '../auth/sesion';
 
-type Panel = 'prestar' | 'devolver' | 'cambiar' | 'editar' | null;
+type Panel = 'prestar' | 'devolver' | 'cambiar' | 'editar' | 'solicitar' | null;
 
 export function FichaHerramienta() {
   const { herramientaId } = useParams();
@@ -52,7 +53,7 @@ function AltaHerramienta({ proyecto }: { proyecto: ProyectoActual }) {
     <div className="grid gap-4">
       <Encabezado volver={raiz}>
         <h1 className="text-2xl font-bold">Alta de herramienta</h1>
-        <p className="text-sm text-tenue">Queda en {proyecto.codigo}, disponible para prestar. Después puedes imprimir su etiqueta QR.</p>
+        <p className="text-sm text-tenue">Queda en {proyecto.codigo}, disponible para asignar o para que el equipo la pida desde la app.</p>
       </Encabezado>
       <FormFicha proyecto={proyecto} />
     </div>
@@ -87,7 +88,7 @@ function FormFicha({ proyecto, herramienta, listo }: { proyecto: ProyectoActual;
 
   async function guardar(e: FormEvent) {
     e.preventDefault();
-    if (!herramienta && !codigo.trim()) return setError('Escribe el código (va en la etiqueta QR).');
+    if (!herramienta && !codigo.trim()) return setError('Escribe el código de la herramienta.');
     if (!nombre.trim()) return setError('Escribe el nombre de la herramienta.');
     const v = valor.trim() ? leerNumero(valor) : null;
     if (valor.trim() && (v == null || v < 0)) return setError('El valor de referencia debe ser un número mayor o igual que cero.');
@@ -121,7 +122,7 @@ function FormFicha({ proyecto, herramienta, listo }: { proyecto: ProyectoActual;
     <form className="tarjeta grid gap-3 p-4" onSubmit={guardar}>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
         <label className="grid gap-1">
-          <span className="etiqueta">Código (va en el QR)</span>
+          <span className="etiqueta">Código</span>
           <input id={`${pre}-codigo`} className="campo font-mono uppercase" autoComplete="off" value={codigo} disabled={!!herramienta} onChange={(e) => setCodigo(e.target.value)} />
         </label>
         <label className="grid gap-1">
@@ -175,8 +176,9 @@ function VerHerramienta({ id, proyecto }: { id: string; proyecto: ProyectoActual
   const consulta = useFicha(id);
   const recien = (useLocation().state as { recien?: boolean } | null)?.recien;
   const [panel, setPanel] = useState<Panel>(null);
-  const [aviso, setAviso] = useState<string | null>(recien ? 'Herramienta dada de alta. Ya puedes imprimir su etiqueta QR.' : null);
-  useCambiosEnVivo(proyecto.id, ['herramientas'], [['herramientas', 'ficha', id]]);
+  const [aviso, setAviso] = useState<string | null>(recien ? 'Herramienta dada de alta.' : null);
+  const { perfil } = useSesion();
+  useCambiosEnVivo(proyecto.id, ['herramientas', 'solicitudes_herramienta'], [['herramientas', 'ficha', id]]);
   const raiz = `/p/${proyecto.id}/herramientas`;
 
   if (consulta.isPending) return <Cargando />;
@@ -196,6 +198,9 @@ function VerHerramienta({ id, proyecto }: { id: string; proyecto: ProyectoActual
   const prestar = puedePrestar(h, proyecto);
   const cambiar = puedeCambiar(h, proyecto) && h.estado !== 'prestada';
   const editar = puedeEditarFicha(h, proyecto);
+  const pendientes = consulta.data.solicitudes.filter((s) => s.estado === 'pendiente');
+  const miPendiente = pendientes.find((s) => s.solicitado_por === perfil?.id);
+  const pedir = puedeSolicitar(h, proyecto) && !miPendiente;
 
   function listo(texto: string) {
     setPanel(null);
@@ -218,7 +223,7 @@ function VerHerramienta({ id, proyecto }: { id: string; proyecto: ProyectoActual
         <Aviso>Esta herramienta está en {vista.proyecto_nombre ?? 'otro proyecto'}. Para prestarla o moverla, ábrela desde ese proyecto.</Aviso>
       )}
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
+      <div className="grid gap-4">
         <section className="tarjeta grid content-start gap-3 p-4">
           <Dato nombre="Ubicación">{ubicacion}</Dato>
           <Dato nombre="Estado">{nombreEstado(h.estado)}</Dato>
@@ -233,16 +238,20 @@ function VerHerramienta({ id, proyecto }: { id: string; proyecto: ProyectoActual
             </div>
           )}
         </section>
-        <section className="tarjeta grid justify-items-center gap-2 p-4 text-center">
-          <Qr texto={urlQr(h.codigo)} className="h-36 w-36" titulo={`Código QR de ${h.codigo}`} />
-          <span className="text-xs text-tenue">Con la cámara del celular abre esta ficha.</span>
-          <Link to={`/herramientas/etiquetas?ids=${h.id}`} className="boton w-full">Imprimir etiqueta</Link>
-        </section>
       </div>
 
-      {(prestar || cambiar || editar) && (
+      {miPendiente && (
+        <Aviso tipo="alerta">
+          Tu solicitud del {fmtFechaHora(miPendiente.solicitado_en)} está pendiente: el bodeguero o el residente te la entrega.{' '}
+          <Link to={`/p/${proyecto.id}/herramientas`} className="underline">Ver mis solicitudes</Link>
+        </Aviso>
+      )}
+      {puedeDespachar(proyecto) && h.proyecto_id === proyecto.id && <SolicitudesPendientes solicitudes={pendientes} proyectoId={proyecto.id} conHerramienta={false} />}
+
+      {(prestar || cambiar || editar || pedir) && (
         <div className="flex flex-wrap gap-2">
-          {prestar && h.estado === 'disponible' && <button type="button" className={panel === 'prestar' ? 'boton' : 'boton-principal'} onClick={() => abrir('prestar')}>Prestar</button>}
+          {pedir && <button type="button" className={panel === 'solicitar' ? 'boton' : 'boton-principal'} onClick={() => abrir('solicitar')}>Pedir esta herramienta</button>}
+          {prestar && h.estado === 'disponible' && <button type="button" className={panel === 'prestar' ? 'boton' : 'boton-principal'} onClick={() => abrir('prestar')}>Asignar a una persona</button>}
           {prestar && h.estado === 'prestada' && <button type="button" className={panel === 'devolver' ? 'boton' : 'boton-principal'} onClick={() => abrir('devolver')}>Recibir devolución</button>}
           {cambiar && (
             <button type="button" className="boton" onClick={() => abrir('cambiar')}>
@@ -256,6 +265,7 @@ function VerHerramienta({ id, proyecto }: { id: string; proyecto: ProyectoActual
         <p className="text-sm text-tenue">Para cambiarla de estado o trasladarla, primero se registra la devolución.</p>
       )}
 
+      {panel === 'solicitar' && <FormSolicitar herramienta={h} listo={listo} />}
       {panel === 'prestar' && <FormPrestar herramienta={h} proyecto={proyecto} listo={listo} />}
       {panel === 'devolver' && <FormDevolver herramienta={h} listo={listo} />}
       {panel === 'cambiar' && <FormCambiar herramienta={h} proyecto={proyecto} listo={listo} />}
@@ -309,12 +319,13 @@ function FormPrestar({ herramienta, proyecto, listo }: { herramienta: Herramient
     if (err) return setError(mensajeDeError(err));
     await refrescarHerramientas(qc);
     const quien = persona === OTRA ? nombre.trim() : equipo.data?.find((m) => m.id === persona)?.nombre;
-    listo(`Prestada a ${quien ?? 'la persona elegida'}.`);
+    listo(`Asignada a ${quien ?? 'la persona elegida'}.`);
   }
 
   return (
     <form className="tarjeta grid gap-3 border-tinta p-4" onSubmit={guardar}>
-      <h2 className="font-semibold">Prestar {herramienta.codigo}</h2>
+      <h2 className="font-semibold">Asignar {herramienta.codigo} a una persona</h2>
+      <p className="text-sm text-tenue">Para cuando alguien la pide en persona. Queda registrada a su nombre hasta que la devuelva.</p>
       <label className="grid gap-1">
         <span className="etiqueta">¿A quién?</span>
         <select id="prestar-persona" className="campo" value={persona} onChange={(e) => setPersona(e.target.value)}>
@@ -339,7 +350,7 @@ function FormPrestar({ herramienta, proyecto, listo }: { herramienta: Herramient
       </label>
       {error && <Aviso tipo="error">{error}</Aviso>}
       <div className="flex gap-2">
-        <button className="boton-principal" type="submit" disabled={guardando || !enLinea}>{guardando ? 'Guardando…' : 'Registrar préstamo'}</button>
+        <button className="boton-principal" type="submit" disabled={guardando || !enLinea}>{guardando ? 'Guardando…' : 'Registrar entrega'}</button>
         <button type="button" className="boton" onClick={() => listo('')}>Cancelar</button>
       </div>
     </form>
@@ -484,9 +495,25 @@ function Historial({ datos }: { datos: Ficha }) {
     eventos.push({
       clave: `p-${p.prestamo_id}`,
       fecha: p.entregado_en!,
-      titulo: `Prestada a ${p.responsable ?? '—'}`,
+      titulo: `Entregada a ${p.responsable ?? '—'}`,
       detalle: [p.entregado_por && `entregó ${p.entregado_por}`, p.devolver_antes_de && `para devolver antes del ${fmtFecha(p.devolver_antes_de)}`].filter(Boolean).join(' · '),
     });
+  }
+  for (const s of datos.solicitudes) {
+    eventos.push({
+      clave: `s-${s.id}`,
+      fecha: s.solicitado_en!,
+      titulo: `Pedida por ${s.solicitante ?? '—'}`,
+      detalle: [s.notas, s.devolver_antes_de && `hasta el ${fmtFecha(s.devolver_antes_de)}`].filter(Boolean).join(' · '),
+    });
+    if (s.estado === 'rechazada' || s.estado === 'cancelada') {
+      eventos.push({
+        clave: `s2-${s.id}`,
+        fecha: s.atendido_en!,
+        titulo: `Solicitud ${ESTADOS_SOLICITUD[s.estado].nombre.toLowerCase()}`,
+        detalle: s.estado === 'rechazada' ? [s.respuesta, s.atendido_por && `por ${s.atendido_por}`].filter(Boolean).join(' · ') : `la canceló ${s.solicitante ?? '—'}`,
+      });
+    }
   }
   for (const c of datos.cambios) {
     const traslado = c.de_proyecto_id !== c.a_proyecto_id;
@@ -507,7 +534,7 @@ function Historial({ datos }: { datos: Ficha }) {
     <section className="grid gap-2">
       <h2 className="font-semibold">Historial</h2>
       {eventos.length === 0 ? (
-        <p className="text-sm text-tenue">Todavía no se ha prestado ni movido.</p>
+        <p className="text-sm text-tenue">Todavía no se ha pedido, entregado ni movido.</p>
       ) : (
         <ol className="tarjeta divide-y divide-linea">
           {eventos.map((e) => (

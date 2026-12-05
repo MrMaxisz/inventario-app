@@ -911,6 +911,74 @@ isOneToOne: true
       referencedColumns: ["proyecto_id","material_id"]
     }
                   ]
+                },"solicitudes_herramienta": {
+                  Row: {
+                    "atendido_en": string | null,"atendido_por": string | null,"devolver_antes_de": string | null,"estado": Database["public"]['Enums']["estado_solicitud_herramienta"],"herramienta_id": string,"id": string,"notas": string | null,"numero": number,"prestamo_id": string | null,"proyecto_id": string,"respuesta": string | null,"solicitado_en": string,"solicitado_por": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atendido_en"?: string | null,"atendido_por"?: string | null,"devolver_antes_de"?: string | null,"estado"?: Database["public"]['Enums']["estado_solicitud_herramienta"],"herramienta_id": string,"id"?: string,"notas"?: string | null,"numero"?: never,"prestamo_id"?: string | null,"proyecto_id": string,"respuesta"?: string | null,"solicitado_en"?: string,"solicitado_por": string
+                  }
+                  Update: {
+                    "atendido_en"?: string | null,"atendido_por"?: string | null,"devolver_antes_de"?: string | null,"estado"?: Database["public"]['Enums']["estado_solicitud_herramienta"],"herramienta_id"?: string,"id"?: string,"notas"?: string | null,"numero"?: never,"prestamo_id"?: string | null,"proyecto_id"?: string,"respuesta"?: string | null,"solicitado_en"?: string,"solicitado_por"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "solicitudes_herramienta_atendido_por_fkey"
+      columns: ["atendido_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_herramienta_id_fkey"
+      columns: ["herramienta_id"]
+isOneToOne: false
+      referencedRelation: "herramientas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_herramienta_id_fkey"
+      columns: ["herramienta_id"]
+isOneToOne: false
+      referencedRelation: "v_herramientas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_prestamo_id_fkey"
+      columns: ["prestamo_id"]
+isOneToOne: true
+      referencedRelation: "prestamos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_prestamo_id_fkey"
+      columns: ["prestamo_id"]
+isOneToOne: true
+      referencedRelation: "v_herramientas"
+      referencedColumns: ["prestamo_id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_prestamo_id_fkey"
+      columns: ["prestamo_id"]
+isOneToOne: true
+      referencedRelation: "v_prestamos"
+      referencedColumns: ["prestamo_id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_solicitado_por_fkey"
+      columns: ["solicitado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sugerencias": {
                   Row: {
                     "creado_en": string,"id": number,"mensaje": string,"respondida_en": string | null,"respondida_por": string | null,"respuesta": string | null,"tipo": Database["public"]['Enums']["tipo_sugerencia"],"usuario_id": string
@@ -1338,6 +1406,62 @@ isOneToOne: false
       referencedColumns: ["proyecto_id"]
     }
                   ]
+                },"v_solicitudes_herramienta": {
+                  Row: {
+                    "atendido_en": string | null,"atendido_por": string | null,"codigo": string,"devolver_antes_de": string | null,"estado": Database["public"]['Enums']["estado_solicitud_herramienta"],"estado_herramienta": Database["public"]['Enums']["estado_herramienta"],"herramienta": string,"herramienta_id": string,"id": string,"notas": string | null,"numero": number,"prestamo_id": string | null,"proyecto_id": string,"respuesta": string | null,"solicitado_en": string,"solicitado_por": string,"solicitante": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "solicitudes_herramienta_herramienta_id_fkey"
+      columns: ["herramienta_id"]
+isOneToOne: false
+      referencedRelation: "herramientas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_herramienta_id_fkey"
+      columns: ["herramienta_id"]
+isOneToOne: false
+      referencedRelation: "v_herramientas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_prestamo_id_fkey"
+      columns: ["prestamo_id"]
+isOneToOne: true
+      referencedRelation: "prestamos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_prestamo_id_fkey"
+      columns: ["prestamo_id"]
+isOneToOne: true
+      referencedRelation: "v_herramientas"
+      referencedColumns: ["prestamo_id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_prestamo_id_fkey"
+      columns: ["prestamo_id"]
+isOneToOne: true
+      referencedRelation: "v_prestamos"
+      referencedColumns: ["prestamo_id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "solicitudes_herramienta_solicitado_por_fkey"
+      columns: ["solicitado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
@@ -1355,6 +1479,9 @@ isOneToOne: false
 "cambiar_herramienta":
 { Args: { "p_estado": Database["public"]['Enums']["estado_herramienta"],"p_herramienta": string,"p_motivo": string,"p_proyecto": string }; Returns: undefined
                            },
+"cancelar_solicitud_herramienta":
+{ Args: { "p_solicitud": string }; Returns: undefined
+                           },
 "cargar_inventario_inicial":
 { Args: { "p_lineas": Json,"p_notas"?: string,"p_nuevos": Json,"p_proyecto": string }; Returns: string
                            },
@@ -1363,6 +1490,9 @@ isOneToOne: false
                            },
 "decidir_requisicion":
 { Args: { "p_aprobar": boolean,"p_motivo"?: string,"p_requisicion": string }; Returns: undefined
+                           },
+"despachar_solicitud_herramienta":
+{ Args: { "p_devolver_antes_de"?: string,"p_notas"?: string,"p_solicitud": string }; Returns: string
                            },
 "devolver_herramienta":
 { Args: { "p_condicion": Database["public"]['Enums']["condicion_herramienta"],"p_herramienta": string,"p_notas"?: string }; Returns: string
@@ -1381,6 +1511,9 @@ isOneToOne: false
                            },
 "reabrir_proyecto":
 { Args: { "p_motivo": string,"p_proyecto": string }; Returns: undefined
+                           },
+"rechazar_solicitud_herramienta":
+{ Args: { "p_motivo": string,"p_solicitud": string }; Returns: undefined
                            },
 "registrar_ajuste":
 { Args: { "p_lineas": Json,"p_motivo": string,"p_notas"?: string,"p_proyecto": string }; Returns: string
@@ -1415,6 +1548,9 @@ isOneToOne: false
 "siguiente_codigo_herramienta":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"solicitar_herramienta":
+{ Args: { "p_devolver_antes_de"?: string,"p_herramienta": string,"p_notas"?: string }; Returns: string
+                           },
 "soy_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1423,7 +1559,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_sugerencia": "pregunta"|"sugerencia"|"problema","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
+            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","estado_solicitud_herramienta": "pendiente"|"despachada"|"rechazada"|"cancelada","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_sugerencia": "pregunta"|"sugerencia"|"problema","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1539,7 +1675,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_sugerencia": ["pregunta", "sugerencia", "problema"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
+            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"estado_solicitud_herramienta": ["pendiente", "despachada", "rechazada", "cancelada"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_sugerencia": ["pregunta", "sugerencia", "problema"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
           }
         }
 } as const

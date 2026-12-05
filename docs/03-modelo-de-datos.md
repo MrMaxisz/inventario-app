@@ -188,7 +188,7 @@ erDiagram
   }
   herramientas {
     uuid id PK
-    text codigo UK "va en el QR"
+    text codigo UK "no se edita"
     text serie
     estado_herramienta estado
     uuid proyecto_id FK "null = bodega de la empresa"
@@ -259,6 +259,8 @@ erDiagram
 | `registrar_carga_inicial`, `cargar_inventario_inicial` | Bodeguero, residente, gerente o admin |
 | `siguiente_codigo_herramienta` | Cualquier usuario con sesión (solo devuelve un código) |
 | `resumen_cierre` | Miembros del proyecto o admin (solo cantidades) |
+| `solicitar_herramienta`, `cancelar_solicitud_herramienta` | Todos menos solo lectura; cancela solo quien pidió |
+| `despachar_solicitud_herramienta`, `rechazar_solicitud_herramienta` | Bodeguero, residente o admin |
 | `registrar_salida`, `registrar_devolucion`, `registrar_traslado` | Bodeguero o residente |
 | `registrar_ajuste`, `revertir_movimiento` | Quien tenga el permiso "ajustes" |
 | `revisar_entrada` | Gerente del proyecto |
@@ -294,7 +296,7 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 
 `bash pruebas/correr_pruebas.sh` crea un PostgreSQL 17 desechable con Docker, simula lo mínimo de Supabase (`pruebas/00_stub_supabase.sql`), aplica todas las migraciones y corre:
 
-- **161 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, quién crea requisiciones (residente, gerente, bodeguero y admin; compras y lectura no), catálogo (quién crea y edita, unidad base protegida, desactivar con existencia, unidades, SKU), carga inicial desde Excel (materiales nuevos, código sin mayúsculas, unidad alterna, errores con la fila, todo o nada, quién puede), herramientas (ficha, código sugerido, daño, mantenimiento, traslado a la bodega de la empresa, quién ve y quién presta), cierre de proyecto (resumen, bloqueo por existencia y por herramientas, quién archiva y reabre, nota en la bitácora), compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, usuarios y equipos (solo el admin lista y asigna, encargado de bodega), y preguntas y sugerencias (cada quien ve las suyas, solo el admin responde, nadie borra).
+- **177 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, quién crea requisiciones (residente, gerente, bodeguero y admin; compras y lectura no), catálogo (quién crea y edita, unidad base protegida, desactivar con existencia, unidades, SKU), carga inicial desde Excel (materiales nuevos, código sin mayúsculas, unidad alterna, errores con la fila, todo o nada, quién puede), herramientas (ficha, código sugerido, daño, mantenimiento, traslado a la bodega de la empresa, quién ve y quién presta), cierre de proyecto (resumen, bloqueo por existencia y por herramientas, quién archiva y reabre, nota en la bitácora), solicitudes de herramientas (pedir, no repetir, entregar a nombre de quien pidió, rechazar con motivo, cancelar, quién puede), compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, usuarios y equipos (solo el admin lista y asigna, encargado de bodega), y preguntas y sugerencias (cada quien ve las suyas, solo el admin responde, nadie borra).
 - **Dos salidas simultáneas de 200 m sobre 270 m:** la segunda esperó, vio 70 m y fue rechazada.
 
 **Pendiente:** probar contra un proyecto real de Supabase (Auth, Storage y Realtime de verdad) en la etapa 8.
@@ -308,6 +310,7 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 - **Sugerencias:** las envía cualquier usuario activo desde «Ayuda» (migración 9); quién y cuándo lo pone la base. Máximo 20 por persona al día para evitar abusos. No se borran, y la recarga de datos de demo las conserva.
 - **Catálogo (Fase 2):** se edita en la app (`/catalogo`). La unidad base no cambia si el material ya tiene movimientos, pedidos o saldo; un material no se desactiva con existencia, requisiciones abiertas o compras urgentes pendientes; una presentación de compra no puede ser la unidad base; el código de una unidad no se cambia. Lo exige la base (migración 11), no solo la pantalla.
 - **Carga inicial desde Excel (Fase 2):** la app lee la plantilla en el navegador y muestra la vista previa con los errores por fila. Al confirmar llama a `cargar_inventario_inicial`, que en una sola transacción crea los materiales que no están en el catálogo y registra un único movimiento `carga_inicial` (hasta 1000 líneas). Si una fila falla, no queda nada guardado y el mensaje dice la fila del Excel. El costo solo se toma con «ver costos» (migración 12).
-- **Herramientas (Fase 2):** la ficha guarda el código en mayúsculas y sin espacios, y no admite dos códigos que solo cambien en mayúsculas (el código va en la etiqueta QR y no se edita). `siguiente_codigo_herramienta()` sugiere el próximo HER-0000 mirando todas las herramientas. `v_herramienta_cambios` muestra los cambios de estado y traslados con los nombres (migración 13). El QR lleva a `/h/<código>`, que abre la ficha dentro del proyecto donde está.
+- **Herramientas (Fase 2):** la ficha guarda el código en mayúsculas y sin espacios, y no admite dos códigos que solo cambien en mayúsculas (el código identifica la herramienta y no se edita). `siguiente_codigo_herramienta()` sugiere el próximo HER-0000 mirando todas las herramientas. `v_herramienta_cambios` muestra los cambios de estado y traslados con los nombres (migración 13).
 - **Cerrar proyecto (Fase 2):** `resumen_cierre(proyecto)` devuelve los números de la lista de verificación (materiales con existencia, herramientas asignadas y prestadas, compras urgentes pendientes, entradas sin revisar, requisiciones abiertas, líneas con costo estimado), contados con las mismas reglas que usa `archivar_proyecto`. Solo da cantidades y la puede pedir cualquier miembro del proyecto (migración 14).
+- **Solicitudes de herramientas (Fase 2):** quien trabaja en la obra pide una herramienta disponible (`solicitar_herramienta`); el bodeguero o el residente la entrega (`despachar_solicitud_herramienta`, que registra el préstamo a nombre de quien pidió) o la rechaza con motivo; quien pidió puede cancelarla mientras esté pendiente. La tabla `solicitudes_herramienta` no se edita a mano; `v_solicitudes_herramienta` la muestra con nombres. La asignación directa sigue siendo `prestar_herramienta`. Se quitó el QR: no hacía falta para este flujo (migración 15).
 - **Respaldos:** `pg_dump` no incluye las fotos de Storage (ver arquitectura).

@@ -19,6 +19,7 @@ type Resumen = {
   entradas_sin_revisar: number;
   requisiciones_abiertas: number;
   lineas_costo_estimado: number;
+  solicitudes_pendientes?: number;
 };
 
 const MAX_LINEAS = 200; // máximo por movimiento (lo exige la base)
@@ -222,6 +223,11 @@ export function CerrarProyecto() {
             {r.requisiciones_abiertas > 0 && (
               <Punto titulo={`${r.requisiciones_abiertas} ${r.requisiciones_abiertas === 1 ? 'requisición abierta' : 'requisiciones abiertas'}`} detalle="Siguen en borrador, enviadas, aprobadas o compradas. No impide archivar.">
                 <Link to={`${raiz}/requisiciones`} className="boton">Ver requisiciones</Link>
+              </Punto>
+            )}
+            {(r.solicitudes_pendientes ?? 0) > 0 && (
+              <Punto titulo={`${r.solicitudes_pendientes} ${r.solicitudes_pendientes === 1 ? 'solicitud de herramienta pendiente' : 'solicitudes de herramientas pendientes'}`} detalle="Bodega las entrega o las rechaza. No impide archivar.">
+                <Link to={`${raiz}/herramientas`} className="boton">Ver herramientas</Link>
               </Punto>
             )}
             {r.lineas_costo_estimado > 0 && (

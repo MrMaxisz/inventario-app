@@ -4,7 +4,9 @@ import { fmtFecha } from '../lib/formato';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useProyecto } from '../proyectos/proyecto';
 import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
-import { claveHerramientas, nombreEstado, pillEstado, puedeDarDeAlta, useHerramientas, type HerramientaVista } from './api';
+import { useSesion } from '../auth/sesion';
+import { claveHerramientas, claveSolicitudes, nombreEstado, pillEstado, puedeDarDeAlta, puedeDespachar, useHerramientas, useSolicitudes, type HerramientaVista } from './api';
+import { MisSolicitudes, SolicitudesPendientes } from './Solicitudes';
 
 type Donde = 'aqui' | 'empresa';
 type Filtro = 'todas' | 'disponibles' | 'prestadas' | 'vencidas' | 'fuera';
@@ -14,7 +16,9 @@ const FUERA = ['mantenimiento', 'danada', 'extraviada', 'baja'];
 export function Herramientas() {
   const proyecto = useProyecto();
   const herramientas = useHerramientas(proyecto.id);
-  useCambiosEnVivo(proyecto.id, ['herramientas'], [claveHerramientas(proyecto.id)]);
+  const solicitudes = useSolicitudes(proyecto.id);
+  const { perfil } = useSesion();
+  useCambiosEnVivo(proyecto.id, ['herramientas', 'solicitudes_herramienta'], [claveHerramientas(proyecto.id), claveSolicitudes(proyecto.id)]);
   const [donde, setDonde] = useState<Donde>('aqui');
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [buscar, setBuscar] = useState('');
@@ -38,7 +42,11 @@ export function Herramientas() {
   }, [base, filtro, buscar]);
 
   const alta = puedeDarDeAlta(proyecto);
-  const idsEtiquetas = filas.map((h) => h.id).join(',');
+  const despacha = puedeDespachar(proyecto);
+  const pendientes = (solicitudes.data ?? []).filter((s) => s.estado === 'pendiente');
+  // Las mías: pendientes y las 5 más recientes ya atendidas.
+  const mias = (solicitudes.data ?? []).filter((s) => s.solicitado_por === perfil?.id);
+  const misVisibles = [...mias.filter((s) => s.estado === 'pendiente'), ...mias.filter((s) => s.estado !== 'pendiente').slice(0, 5)];
 
   return (
     <div className="grid gap-4">
@@ -50,11 +58,14 @@ export function Herramientas() {
             {deAqui.some((h) => h.vencida) && <> · <span className="text-error">{deAqui.filter((h) => h.vencida).length} vencidas</span></>}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {filas.length > 0 && <Link to={`/herramientas/etiquetas?ids=${idsEtiquetas}`} className="boton">Imprimir etiquetas QR</Link>}
-          {alta && <Link to="nueva" className="boton-principal">＋ Alta de herramienta</Link>}
-        </div>
+        {alta && <Link to="nueva" className="boton-principal">＋ Alta de herramienta</Link>}
       </div>
+
+      {despacha && <SolicitudesPendientes solicitudes={pendientes} proyectoId={proyecto.id} />}
+      {!despacha && <MisSolicitudes solicitudes={misVisibles} proyectoId={proyecto.id} />}
+      {!despacha && proyecto.estado === 'activo' && proyecto.permisos.rol && proyecto.permisos.rol !== 'lectura' && (
+        <p className="text-sm text-tenue">Para pedir una herramienta, tócala en la lista (debe estar «Disponible») y elige <b>Pedir esta herramienta</b>.</p>
+      )}
 
       {deEmpresa.length > 0 && (
         <nav className="flex gap-2" aria-label="Ubicación">

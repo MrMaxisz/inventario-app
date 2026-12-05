@@ -38,7 +38,7 @@ src/
   inventario/             Existencias y ficha de material con kardex
   catalogo/               Catálogo común: materiales con presentaciones de compra, proveedores, SKU y precios de lista, unidades
   carga/                  Carga inicial desde Excel: plantilla, vista previa con errores por fila y confirmación
-  herramientas/           Herramientas: lista, ficha, préstamo y devolución, estado y traslados, historial, QR y etiquetas
+  herramientas/           Herramientas: lista, ficha, solicitudes, entrega y devolución, estado y traslados, historial
   ayuda/                  Guía inicial por rol, preguntas frecuentes, y preguntas y sugerencias del personal (con bandeja del admin)
   inicio/                 Tablero del proyecto: costos contra presupuesto, por atender, últimos movimientos; costo real de entradas estimadas
   registrar/              Formularios de registro (entrada, salida, devolución, traslado, ajuste) y sus piezas
