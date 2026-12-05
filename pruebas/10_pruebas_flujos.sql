@@ -800,12 +800,35 @@ select pruebas.ok('usuario desactivado deja de ver proyectos', not exists (selec
 select pruebas.ok('usuario desactivado deja de ver materiales', not exists (select 1 from public.materiales));
 reset role;
 
+-- Mi cuenta: cada quien edita su nombre y teléfono (limpios), nada más.
+select pruebas.usuario('residente');
+set role authenticated;
+update public.perfiles set nombre = '  Residente   Demo  ', telefono = '  ' where id = pruebas.v('residente');
+select pruebas.ok('mi cuenta: nombre sin espacios de más y teléfono vacío como nulo',
+  (select nombre = 'Residente Demo' and telefono is null from public.perfiles where id = pruebas.v('residente')));
+update public.perfiles set telefono = '7000-0000' where id = pruebas.v('residente');
+select pruebas.ok('mi cuenta: guarda el teléfono', (select telefono from public.perfiles where id = pruebas.v('residente')) = '7000-0000');
+select pruebas.falla('mi cuenta: el nombre no queda vacío',
+  format('update public.perfiles set nombre = %L where id = %L', '   ', pruebas.v('residente')), 'Escribe tu nombre');
+update public.perfiles set nombre = 'Cambiado por otro' where id = pruebas.v('gerente');
+select pruebas.ok('mi cuenta: nadie cambia el nombre de otra persona',
+  (select nombre from public.perfiles where id = pruebas.v('gerente')) = 'Gerente Demo');
+select pruebas.falla('mi cuenta: nadie cambia su correo desde la base',
+  format('update public.perfiles set correo = %L where id = %L', 'otro@demo.test', pruebas.v('residente')), 'permission denied');
+select pruebas.ok('mi verificación: sin 2FA',
+  (select not (v ->> 'activa')::boolean and v -> 'activa_desde' = 'null'::jsonb from public.mi_verificacion() v));
+reset role;
+
 insert into auth.mfa_factors (user_id, status) values (pruebas.v('admin'), 'verified');
 select pruebas.usuario('admin');
 set role authenticated;
 select pruebas.ok('admin con 2FA y sesión sin verificar pierde poderes', not exists (select 1 from public.proyectos));
+select pruebas.ok('mi verificación: 2FA activa y sesión sin verificar',
+  (select (v ->> 'activa')::boolean and not (v ->> 'sesion_verificada')::boolean from public.mi_verificacion() v));
 select set_config('request.jwt.claims', '{"aal":"aal2"}', false);
 select pruebas.ok('admin con sesión verificada (aal2) recupera poderes', exists (select 1 from public.proyectos));
+select pruebas.ok('mi verificación: sesión verificada',
+  (select (v ->> 'sesion_verificada')::boolean and v ->> 'activa_desde' is not null from public.mi_verificacion() v));
 reset role;
 
 -- ---------------------------------------------------------------------------

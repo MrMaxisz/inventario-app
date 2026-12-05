@@ -1506,6 +1506,9 @@ isOneToOne: false
 "marcar_requisicion_comprada":
 { Args: { "p_lineas"?: Json,"p_numero_oc": string,"p_proveedor": string,"p_requisicion": string }; Returns: undefined
                            },
+"mi_verificacion":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "prestar_herramienta":
 { Args: { "p_devolver_antes_de"?: string,"p_herramienta": string,"p_notas"?: string,"p_responsable_nombre"?: string,"p_responsable_usuario"?: string }; Returns: string
                            },
