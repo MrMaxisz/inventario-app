@@ -11,6 +11,7 @@ import { usePorRevisar } from '../movimientos/usePorRevisar';
 import { useComprasPorDecidir } from '../urgentes/ComprasUrgentes';
 import { useRequisicionesPorAtender } from '../requisiciones/comun';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+import { useVencidas } from '../herramientas/api';
 
 // Solo se muestran las secciones ya construidas: nada de enlaces a pantallas vacías.
 const SECCIONES = [
@@ -19,6 +20,7 @@ const SECCIONES = [
   { ruta: 'movimientos', nombre: 'Movimientos', icono: 'M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3' },
   { ruta: 'requisiciones', nombre: 'Requisiciones', icono: 'M9 4h6l1 2h3v15H5V6h3zM9 4v3h6V4M8 11h8M8 15h5' },
   { ruta: 'compras-urgentes', nombre: 'Compras urgentes', icono: 'M5 6h15l-2 8H7L5 3H2M9 20a1 1 0 100-2 1 1 0 000 2zM17 20a1 1 0 100-2 1 1 0 000 2z' },
+  { ruta: 'herramientas', nombre: 'Herramientas', icono: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z' },
   { ruta: 'reportes', nombre: 'Reportes', icono: 'M4 20h16M7 16v-5M12 16V6M17 16v-8' },
   { ruta: 'equipo', nombre: 'Equipo', icono: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6' },
 ] as { ruta: string; nombre: string; icono: string }[];
@@ -94,6 +96,8 @@ export function ProyectoLayout() {
   const porRevisar = usePorRevisar(p0?.id ?? '', veRevisiones);
   const porDecidir = useComprasPorDecidir(p0 ?? undefined, perfil?.id);
   const porAtender = useRequisicionesPorAtender(p0 ?? undefined);
+  // Préstamos de herramientas vencidos: los atiende bodega.
+  const vencidas = useVencidas(p0 && p0.permisos.bodega ? p0.id : undefined);
   // Si el admin cambia el equipo (roles o permisos), se vuelve a leer todo lo que está en pantalla:
   // p. ej. al quitar «ver costos», los montos desaparecen sin recargar.
   useCambiosEnVivo(p0?.id, ['proyecto_miembros'], [[]]);
@@ -101,6 +105,7 @@ export function ProyectoLayout() {
     movimientos: veRevisiones ? porRevisar.data : undefined,
     requisiciones: porAtender.data,
     'compras-urgentes': porDecidir.data,
+    herramientas: vencidas.data,
   };
 
   if (consulta.isPending) return <Cargando pantallaCompleta />;

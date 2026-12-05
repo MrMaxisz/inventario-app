@@ -590,6 +590,48 @@ select public.devolver_herramienta(pruebas.v('her'), 'buena');
 select pruebas.ok('herramienta disponible otra vez', (select estado from public.herramientas where id = pruebas.v('her')) = 'disponible');
 select pruebas.ok('historial de préstamo completo',
   (select devuelto_en is not null and condicion = 'buena' from public.v_prestamos where herramienta_id = pruebas.v('her')));
+
+-- Ficha, código sugerido, daño, mantenimiento y traslado (en el proyecto C, para no frenar el archivado del A).
+insert into public.herramientas (codigo, nombre, marca, proyecto_id)
+values ('  her-0002 ', '  Esmeril angular (ficticio) ', '  ', pruebas.v('pc'));
+select pruebas.guardar('her2', (select id from public.herramientas where codigo = 'HER-0002'));
+select pruebas.ok('ficha: código en mayúsculas sin espacios y marca vacía como nula',
+  (select nombre = 'Esmeril angular (ficticio)' and marca is null from public.herramientas where id = pruebas.v('her2')));
+select pruebas.ok('código sugerido: HER-0003', public.siguiente_codigo_herramienta() = 'HER-0003');
+select pruebas.falla('no se repite un código aunque cambien las mayúsculas',
+  format('insert into public.herramientas (codigo, nombre, proyecto_id) values (%L, %L, %L)', 'her-0001', 'Otra', pruebas.v('pc')),
+  'duplicate key');
+select pruebas.falla('la herramienta necesita nombre',
+  format('insert into public.herramientas (codigo, nombre, proyecto_id) values (%L, %L, %L)', 'HER-0009', '  ', pruebas.v('pc')),
+  'Escribe el nombre');
+select public.prestar_herramienta(pruebas.v('her2'), null, 'Persona sin usuario (ficticia)');
+select public.devolver_herramienta(pruebas.v('her2'), 'danada', 'Disco roto');
+select pruebas.ok('devuelta dañada queda «dañada»', (select estado from public.herramientas where id = pruebas.v('her2')) = 'danada');
+select pruebas.falla('una herramienta dañada no se presta',
+  format('select public.prestar_herramienta(%L, null, %L)', pruebas.v('her2'), 'Otro'), 'no está disponible');
+select public.cambiar_herramienta(pruebas.v('her2'), 'mantenimiento', pruebas.v('pc'), 'Enviado a reparar');
+select pruebas.ok('historial de cambios con nombre de quien lo hizo',
+  (select registrado_por = 'Bodeguero Demo' and de_estado = 'danada' and a_estado = 'mantenimiento'
+   from public.v_herramienta_cambios where herramienta_id = pruebas.v('her2')));
+select public.cambiar_herramienta(pruebas.v('her2'), 'disponible', null, 'Reparado; queda en la bodega de la empresa');
+select pruebas.ok('traslado a la bodega de la empresa',
+  (select proyecto_id is null and estado = 'disponible' from public.herramientas where id = pruebas.v('her2')));
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.falla('el técnico no da de alta herramientas',
+  format('insert into public.herramientas (codigo, nombre, proyecto_id) values (%L, %L, %L)', 'HER-0010', 'Taladro', pruebas.v('pa')),
+  'row-level security');
+select pruebas.falla('el técnico no presta herramientas',
+  format('select public.prestar_herramienta(%L, null, %L)', pruebas.v('her'), 'Otro'), 'Solo el bodeguero');
+reset role;
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.ok('lectura no ve la bodega de la empresa', not exists (select 1 from public.herramientas where id = pruebas.v('her2')));
+reset role;
+select pruebas.usuario('residente');
+set role authenticated;
+select pruebas.ok('el residente ve la bodega de la empresa', exists (select 1 from public.v_herramientas where id = pruebas.v('her2')));
 reset role;
 
 -- ---------------------------------------------------------------------------

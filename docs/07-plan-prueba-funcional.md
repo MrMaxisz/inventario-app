@@ -39,7 +39,7 @@ Una demo que el dueño revisará con el área de compras. Debe mostrar:
 
 | Pendiente | Horas | Por qué después |
 |---|---|---|
-| Herramientas: lista, ficha, prestar, devolver, historial, etiquetas QR | 12 | La base ya lo soporta; no es uno de los 4 objetivos de la demo |
+| ~~Herramientas: lista, ficha, prestar, devolver, historial, etiquetas QR~~ **Hecho el 05/12/2026** (sección Herramientas del proyecto) | 12 | La base ya lo soporta; no es uno de los 4 objetivos de la demo |
 | ~~Carga inicial desde Excel (plantilla, vista previa, errores)~~ **Hecho el 04/12/2026** (＋ Registrar → Carga inicial desde Excel) | 8 | En la demo los datos vienen cargados |
 | ~~Catálogo en la app (materiales, unidades, proveedores, SKU)~~ **Hecho el 03/12/2026** (`/catalogo`) | 10 | En la demo viene cargado |
 | Cerrar proyecto (lista de verificación, archivar, reabrir) | 5 | La demo trae un proyecto ya archivado con su reporte |

@@ -46,6 +46,8 @@ const router = createBrowserRouter([
       { path: '/catalogo', lazy: () => import('./catalogo/Catalogo').then((m) => ({ Component: m.Catalogo })) },
       { path: '/catalogo/materiales/nuevo', lazy: () => import('./catalogo/FichaMaterial').then((m) => ({ Component: m.FichaMaterial })) },
       { path: '/catalogo/materiales/:materialId', lazy: () => import('./catalogo/FichaMaterial').then((m) => ({ Component: m.FichaMaterial })) },
+      { path: '/h/:codigo', lazy: () => import('./herramientas/Etiquetas').then((m) => ({ Component: m.AbrirHerramienta })) },
+      { path: '/herramientas/etiquetas', lazy: () => import('./herramientas/Etiquetas').then((m) => ({ Component: m.Etiquetas })) },
       { path: '/admin/usuarios', lazy: () => import('./usuarios/Usuarios').then((m) => ({ Component: m.Usuarios })) },
       { path: '/admin/usuarios/:usuarioId', lazy: () => import('./usuarios/DetalleUsuario').then((m) => ({ Component: m.DetalleUsuario })) },
       {
@@ -67,6 +69,9 @@ const router = createBrowserRouter([
           { path: 'compras-urgentes', lazy: () => import('./urgentes/ComprasUrgentes').then((m) => ({ Component: m.ComprasUrgentes })) },
           { path: 'compras-urgentes/:compraId', lazy: () => import('./urgentes/DetalleCompraUrgente').then((m) => ({ Component: m.DetalleCompraUrgente })) },
           { path: 'movimientos', lazy: () => import('./movimientos/Movimientos').then((m) => ({ Component: m.Movimientos })) },
+          { path: 'herramientas', lazy: () => import('./herramientas/Herramientas').then((m) => ({ Component: m.Herramientas })) },
+          { path: 'herramientas/nueva', lazy: () => import('./herramientas/FichaHerramienta').then((m) => ({ Component: m.FichaHerramienta })) },
+          { path: 'herramientas/:herramientaId', lazy: () => import('./herramientas/FichaHerramienta').then((m) => ({ Component: m.FichaHerramienta })) },
           { path: 'reportes', lazy: () => import('./reportes/Reportes').then((m) => ({ Component: m.Reportes })) },
           { path: 'equipo', lazy: () => import('./usuarios/Equipo').then((m) => ({ Component: m.Equipo })) },
           { path: 'movimientos/:movimientoId', lazy: () => import('./movimientos/DetalleMovimiento').then((m) => ({ Component: m.DetalleMovimiento })) },
