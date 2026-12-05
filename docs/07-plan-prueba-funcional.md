@@ -39,7 +39,7 @@ Una demo que el dueño revisará con el área de compras. Debe mostrar:
 
 | Pendiente | Horas | Por qué después |
 |---|---|---|
-| ~~Herramientas: lista, ficha, prestar, devolver, historial, etiquetas QR~~ **Hecho el 05/12/2026** (sección Herramientas del proyecto) | 12 | La base ya lo soporta; no es uno de los 4 objetivos de la demo |
+| ~~Herramientas: lista, ficha, solicitudes desde la app, entregar y asignar, devolver, historial~~ **Hecho el 05/12/2026** (sección Herramientas del proyecto; sin QR, a pedido de la empresa) | 12 | La base ya lo soporta; no es uno de los 4 objetivos de la demo |
 | ~~Carga inicial desde Excel (plantilla, vista previa, errores)~~ **Hecho el 04/12/2026** (＋ Registrar → Carga inicial desde Excel) | 8 | En la demo los datos vienen cargados |
 | ~~Catálogo en la app (materiales, unidades, proveedores, SKU)~~ **Hecho el 03/12/2026** (`/catalogo`) | 10 | En la demo viene cargado |
 | ~~Cerrar proyecto (lista de verificación, archivar, reabrir)~~ **Hecho el 05/12/2026** (Cerrar proyecto, en el menú del proyecto) | 5 | La demo trae un proyecto ya archivado con su reporte |
@@ -51,7 +51,7 @@ Una demo que el dueño revisará con el área de compras. Debe mostrar:
 
 **Fase 3: mejoras opcionales**, si la empresa las pide:
 
-- Lector de QR dentro de la app y alertas por correo (stock bajo, préstamos vencidos).
+- Alertas por correo (stock bajo, préstamos vencidos, solicitudes de herramientas).
 - Transferencias entre proyectos con confirmación del destino, y bodega central.
 - Firma en pantalla, conteo cíclico, reportes en PDF.
 - Mantenimiento de herramientas y dominio propio de la empresa.

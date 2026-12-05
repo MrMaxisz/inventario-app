@@ -108,10 +108,12 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 |---|---|---|---|---|---|---|---|
 | Ver herramientas, estado e historial | ✅ | ✅² | ✅² | ✅² | ✅² | ✅² | ✅² |
 | Dar de alta y editar la ficha | ✅ | — | ✅ | ✅ | ✅ | — | — |
-| Prestar y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — |
+| Pedir una herramienta desde la app | — | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Entregar o rechazar una solicitud | ✅ | — | — | ✅ | ✅ | — | — |
+| Asignar (prestar) directamente y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — |
 | Cambiar estado (mantenimiento, baja) o trasladar | ✅ | — | ✅ | ✅ | ✅ | — | — |
 
-Una herramienta prestada no cambia de estado ni se traslada hasta registrar la devolución. Desde la bodega de la empresa, gerente, bodeguero y residente solo pueden traerla a su proyecto; el administrador puede todo. El código no se edita porque va en la etiqueta QR.
+Una herramienta prestada no cambia de estado ni se traslada hasta registrar la devolución. Desde la bodega de la empresa, gerente, bodeguero y residente solo pueden traerla a su proyecto; el administrador puede todo. El código no se edita. Al entregar una solicitud, el préstamo queda a nombre de quien la pidió; solo quien pidió puede cancelarla mientras esté pendiente. El bodeguero y el residente no necesitan pedir: asignan directamente.
 
 ### Reportes y auditoría
 

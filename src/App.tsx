@@ -46,8 +46,6 @@ const router = createBrowserRouter([
       { path: '/catalogo', lazy: () => import('./catalogo/Catalogo').then((m) => ({ Component: m.Catalogo })) },
       { path: '/catalogo/materiales/nuevo', lazy: () => import('./catalogo/FichaMaterial').then((m) => ({ Component: m.FichaMaterial })) },
       { path: '/catalogo/materiales/:materialId', lazy: () => import('./catalogo/FichaMaterial').then((m) => ({ Component: m.FichaMaterial })) },
-      { path: '/h/:codigo', lazy: () => import('./herramientas/Etiquetas').then((m) => ({ Component: m.AbrirHerramienta })) },
-      { path: '/herramientas/etiquetas', lazy: () => import('./herramientas/Etiquetas').then((m) => ({ Component: m.Etiquetas })) },
       { path: '/admin/usuarios', lazy: () => import('./usuarios/Usuarios').then((m) => ({ Component: m.Usuarios })) },
       { path: '/admin/usuarios/:usuarioId', lazy: () => import('./usuarios/DetalleUsuario').then((m) => ({ Component: m.DetalleUsuario })) },
       {

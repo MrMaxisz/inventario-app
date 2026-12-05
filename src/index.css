@@ -24,7 +24,6 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
-  @media print { body { background: #fff; } }
   body {
     @apply bg-fondo text-tinta font-sans antialiased;
   }

@@ -634,6 +634,81 @@ set role authenticated;
 select pruebas.ok('el residente ve la bodega de la empresa', exists (select 1 from public.v_herramientas where id = pruebas.v('her2')));
 reset role;
 
+-- Solicitudes de herramientas: el técnico pide, bodega despacha o rechaza (proyecto C).
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.herramientas (codigo, nombre, proyecto_id) values ('HER-0003', 'Escalera de tijera (ficticia)', pruebas.v('pc'));
+select pruebas.guardar('her3', (select id from public.herramientas where codigo = 'HER-0003'));
+reset role;
+
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.guardar('sol1', public.solicitar_herramienta(pruebas.v('her3'), current_date + 2, 'Para el tablero del nivel 2'));
+select pruebas.ok('el técnico pide una herramienta (queda pendiente)',
+  (select estado = 'pendiente' and solicitante = 'Técnico Demo' from public.v_solicitudes_herramienta where id = pruebas.v('sol1')));
+select pruebas.falla('no se pide dos veces la misma herramienta',
+  format('select public.solicitar_herramienta(%L)', pruebas.v('her3')), 'sigue pendiente');
+select pruebas.falla('el técnico no despacha',
+  format('select public.despachar_solicitud_herramienta(%L)', pruebas.v('sol1')), 'Solo el bodeguero');
+select pruebas.falla('no se pide con fecha pasada',
+  format('select public.solicitar_herramienta(%L, %L)', pruebas.v('her'), current_date - 1), 'anterior a hoy');
+reset role;
+
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.guardar('sol2', public.solicitar_herramienta(pruebas.v('her3'), null, 'También la necesito'));
+select pruebas.falla('solo quien pidió cancela',
+  format('select public.cancelar_solicitud_herramienta(%L)', pruebas.v('sol1')), 'Solo quien pidió');
+reset role;
+
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.falla('quien no es del proyecto no pide',
+  format('select public.solicitar_herramienta(%L)', pruebas.v('her3')), 'No tienes acceso');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select public.despachar_solicitud_herramienta(pruebas.v('sol1'));
+select pruebas.ok('despachar presta a nombre de quien pidió, con su fecha',
+  (select estado = 'prestada' and responsable = 'Técnico Demo' and devolver_antes_de = current_date + 2
+   from public.v_herramientas where id = pruebas.v('her3')));
+select pruebas.ok('la solicitud queda despachada y ligada al préstamo',
+  (select estado = 'despachada' and prestamo_id is not null and atendido_por = 'Bodeguero Demo'
+   from public.v_solicitudes_herramienta where id = pruebas.v('sol1')));
+select pruebas.falla('no se despacha una herramienta ya prestada',
+  format('select public.despachar_solicitud_herramienta(%L)', pruebas.v('sol2')), 'no está disponible');
+select pruebas.falla('rechazar exige motivo',
+  format('select public.rechazar_solicitud_herramienta(%L, %L)', pruebas.v('sol2'), ' '), 'motivo');
+select public.rechazar_solicitud_herramienta(pruebas.v('sol2'), 'Ya está prestada; pídela el lunes');
+select pruebas.ok('solicitud rechazada con motivo',
+  (select estado = 'rechazada' and respuesta like 'Ya está prestada%' from public.solicitudes_herramienta where id = pruebas.v('sol2')));
+select pruebas.ok('el resumen de cierre cuenta solicitudes pendientes',
+  (select (r ->> 'solicitudes_pendientes')::int = 0 from public.resumen_cierre(pruebas.v('pc')) r));
+select public.devolver_herramienta(pruebas.v('her3'), 'buena');
+reset role;
+
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.guardar('sol3', public.solicitar_herramienta(pruebas.v('her3')));
+select public.cancelar_solicitud_herramienta(pruebas.v('sol3'));
+select pruebas.ok('quien pidió cancela su solicitud', (select estado from public.solicitudes_herramienta where id = pruebas.v('sol3')) = 'cancelada');
+select pruebas.falla('nadie edita una solicitud a mano',
+  format('update public.solicitudes_herramienta set estado = %L where id = %L', 'pendiente', pruebas.v('sol3')), 'permission denied');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select pruebas.falla('una solicitud cancelada no se despacha',
+  format('select public.despachar_solicitud_herramienta(%L)', pruebas.v('sol3')), 'ya fue atendida');
+select public.cambiar_herramienta(pruebas.v('her3'), 'mantenimiento', pruebas.v('pc'), 'Revisión');
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.falla('no se pide una herramienta en mantenimiento',
+  format('select public.solicitar_herramienta(%L)', pruebas.v('her3')), 'no está disponible');
+reset role;
+
 -- ---------------------------------------------------------------------------
 -- Archivar proyecto
 -- ---------------------------------------------------------------------------
