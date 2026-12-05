@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { mensajeDeError } from '../lib/errores';
+import { urlRestablecer } from '../escritorio/escritorio';
 
 export type Usuario = {
   id: string; nombre: string; correo: string; telefono: string | null; es_admin: boolean; activo: boolean;
@@ -31,7 +32,7 @@ type Pedido =
 /** Llama a la Edge Function admin-usuarios y devuelve su respuesta o lanza un error en español. */
 export async function adminUsuarios<T = Record<string, unknown>>(pedido: Pedido): Promise<T> {
   const { data, error } = await supabase.functions.invoke('admin-usuarios', {
-    body: { ...pedido, volver_a: `${window.location.origin}/restablecer` },
+    body: { ...pedido, volver_a: urlRestablecer() },
   });
   if (error) {
     if (error instanceof FunctionsHttpError) {

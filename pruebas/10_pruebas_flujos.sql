@@ -277,6 +277,194 @@ select pruebas.ok('stock: 150 + 200 = 350 m',
   (select cantidad from public.saldos where proyecto_id = pruebas.v('pa') and material_id = pruebas.v('thhn')) = 350);
 reset role;
 
+-- Quién crea requisiciones: residente, gerente, bodeguero y admin; compras y lectura no.
+select pruebas.usuario('gerente');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del gerente');
+select pruebas.ok('el gerente crea requisiciones', exists (select 1 from public.requisiciones where titulo = 'Req del gerente'));
+reset role;
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del bodeguero');
+select pruebas.guardar('reqbod', (select id from public.requisiciones where titulo = 'Req del bodeguero'));
+insert into public.requisicion_lineas (requisicion_id, material_id, cantidad, unidad)
+values (pruebas.v('reqbod'), pruebas.v('thhn'), 1, 'rollo');
+select public.enviar_requisicion(pruebas.v('reqbod'));
+select pruebas.ok('el bodeguero crea y envía requisiciones',
+  (select estado from public.requisiciones where id = pruebas.v('reqbod')) = 'enviada');
+select pruebas.falla('el bodeguero no envía la requisición de otro',
+  format('select public.enviar_requisicion(%L)', (select id from public.requisiciones where titulo = 'Req del gerente')),
+  'Solo quien creó');
+reset role;
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pa'), 'Req del admin');
+select pruebas.ok('el admin crea requisiciones', exists (select 1 from public.requisiciones where titulo = 'Req del admin'));
+reset role;
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.falla('compras no crea requisiciones',
+  format('insert into public.requisiciones (proyecto_id, titulo) values (%L, %L)', pruebas.v('pa'), 'x'),
+  'row-level security');
+reset role;
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.falla('lectura no crea requisiciones',
+  format('insert into public.requisiciones (proyecto_id, titulo) values (%L, %L)', pruebas.v('pa'), 'x'),
+  'row-level security');
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- Catálogo editable desde la app
+-- ---------------------------------------------------------------------------
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.materiales (codigo, descripcion, categoria, unidad_base)
+values ('  TUB-EMT-12  ', '  Tubo EMT 1/2" (ficticio) ', '  ', 'm');
+select pruebas.guardar('emt', (select id from public.materiales where codigo = 'TUB-EMT-12'));
+select pruebas.ok('bodega crea material (código y texto sin espacios, categoría General)',
+  (select descripcion = 'Tubo EMT 1/2" (ficticio)' and categoria = 'General' from public.materiales where id = pruebas.v('emt')));
+insert into public.material_unidades (material_id, unidad, factor) values (pruebas.v('emt'), 'rollo', 3);
+select pruebas.ok('bodega define la presentación de compra', exists (select 1 from public.material_unidades where material_id = pruebas.v('emt')));
+select pruebas.falla('la unidad alterna no puede ser la base',
+  format('insert into public.material_unidades (material_id, unidad, factor) values (%L, %L, 1)', pruebas.v('emt'), 'm'),
+  'ya es la unidad base');
+update public.materiales set descripcion = 'Cambiado por bodega' where id = pruebas.v('emt');
+select pruebas.ok('bodega no edita materiales', (select descripcion from public.materiales where id = pruebas.v('emt')) = 'Tubo EMT 1/2" (ficticio)');
+select pruebas.falla('bodega no administra unidades',
+  $$insert into public.unidades values ('kg', 'kilogramo', 'peso')$$, 'row-level security');
+reset role;
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.falla('lectura no crea materiales',
+  $$insert into public.materiales (codigo, descripcion, unidad_base) values ('X-1', 'x', 'u')$$, 'row-level security');
+select pruebas.falla('lectura no crea proveedores',
+  $$insert into public.proveedores (nombre) values ('Proveedor de lectura')$$, 'row-level security');
+reset role;
+select pruebas.usuario('compras');
+set role authenticated;
+update public.materiales set descripcion = 'Tubo EMT 1/2" pared delgada (ficticio)', stock_minimo = 30 where id = pruebas.v('emt');
+select pruebas.ok('compras edita materiales', (select stock_minimo from public.materiales where id = pruebas.v('emt')) = 30);
+update public.materiales set unidad_base = 'u' where id = pruebas.v('emt');
+select pruebas.ok('sin movimientos sí cambia la unidad base', (select unidad_base from public.materiales where id = pruebas.v('emt')) = 'u');
+select pruebas.falla('con movimientos no cambia la unidad base',
+  format('update public.materiales set unidad_base = %L where id = %L', 'u', pruebas.v('thhn')), 'ya tiene movimientos');
+select pruebas.falla('con existencia no se desactiva',
+  format('update public.materiales set activo = false where id = %L', pruebas.v('thhn')), 'todavía hay existencia');
+update public.materiales set activo = false where id = pruebas.v('emt');
+select pruebas.ok('sin existencia sí se desactiva', not (select activo from public.materiales where id = pruebas.v('emt')));
+update public.materiales set activo = true where id = pruebas.v('emt');
+insert into public.proveedores (nombre, tipo, nit, correo) values ('  Distribuidora Ficticia  ', 'empresa', '  ', ' Ventas@Ficticia.test ');
+select pruebas.ok('proveedor sin espacios, NIT vacío como nulo y correo en minúsculas',
+  (select nit is null and correo = 'ventas@ficticia.test' from public.proveedores where nombre = 'Distribuidora Ficticia'));
+select pruebas.falla('no se repite un proveedor (sin importar mayúsculas)',
+  $$insert into public.proveedores (nombre) values ('distribuidora ficticia')$$, 'duplicate key');
+insert into public.material_proveedores (material_id, proveedor_id, sku, precio_lista, unidad)
+values (pruebas.v('emt'), (select id from public.proveedores where nombre = 'Distribuidora Ficticia'), 'EMT-12-F', 2.5, 'u');
+select pruebas.ok('compras registra SKU y precio de lista', exists (select 1 from public.material_proveedores where sku = 'EMT-12-F'));
+reset role;
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.unidades values ('kg', 'kilogramo', 'peso');
+update public.unidades set nombre = 'kilogramos' where codigo = 'kg';
+select pruebas.ok('el admin agrega y renombra unidades', (select nombre from public.unidades where codigo = 'kg') = 'kilogramos');
+select pruebas.falla('el código de una unidad no se cambia',
+  $$update public.unidades set codigo = 'kilo' where codigo = 'kg'$$, 'permission denied');
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- Carga inicial desde Excel (proyecto C, para no mover los números del A)
+-- ---------------------------------------------------------------------------
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.proyectos (codigo, nombre, cliente) values ('DEMO-C', 'Proyecto Demo C (ficticio)', 'Cliente ficticio');
+select pruebas.guardar('pc', (select id from public.proyectos where codigo = 'DEMO-C'));
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol, ver_costos) values
+  (pruebas.v('pc'), pruebas.v('bodeguero'), 'bodeguero', false),
+  (pruebas.v('pc'), pruebas.v('residente'), 'residente', true),
+  (pruebas.v('pc'), pruebas.v('compras'),   'compras',   true),
+  (pruebas.v('pc'), pruebas.v('tecnico'),   'tecnico',   false);
+reset role;
+
+select pruebas.usuario('residente');
+set role authenticated;
+select pruebas.guardar('cargaxl', public.cargar_inventario_inicial(pruebas.v('pc'),
+  jsonb_build_array(jsonb_build_object('fila', 4, 'codigo', ' TUB-PVC-34F ', 'descripcion', 'Tubo PVC 3/4" (ficticio)', 'categoria', null, 'unidad_base', 'u')),
+  jsonb_build_array(
+    jsonb_build_object('fila', 2, 'codigo', 'cab-thhn-12', 'cantidad', 2, 'unidad', 'rollo', 'costo_unitario', 60),
+    jsonb_build_object('fila', 3, 'codigo', 'BRK-1P-20', 'cantidad', 12, 'unidad', '', 'costo_unitario', null),
+    jsonb_build_object('fila', 4, 'codigo', 'TUB-PVC-34F', 'cantidad', 40, 'unidad', 'u', 'costo_unitario', 1.25)),
+  'Archivo: inventario-ficticio.xlsx'));
+select pruebas.ok('excel: crea el material nuevo (código sin espacios, categoría General)',
+  (select categoria = 'General' and unidad_base = 'u' from public.materiales where codigo = 'TUB-PVC-34F'));
+select pruebas.ok('excel: un solo movimiento de carga inicial con 3 líneas',
+  (select tipo = 'carga_inicial' and notas = 'Archivo: inventario-ficticio.xlsx' from public.movimientos where id = pruebas.v('cargaxl'))
+  and (select count(*) from public.movimiento_lineas where movimiento_id = pruebas.v('cargaxl')) = 3);
+select pruebas.ok('excel: el código no distingue mayúsculas y la unidad alterna convierte (2 rollos = 200 m)',
+  (select cantidad from public.saldos where proyecto_id = pruebas.v('pc') and material_id = pruebas.v('thhn')) = 200);
+select pruebas.ok('excel: unidad vacía = unidad base (12 breakers)',
+  (select cantidad from public.saldos where proyecto_id = pruebas.v('pc') and material_id = pruebas.v('brk')) = 12);
+select pruebas.ok('excel: con «ver costos» toma el costo (60 por rollo = 0.60/m)',
+  (select costo_promedio from public.saldos_costo where proyecto_id = pruebas.v('pc') and material_id = pruebas.v('thhn')) = 0.6);
+select pruebas.falla('excel: el error dice la fila y no deja el material nuevo a medias',
+  format('select public.cargar_inventario_inicial(%L, %L::jsonb, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 7, "codigo": "NUEVO-F1", "descripcion": "Nuevo (ficticio)", "unidad_base": "u"}]',
+    '[{"fila": 7, "codigo": "NUEVO-F1", "cantidad": 1}, {"fila": 8, "codigo": "NO-EXISTE", "cantidad": 1}]'),
+  'Fila 8: el código NO-EXISTE no está en el catálogo');
+select pruebas.ok('excel: tras el error no queda el material nuevo', not exists (select 1 from public.materiales where codigo = 'NUEVO-F1'));
+select pruebas.falla('excel: un material nuevo no repite un código del catálogo',
+  format('select public.cargar_inventario_inicial(%L, %L::jsonb, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 2, "codigo": "brk-1p-20", "descripcion": "Otro breaker", "unidad_base": "u"}]',
+    '[{"fila": 2, "codigo": "BRK-1P-20", "cantidad": 1}]'),
+  'ya existe en el catálogo');
+select pruebas.falla('excel: código repetido en el archivo',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 2, "codigo": "BRK-1P-20", "cantidad": 1}, {"fila": 3, "codigo": "brk-1p-20", "cantidad": 2}]'),
+  'Fila 3: el código brk-1p-20 está repetido');
+select pruebas.falla('excel: unidad que el material no tiene',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 5, "codigo": "BRK-1P-20", "cantidad": 1, "unidad": "rollo"}]'),
+  'Fila 5: la unidad «rollo» no está configurada');
+select pruebas.falla('excel: cantidad en cero',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 6, "codigo": "BRK-1P-20", "cantidad": 0}]'),
+  'mayor que cero');
+select pruebas.falla('excel: unidad base que no existe',
+  format('select public.cargar_inventario_inicial(%L, %L::jsonb, %L::jsonb)', pruebas.v('pc'),
+    '[{"fila": 9, "codigo": "NUEVO-F2", "descripcion": "Nuevo (ficticio)", "unidad_base": "galon"}]',
+    '[{"fila": 9, "codigo": "NUEVO-F2", "cantidad": 1}]'),
+  'Fila 9: la unidad base «galon» no existe');
+select pruebas.falla('excel: hasta 1000 líneas por carga',
+  format('select public.registrar_carga_inicial(%L, %L::jsonb)', pruebas.v('pc'),
+    (select jsonb_agg(jsonb_build_object('material_id', pruebas.v('brk'), 'cantidad', 1, 'unidad', 'u')) from generate_series(1, 1001))),
+  'Máximo 1000');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select public.cargar_inventario_inicial(pruebas.v('pc'), null,
+  '[{"fila": 2, "codigo": "CAJ-OCT-4", "cantidad": 1, "unidad": "caja", "costo_unitario": 30}]'::jsonb);
+reset role;
+-- (el costo se revisa como dueño de la base: el bodeguero sin «ver costos» no lo ve)
+select pruebas.ok('excel: el bodeguero carga (1 caja = 100 u) y sin «ver costos» el costo queda estimado',
+  (select s.cantidad = 100 and c.costo_estimado
+   from public.saldos s
+   join public.movimiento_lineas l on l.proyecto_id = s.proyecto_id and l.material_id = s.material_id
+   join public.movimiento_lineas_costo c on c.linea_id = l.id
+   where s.proyecto_id = pruebas.v('pc') and s.material_id = pruebas.v('caja')));
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.falla('excel: compras no hace la carga inicial',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'), '[{"codigo": "BRK-1P-20", "cantidad": 1}]'),
+  'No tienes permiso');
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.falla('excel: el técnico no hace la carga inicial',
+  format('select public.cargar_inventario_inicial(%L, null, %L::jsonb)', pruebas.v('pc'), '[{"codigo": "BRK-1P-20", "cantidad": 1}]'),
+  'No tienes permiso');
+reset role;
+
 select pruebas.usuario('gerente');
 set role authenticated;
 select pruebas.ok('gerente ve costo de la OC en la entrada (0.60/m)',
@@ -402,6 +590,123 @@ select public.devolver_herramienta(pruebas.v('her'), 'buena');
 select pruebas.ok('herramienta disponible otra vez', (select estado from public.herramientas where id = pruebas.v('her')) = 'disponible');
 select pruebas.ok('historial de préstamo completo',
   (select devuelto_en is not null and condicion = 'buena' from public.v_prestamos where herramienta_id = pruebas.v('her')));
+
+-- Ficha, código sugerido, daño, mantenimiento y traslado (en el proyecto C, para no frenar el archivado del A).
+insert into public.herramientas (codigo, nombre, marca, proyecto_id)
+values ('  her-0002 ', '  Esmeril angular (ficticio) ', '  ', pruebas.v('pc'));
+select pruebas.guardar('her2', (select id from public.herramientas where codigo = 'HER-0002'));
+select pruebas.ok('ficha: código en mayúsculas sin espacios y marca vacía como nula',
+  (select nombre = 'Esmeril angular (ficticio)' and marca is null from public.herramientas where id = pruebas.v('her2')));
+select pruebas.ok('código sugerido: HER-0003', public.siguiente_codigo_herramienta() = 'HER-0003');
+select pruebas.falla('no se repite un código aunque cambien las mayúsculas',
+  format('insert into public.herramientas (codigo, nombre, proyecto_id) values (%L, %L, %L)', 'her-0001', 'Otra', pruebas.v('pc')),
+  'duplicate key');
+select pruebas.falla('la herramienta necesita nombre',
+  format('insert into public.herramientas (codigo, nombre, proyecto_id) values (%L, %L, %L)', 'HER-0009', '  ', pruebas.v('pc')),
+  'Escribe el nombre');
+select public.prestar_herramienta(pruebas.v('her2'), null, 'Persona sin usuario (ficticia)');
+select public.devolver_herramienta(pruebas.v('her2'), 'danada', 'Disco roto');
+select pruebas.ok('devuelta dañada queda «dañada»', (select estado from public.herramientas where id = pruebas.v('her2')) = 'danada');
+select pruebas.falla('una herramienta dañada no se presta',
+  format('select public.prestar_herramienta(%L, null, %L)', pruebas.v('her2'), 'Otro'), 'no está disponible');
+select public.cambiar_herramienta(pruebas.v('her2'), 'mantenimiento', pruebas.v('pc'), 'Enviado a reparar');
+select pruebas.ok('historial de cambios con nombre de quien lo hizo',
+  (select registrado_por = 'Bodeguero Demo' and de_estado = 'danada' and a_estado = 'mantenimiento'
+   from public.v_herramienta_cambios where herramienta_id = pruebas.v('her2')));
+select public.cambiar_herramienta(pruebas.v('her2'), 'disponible', null, 'Reparado; queda en la bodega de la empresa');
+select pruebas.ok('traslado a la bodega de la empresa',
+  (select proyecto_id is null and estado = 'disponible' from public.herramientas where id = pruebas.v('her2')));
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.falla('el técnico no da de alta herramientas',
+  format('insert into public.herramientas (codigo, nombre, proyecto_id) values (%L, %L, %L)', 'HER-0010', 'Taladro', pruebas.v('pa')),
+  'row-level security');
+select pruebas.falla('el técnico no presta herramientas',
+  format('select public.prestar_herramienta(%L, null, %L)', pruebas.v('her'), 'Otro'), 'Solo el bodeguero');
+reset role;
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.ok('lectura no ve la bodega de la empresa', not exists (select 1 from public.herramientas where id = pruebas.v('her2')));
+reset role;
+select pruebas.usuario('residente');
+set role authenticated;
+select pruebas.ok('el residente ve la bodega de la empresa', exists (select 1 from public.v_herramientas where id = pruebas.v('her2')));
+reset role;
+
+-- Solicitudes de herramientas: el técnico pide, bodega despacha o rechaza (proyecto C).
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.herramientas (codigo, nombre, proyecto_id) values ('HER-0003', 'Escalera de tijera (ficticia)', pruebas.v('pc'));
+select pruebas.guardar('her3', (select id from public.herramientas where codigo = 'HER-0003'));
+reset role;
+
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.guardar('sol1', public.solicitar_herramienta(pruebas.v('her3'), current_date + 2, 'Para el tablero del nivel 2'));
+select pruebas.ok('el técnico pide una herramienta (queda pendiente)',
+  (select estado = 'pendiente' and solicitante = 'Técnico Demo' from public.v_solicitudes_herramienta where id = pruebas.v('sol1')));
+select pruebas.falla('no se pide dos veces la misma herramienta',
+  format('select public.solicitar_herramienta(%L)', pruebas.v('her3')), 'sigue pendiente');
+select pruebas.falla('el técnico no despacha',
+  format('select public.despachar_solicitud_herramienta(%L)', pruebas.v('sol1')), 'Solo el bodeguero');
+select pruebas.falla('no se pide con fecha pasada',
+  format('select public.solicitar_herramienta(%L, %L)', pruebas.v('her'), current_date - 1), 'anterior a hoy');
+reset role;
+
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.guardar('sol2', public.solicitar_herramienta(pruebas.v('her3'), null, 'También la necesito'));
+select pruebas.falla('solo quien pidió cancela',
+  format('select public.cancelar_solicitud_herramienta(%L)', pruebas.v('sol1')), 'Solo quien pidió');
+reset role;
+
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.falla('quien no es del proyecto no pide',
+  format('select public.solicitar_herramienta(%L)', pruebas.v('her3')), 'No tienes acceso');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select public.despachar_solicitud_herramienta(pruebas.v('sol1'));
+select pruebas.ok('despachar presta a nombre de quien pidió, con su fecha',
+  (select estado = 'prestada' and responsable = 'Técnico Demo' and devolver_antes_de = current_date + 2
+   from public.v_herramientas where id = pruebas.v('her3')));
+select pruebas.ok('la solicitud queda despachada y ligada al préstamo',
+  (select estado = 'despachada' and prestamo_id is not null and atendido_por = 'Bodeguero Demo'
+   from public.v_solicitudes_herramienta where id = pruebas.v('sol1')));
+select pruebas.falla('no se despacha una herramienta ya prestada',
+  format('select public.despachar_solicitud_herramienta(%L)', pruebas.v('sol2')), 'no está disponible');
+select pruebas.falla('rechazar exige motivo',
+  format('select public.rechazar_solicitud_herramienta(%L, %L)', pruebas.v('sol2'), ' '), 'motivo');
+select public.rechazar_solicitud_herramienta(pruebas.v('sol2'), 'Ya está prestada; pídela el lunes');
+select pruebas.ok('solicitud rechazada con motivo',
+  (select estado = 'rechazada' and respuesta like 'Ya está prestada%' from public.solicitudes_herramienta where id = pruebas.v('sol2')));
+select pruebas.ok('el resumen de cierre cuenta solicitudes pendientes',
+  (select (r ->> 'solicitudes_pendientes')::int = 0 from public.resumen_cierre(pruebas.v('pc')) r));
+select public.devolver_herramienta(pruebas.v('her3'), 'buena');
+reset role;
+
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.guardar('sol3', public.solicitar_herramienta(pruebas.v('her3')));
+select public.cancelar_solicitud_herramienta(pruebas.v('sol3'));
+select pruebas.ok('quien pidió cancela su solicitud', (select estado from public.solicitudes_herramienta where id = pruebas.v('sol3')) = 'cancelada');
+select pruebas.falla('nadie edita una solicitud a mano',
+  format('update public.solicitudes_herramienta set estado = %L where id = %L', 'pendiente', pruebas.v('sol3')), 'permission denied');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select pruebas.falla('una solicitud cancelada no se despacha',
+  format('select public.despachar_solicitud_herramienta(%L)', pruebas.v('sol3')), 'ya fue atendida');
+select public.cambiar_herramienta(pruebas.v('her3'), 'mantenimiento', pruebas.v('pc'), 'Revisión');
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.falla('no se pide una herramienta en mantenimiento',
+  format('select public.solicitar_herramienta(%L)', pruebas.v('her3')), 'no está disponible');
 reset role;
 
 -- ---------------------------------------------------------------------------
@@ -409,8 +714,18 @@ reset role;
 -- ---------------------------------------------------------------------------
 select pruebas.usuario('gerente');
 set role authenticated;
+select pruebas.ok('resumen de cierre: 3 materiales con existencia y 1 herramienta',
+  (select (r ->> 'materiales_con_existencia')::int = 3 and (r ->> 'herramientas_asignadas')::int = 1
+          and (r ->> 'compras_pendientes')::int = 0
+   from public.resumen_cierre(pruebas.v('pa')) r));
 select pruebas.falla('no se archiva con existencia',
   format('select public.archivar_proyecto(%L)', pruebas.v('pa')), 'Quedan 3 materiales');
+reset role;
+
+select pruebas.usuario('externo');
+set role authenticated;
+select pruebas.falla('resumen de cierre: quien no es del proyecto no lo ve',
+  format('select public.resumen_cierre(%L)', pruebas.v('pa')), 'No tienes acceso');
 reset role;
 
 select pruebas.usuario('bodeguero');
@@ -419,12 +734,35 @@ select public.registrar_traslado(pruebas.v('pa'),
   (select jsonb_agg(jsonb_build_object('material_id', material_id, 'cantidad', cantidad, 'unidad', unidad_base))
    from public.v_existencias where proyecto_id = pruebas.v('pa') and cantidad > 0),
   'Bodega de la empresa', 'Sobrante al cierre del proyecto');
+reset role;
+
+select pruebas.usuario('gerente');
+set role authenticated;
+select pruebas.falla('no se archiva con herramientas asignadas',
+  format('select public.archivar_proyecto(%L)', pruebas.v('pa')), 'herramientas asignadas');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
 select public.cambiar_herramienta(pruebas.v('her'), 'disponible', null, 'Regresa a la bodega de la empresa');
+select pruebas.falla('el bodeguero no archiva',
+  format('select public.archivar_proyecto(%L)', pruebas.v('pa')), 'Solo el gerente');
+reset role;
+
+select pruebas.usuario('lectura');
+set role authenticated;
+select pruebas.ok('resumen de cierre: todo listo (también lo ve lectura)',
+  (select (r ->> 'materiales_con_existencia')::int = 0 and (r ->> 'herramientas_asignadas')::int = 0
+   from public.resumen_cierre(pruebas.v('pa')) r));
 reset role;
 
 select pruebas.usuario('gerente');
 set role authenticated;
 select public.archivar_proyecto(pruebas.v('pa'), 'Obra terminada');
+select pruebas.falla('el gerente no reabre',
+  format('select public.reabrir_proyecto(%L, %L)', pruebas.v('pa'), 'Quiero reabrir'), 'Solo el administrador');
+select pruebas.ok('el gerente ve la nota de cierre en la bitácora',
+  exists (select 1 from public.bitacora where accion = 'ARCHIVAR' and proyecto_id = pruebas.v('pa') and motivo = 'Obra terminada'));
 select pruebas.ok('proyecto archivado', (select estado from public.proyectos where id = pruebas.v('pa')) = 'archivado');
 select pruebas.ok('archivado: el reporte de consumo sigue disponible',
   exists (select 1 from public.v_consumo_material where proyecto_id = pruebas.v('pa')));
@@ -462,12 +800,35 @@ select pruebas.ok('usuario desactivado deja de ver proyectos', not exists (selec
 select pruebas.ok('usuario desactivado deja de ver materiales', not exists (select 1 from public.materiales));
 reset role;
 
+-- Mi cuenta: cada quien edita su nombre y teléfono (limpios), nada más.
+select pruebas.usuario('residente');
+set role authenticated;
+update public.perfiles set nombre = '  Residente   Demo  ', telefono = '  ' where id = pruebas.v('residente');
+select pruebas.ok('mi cuenta: nombre sin espacios de más y teléfono vacío como nulo',
+  (select nombre = 'Residente Demo' and telefono is null from public.perfiles where id = pruebas.v('residente')));
+update public.perfiles set telefono = '7000-0000' where id = pruebas.v('residente');
+select pruebas.ok('mi cuenta: guarda el teléfono', (select telefono from public.perfiles where id = pruebas.v('residente')) = '7000-0000');
+select pruebas.falla('mi cuenta: el nombre no queda vacío',
+  format('update public.perfiles set nombre = %L where id = %L', '   ', pruebas.v('residente')), 'Escribe tu nombre');
+update public.perfiles set nombre = 'Cambiado por otro' where id = pruebas.v('gerente');
+select pruebas.ok('mi cuenta: nadie cambia el nombre de otra persona',
+  (select nombre from public.perfiles where id = pruebas.v('gerente')) = 'Gerente Demo');
+select pruebas.falla('mi cuenta: nadie cambia su correo desde la base',
+  format('update public.perfiles set correo = %L where id = %L', 'otro@demo.test', pruebas.v('residente')), 'permission denied');
+select pruebas.ok('mi verificación: sin 2FA',
+  (select not (v ->> 'activa')::boolean and v -> 'activa_desde' = 'null'::jsonb from public.mi_verificacion() v));
+reset role;
+
 insert into auth.mfa_factors (user_id, status) values (pruebas.v('admin'), 'verified');
 select pruebas.usuario('admin');
 set role authenticated;
 select pruebas.ok('admin con 2FA y sesión sin verificar pierde poderes', not exists (select 1 from public.proyectos));
+select pruebas.ok('mi verificación: 2FA activa y sesión sin verificar',
+  (select (v ->> 'activa')::boolean and not (v ->> 'sesion_verificada')::boolean from public.mi_verificacion() v));
 select set_config('request.jwt.claims', '{"aal":"aal2"}', false);
 select pruebas.ok('admin con sesión verificada (aal2) recupera poderes', exists (select 1 from public.proyectos));
+select pruebas.ok('mi verificación: sesión verificada',
+  (select (v ->> 'sesion_verificada')::boolean and v ->> 'activa_desde' is not null from public.mi_verificacion() v));
 reset role;
 
 -- ---------------------------------------------------------------------------
@@ -520,6 +881,41 @@ select pruebas.falla('gerente no asigna personas',
   format('insert into public.proyecto_miembros (proyecto_id, usuario_id, rol) values (%L, %L, %L)', pruebas.v('pa'), pruebas.v('externo'), 'lectura'),
   'row-level security');
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Preguntas y sugerencias (pantalla «Ayuda»)
+-- ---------------------------------------------------------------------------
+select pruebas.usuario('bodeguero');
+set role authenticated;
+insert into public.sugerencias (tipo, mensaje) values ('sugerencia', 'Que la salida recuerde el último nivel usado');
+select pruebas.ok('cualquier usuario envía una sugerencia',
+  (select usuario_id = pruebas.v('bodeguero') and respuesta is null from public.sugerencias where mensaje like 'Que la salida%'));
+select pruebas.falla('no se envía a nombre de otro',
+  format('insert into public.sugerencias (usuario_id, tipo, mensaje) values (%L, %L, %L)', pruebas.v('tecnico'), 'pregunta', 'Mensaje ajeno'),
+  'permission denied');
+select pruebas.falla('mensaje demasiado corto', $$insert into public.sugerencias (tipo, mensaje) values ('pregunta', 'hola')$$, 'check');
+-- RLS no le deja ver la fila para cambiarla: el update no toca nada.
+update public.sugerencias set respuesta = 'Listo' where mensaje like 'Que la salida%';
+select pruebas.ok('el autor no se responde solo',
+  (select respuesta is null from public.sugerencias where mensaje like 'Que la salida%'));
+select pruebas.falla('nadie borra sugerencias', 'delete from public.sugerencias', 'permission denied');
+reset role;
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.ok('cada quien ve solo sus mensajes', (select count(*) from public.sugerencias) = 0);
+reset role;
+select pruebas.usuario('admin');
+select set_config('request.jwt.claims', '{"aal":"aal2"}', false);
+set role authenticated;
+select pruebas.ok('el admin ve todos los mensajes', (select count(*) from public.sugerencias) = 1);
+update public.sugerencias set respuesta = '  Buena idea: queda para la próxima versión.  ' where mensaje like 'Que la salida%';
+select pruebas.ok('el admin responde y queda quién y cuándo',
+  (select respuesta = 'Buena idea: queda para la próxima versión.' and respondida_por = pruebas.v('admin') and respondida_en is not null
+     from public.sugerencias where mensaje like 'Que la salida%'));
+select pruebas.falla('el admin no cambia el mensaje original',
+  $$update public.sugerencias set mensaje = 'Otro texto' where mensaje like 'Que la salida%'$$, 'permission denied');
+reset role;
+select pruebas.ok('sin sesión no se lee nada', not has_table_privilege('anon', 'public.sugerencias', 'select'));
 
 -- ---------------------------------------------------------------------------
 -- Resultado

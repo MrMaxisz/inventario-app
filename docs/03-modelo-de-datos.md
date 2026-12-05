@@ -10,6 +10,7 @@ Para que se lea mejor, no se dibujan las columnas que apuntan a `perfiles` como 
 ```mermaid
 erDiagram
   perfiles ||--o{ proyecto_miembros : "tiene rol en"
+  perfiles ||--o{ sugerencias : "envía"
   proyectos ||--o{ proyecto_miembros : "equipo"
   proyectos ||--o| presupuestos : "presupuesto"
   perfiles |o--o{ proyectos : "encargado de bodega"
@@ -187,7 +188,7 @@ erDiagram
   }
   herramientas {
     uuid id PK
-    text codigo UK "va en el QR"
+    text codigo UK "no se edita"
     text serie
     estado_herramienta estado
     uuid proyecto_id FK "null = bodega de la empresa"
@@ -218,6 +219,15 @@ erDiagram
     jsonb despues
     text dispositivo
   }
+  sugerencias {
+    bigint id PK
+    uuid usuario_id FK
+    tipo_sugerencia tipo
+    text mensaje
+    text respuesta
+    uuid respondida_por FK
+    timestamptz respondida_en
+  }
 ```
 
 ## Cómo funciona el stock
@@ -246,14 +256,19 @@ erDiagram
 | Función | Quién puede |
 |---|---|
 | `registrar_entrada` | Bodeguero o residente |
-| `registrar_carga_inicial` | Bodeguero, residente, gerente o admin |
+| `registrar_carga_inicial`, `cargar_inventario_inicial` | Bodeguero, residente, gerente o admin |
+| `siguiente_codigo_herramienta` | Cualquier usuario con sesión (solo devuelve un código) |
+| `resumen_cierre` | Miembros del proyecto o admin (solo cantidades) |
+| `solicitar_herramienta`, `cancelar_solicitud_herramienta` | Todos menos solo lectura; cancela solo quien pidió |
+| `despachar_solicitud_herramienta`, `rechazar_solicitud_herramienta` | Bodeguero, residente o admin |
+| `mi_verificacion` | Cualquier usuario con sesión (solo sobre sí mismo) |
 | `registrar_salida`, `registrar_devolucion`, `registrar_traslado` | Bodeguero o residente |
 | `registrar_ajuste`, `revertir_movimiento` | Quien tenga el permiso "ajustes" |
 | `revisar_entrada` | Gerente del proyecto |
 | `valorizar_linea` | Compras con permiso "ver costos" |
 | `registrar_compra_urgente` | Quien tenga el permiso "compras urgentes" |
 | `decidir_compra_urgente` | Bodeguero o residente (confirma) o gerente (aprueba); nunca quien compró |
-| `enviar_requisicion` | Autor (residente o supervisor) |
+| `enviar_requisicion` | Autor (residente o supervisor, gerente, bodeguero o admin) |
 | `decidir_requisicion` | Solo Compras con permiso "aprobar requisiciones"; ni el admin |
 | `marcar_requisicion_comprada` | Compras |
 | `prestar_herramienta`, `devolver_herramienta` | Bodeguero o residente |
@@ -282,7 +297,7 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 
 `bash pruebas/correr_pruebas.sh` crea un PostgreSQL 17 desechable con Docker, simula lo mínimo de Supabase (`pruebas/00_stub_supabase.sql`), aplica todas las migraciones y corre:
 
-- **93 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, y usuarios y equipos (solo el admin lista y asigna, encargado de bodega).
+- **185 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, quién crea requisiciones (residente, gerente, bodeguero y admin; compras y lectura no), catálogo (quién crea y edita, unidad base protegida, desactivar con existencia, unidades, SKU), carga inicial desde Excel (materiales nuevos, código sin mayúsculas, unidad alterna, errores con la fila, todo o nada, quién puede), herramientas (ficha, código sugerido, daño, mantenimiento, traslado a la bodega de la empresa, quién ve y quién presta), cierre de proyecto (resumen, bloqueo por existencia y por herramientas, quién archiva y reabre, nota en la bitácora), solicitudes de herramientas (pedir, no repetir, entregar a nombre de quien pidió, rechazar con motivo, cancelar, quién puede), mi cuenta (nombre y teléfono limpios, nadie cambia los datos de otro ni su correo, estado del 2FA), compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, usuarios y equipos (solo el admin lista y asigna, encargado de bodega), y preguntas y sugerencias (cada quien ve las suyas, solo el admin responde, nadie borra).
 - **Dos salidas simultáneas de 200 m sobre 270 m:** la segunda esperó, vio 70 m y fue rechazada.
 
 **Pendiente:** probar contra un proyecto real de Supabase (Auth, Storage y Realtime de verdad) en la etapa 8.
@@ -293,4 +308,11 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 - **Compras urgentes:** el detalle con costos lo ven quien compró, bodega, gerencia y Compras (el monto ya aparece en la foto del recibo).
 - **Diferencias con la OC:** cualquier diferencia contra lo pendiente de la orden de compra marca la entrada para revisión. Una entrega parcial también se marca; el gerente la revisa con un comentario.
 - **Valorizaciones:** si al registrar el costo real todavía hay existencia, la diferencia ajusta su valor; si ya no hay, se suma al consumo. Es una aproximación aceptable para la demo.
-- **Respaldos:** `pg_dump` no incluye las fotos de Storage (ver arquitectura).
+- **Sugerencias:** las envía cualquier usuario activo desde «Ayuda» (migración 9); quién y cuándo lo pone la base. Máximo 20 por persona al día para evitar abusos. No se borran, y la recarga de datos de demo las conserva.
+- **Catálogo (Fase 2):** se edita en la app (`/catalogo`). La unidad base no cambia si el material ya tiene movimientos, pedidos o saldo; un material no se desactiva con existencia, requisiciones abiertas o compras urgentes pendientes; una presentación de compra no puede ser la unidad base; el código de una unidad no se cambia. Lo exige la base (migración 11), no solo la pantalla.
+- **Carga inicial desde Excel (Fase 2):** la app lee la plantilla en el navegador y muestra la vista previa con los errores por fila. Al confirmar llama a `cargar_inventario_inicial`, que en una sola transacción crea los materiales que no están en el catálogo y registra un único movimiento `carga_inicial` (hasta 1000 líneas). Si una fila falla, no queda nada guardado y el mensaje dice la fila del Excel. El costo solo se toma con «ver costos» (migración 12).
+- **Herramientas (Fase 2):** la ficha guarda el código en mayúsculas y sin espacios, y no admite dos códigos que solo cambien en mayúsculas (el código identifica la herramienta y no se edita). `siguiente_codigo_herramienta()` sugiere el próximo HER-0000 mirando todas las herramientas. `v_herramienta_cambios` muestra los cambios de estado y traslados con los nombres (migración 13).
+- **Cerrar proyecto (Fase 2):** `resumen_cierre(proyecto)` devuelve los números de la lista de verificación (materiales con existencia, herramientas asignadas y prestadas, compras urgentes pendientes, entradas sin revisar, requisiciones abiertas, líneas con costo estimado), contados con las mismas reglas que usa `archivar_proyecto`. Solo da cantidades y la puede pedir cualquier miembro del proyecto (migración 14).
+- **Solicitudes de herramientas (Fase 2):** quien trabaja en la obra pide una herramienta disponible (`solicitar_herramienta`); el bodeguero o el residente la entrega (`despachar_solicitud_herramienta`, que registra el préstamo a nombre de quien pidió) o la rechaza con motivo; quien pidió puede cancelarla mientras esté pendiente. La tabla `solicitudes_herramienta` no se edita a mano; `v_solicitudes_herramienta` la muestra con nombres. La asignación directa sigue siendo `prestar_herramienta`. Se quitó el QR: no hacía falta para este flujo (migración 15).
+- **Mi cuenta (Fase 2):** cada persona cambia su nombre y teléfono (la base los limpia), su contraseña y su verificación en dos pasos. La contraseña y el 2FA los maneja Supabase Auth: la base nunca ve contraseñas ni secretos. Antes de cambiar la contraseña, la app comprueba la actual con un cliente aparte que no toca la sesión abierta. `mi_verificacion()` dice si la persona tiene 2FA activo y si la sesión está verificada (migración 16).
+- **Respaldos:** semanales y cifrados, con GitHub Actions (`12-respaldos.md`). Incluyen el esquema y todos los datos, también los usuarios de Auth; no incluyen las fotos de Storage.

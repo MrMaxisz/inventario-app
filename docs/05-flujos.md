@@ -113,7 +113,7 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Borrador: residente o supervisor la crea
+  [*] --> Borrador: residente, gerente, bodeguero o admin la crea
   Borrador --> Borrador: edita líneas (solo su autor)
   Borrador --> [*]: la borra (solo en borrador)
   Borrador --> Enviada: enviar_requisicion
@@ -129,7 +129,7 @@ stateDiagram-v2
 
 | Paso | Quién | Qué se guarda |
 |---|---|---|
-| Crear y editar | Residente o supervisor (rol Residente) | Título, fecha en que se necesita, materiales, cantidades y unidad. |
+| Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades y unidad. |
 | Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
 | Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
 | Comprar | Compras | Número de OC, proveedor, cantidad comprada y precio negociado por línea (los precios solo los ve quien ve costos). |
@@ -143,13 +143,17 @@ Una requisición rechazada no se reabre: se crea una nueva. Así queda la histor
 
 ```mermaid
 flowchart TD
-  A([Un técnico pide una herramienta]) --> B[Bodeguero escanea el QR con la cámara<br/>normal del celular: abre la ficha en la app]
-  B --> C{¿Estado «disponible»?}
-  C -- No --> C1[La ficha muestra el estado:<br/>prestada a X, en mantenimiento...]
-  C -- Sí --> D[Prestar: responsable, fecha<br/>de devolución opcional, notas]
+  A([Un técnico necesita una herramienta]) --> B{¿La pide en la app?}
+  B -- Sí --> S[[solicitar_herramienta<br/>con nota y fecha opcional]]
+  S --> S1[Bodega ve «Solicitudes por atender»<br/>y el contador del menú]
+  S1 --> S2{¿Entregar?}
+  S2 -- Rechazar con motivo --> S3([RECHAZADA<br/>el técnico ve el motivo])
+  S2 -- Entregar --> E2[[despachar_solicitud_herramienta]]
+  B -- No, la pide en persona --> D[Bodeguero o residente: Asignar a una persona<br/>responsable, fecha opcional, notas]
   D --> E[[prestar_herramienta]]
-  E --> F([PRESTADA<br/>se marca en rojo si vence])
-  F --> G[Devolución: escanea el QR<br/>e inspecciona]
+  E2 --> F([PRESTADA a nombre de quien la pidió<br/>se marca en rojo si vence])
+  E --> F
+  F --> G[Devolución: bodega abre la ficha<br/>e inspecciona]
   G --> H[[devolver_herramienta]]
   H --> I{¿En qué estado vuelve?}
   I -- Buena --> J([DISPONIBLE])
@@ -161,7 +165,7 @@ flowchart TD
 | | |
 |---|---|
 | **Historial** | Cada préstamo guarda a quién se entregó, quién entregó, cuándo, cuándo volvió, quién recibió y en qué estado. Los cambios de estado y los traslados se guardan aparte, con motivo. |
-| **QR** | Contiene la dirección de la ficha. Si el celular no tiene la sesión iniciada, pide el ingreso y después abre la ficha. |
+| **Solicitudes** | Las pide cualquiera del proyecto menos «solo lectura» (técnico, gerente, Compras). Solo se pide una herramienta disponible y una sola vez mientras esté pendiente. Quien pidió puede cancelar. Bodega entrega (queda el préstamo a su nombre) o rechaza con motivo. |
 | **Traslados** | Una herramienta se mueve entre proyectos o a la bodega de la empresa con `cambiar_herramienta`, nunca mientras está prestada. |
 
 ---

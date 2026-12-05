@@ -6,11 +6,18 @@ import { VitePWA } from 'vite-plugin-pwa';
 // La PWA sirve para instalar el ícono y abrir rápido: el service worker guarda los
 // archivos de la app, nunca datos. Sin conexión la app abre y avisa, pero no registra nada.
 // Una versión nueva no se instala sola: la app avisa y la persona actualiza (AvisoVersionNueva).
+//
+// App de escritorio (Tauri): la CLI de Tauri define TAURI_ENV_PLATFORM al compilar.
+// Ahí no hay service worker: los archivos ya vienen dentro del programa instalado.
+const escritorio = !!process.env.TAURI_ENV_PLATFORM;
+
 export default defineConfig({
+  clearScreen: false,
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      disable: escritorio,
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
@@ -22,8 +29,8 @@ export default defineConfig({
         lang: 'es-SV',
         start_url: '/',
         display: 'standalone',
-        background_color: '#1c2631',
-        theme_color: '#1c2631',
+        background_color: '#1b2a4a',
+        theme_color: '#1b2a4a',
         icons: [
           { src: '/icono-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icono-512.png', sizes: '512x512', type: 'image/png' },

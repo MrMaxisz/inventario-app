@@ -110,7 +110,7 @@ npm run dev            # abre http://localhost:5173
 npm run publicar
 ```
 
-Compila con `.env.nube.local` (URL y clave pública del proyecto en la nube; no se sube al repo) y sube `dist` con Wrangler. Necesita `npx wrangler@4 login` una vez. Los teléfonos verán «Hay una versión nueva de la app». Un push a GitHub **no** publica solo.
+Compila con `.env.nube.local` (URL y clave pública del proyecto en la nube; no se sube al repo) y sube `dist` con Wrangler al proyecto de Pages de `PAGES_PROYECTO` (si falta, al de la demo). Para pasar a las cuentas de la empresa, ver `14-cuentas-empresa.md`. Necesita `npx wrangler@4 login` una vez. Los teléfonos verán «Hay una versión nueva de la app». Un push a GitHub **no** publica solo.
 
 **Cómo se hizo** (por si hay que repetirlo en otra cuenta):
 
@@ -162,5 +162,8 @@ Dos cosas a verificar cuando exista el repositorio: el plazo de inactividad tras
 
 ## 6. Pendiente de módulos siguientes
 
-- **Respaldo semanal con `pg_dump`** a un repositorio privado: Fase 2, antes de datos reales.
-- **Correos de Auth en español** (invitación y restablecer contraseña): hoy salen con el texto de Supabase, en inglés. Se cambian en *Authentication → Emails* junto con el SMTP de la empresa (Fase 2).
+- **Verificación en dos pasos en la nube:** en *Authentication → Multi-Factor*, confirmar que la app autenticadora (TOTP) esté habilitada para inscribir y verificar (verificar en el panel; en local está activa en `supabase/config.toml`). Opcional: activar que cambiar la contraseña exija la actual o una sesión reciente, si el panel lo ofrece (verificar).
+- **Celular perdido de alguien con 2FA:** el administrador quita el factor en *Authentication → Users → (persona) → Multi-Factor* del panel de Supabase. La app no lo hace porque necesitaría la clave de servicio.
+
+- **Respaldo semanal:** listo en `.github/workflows/respaldo.yml`. Falta crear los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE` y correrlo una vez a mano. Pasos completos y restauración en `12-respaldos.md`.
+- **Correos de Auth en español:** listos en `supabase/templates/` y en `config.toml`. En la nube **no se pueden aplicar hasta configurar el SMTP de la empresa**: el plan gratuito no permite plantillas propias con el correo incluido (confirmado el 05/12/2026). Después se aplican con `npx supabase config push`, respondiendo `y` solo a Auth. Todo está en `13-correos.md`.

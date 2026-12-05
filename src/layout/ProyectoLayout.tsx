@@ -5,12 +5,14 @@ import { useSesion } from '../auth/sesion';
 import { nombreRol } from '../lib/formato';
 import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
 import { Logo } from '../ui/Logo';
-import { EstadoConexion, FranjaSinConexion } from './BarraSuperior';
+import { EnlaceAyuda, EstadoConexion, FranjaSinConexion } from './BarraSuperior';
 import { MenuRegistrar, accionesRegistro } from './MenuRegistrar';
 import { usePorRevisar } from '../movimientos/usePorRevisar';
 import { useComprasPorDecidir } from '../urgentes/ComprasUrgentes';
 import { useRequisicionesPorAtender } from '../requisiciones/comun';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+import { usePendientes, useVencidas } from '../herramientas/api';
+import { veCierre } from '../proyectos/cierre';
 
 // Solo se muestran las secciones ya construidas: nada de enlaces a pantallas vacías.
 const SECCIONES = [
@@ -19,17 +21,21 @@ const SECCIONES = [
   { ruta: 'movimientos', nombre: 'Movimientos', icono: 'M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3' },
   { ruta: 'requisiciones', nombre: 'Requisiciones', icono: 'M9 4h6l1 2h3v15H5V6h3zM9 4v3h6V4M8 11h8M8 15h5' },
   { ruta: 'compras-urgentes', nombre: 'Compras urgentes', icono: 'M5 6h15l-2 8H7L5 3H2M9 20a1 1 0 100-2 1 1 0 000 2zM17 20a1 1 0 100-2 1 1 0 000 2z' },
+  { ruta: 'herramientas', nombre: 'Herramientas', icono: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z' },
   { ruta: 'reportes', nombre: 'Reportes', icono: 'M4 20h16M7 16v-5M12 16V6M17 16v-8' },
   { ruta: 'equipo', nombre: 'Equipo', icono: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6' },
 ] as { ruta: string; nombre: string; icono: string }[];
 
 const ICONO_USUARIOS = 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0';
+const ICONO_CATALOGO = 'M4 5h7v14H4zM13 5h7v14h-7M7 9h1M7 13h1M16 9h1M16 13h1';
+const ICONO_CIERRE = 'M5 4h14v5H5zM6 9v11h12V9M10 13h4';
+const ICONO_AYUDA = 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01';
 
 // En celular caben cuatro secciones y «＋ Registrar»; el resto va en «Más».
 const EN_BARRA = ['inicio', 'inventario', 'movimientos'];
 
 /** Menú «Más» de la barra inferior (celular): secciones restantes, cambiar de proyecto y salir. */
-function MenuMas({ contadores, salir, esAdmin }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean }) {
+function MenuMas({ contadores, salir, esAdmin, cierre }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; cierre: string | null }) {
   const { abierto, setAbierto, caja } = useMenu<HTMLDivElement>();
   const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta));
   const total = resto.reduce((n, s) => n + (contadores[s.ruta] ?? 0), 0);
@@ -52,8 +58,18 @@ function MenuMas({ contadores, salir, esAdmin }: { contadores: Record<string, nu
               </NavLink>
             </li>
           ))}
+          {cierre && (
+            <li>
+              <NavLink to="cerrar" className={({ isActive }) => `flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave ${isActive ? 'font-semibold' : ''}`}>
+                <Icono d={ICONO_CIERRE} />{cierre}
+              </NavLink>
+            </li>
+          )}
           <li className="my-1 border-t border-linea" aria-hidden="true" />
           {esAdmin && <li><Link to="/admin/usuarios" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_USUARIOS} />Usuarios</Link></li>}
+          <li><Link to="/cuenta" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_USUARIOS} />Mi cuenta</Link></li>
+          <li><Link to="/catalogo" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_CATALOGO} />Catálogo</Link></li>
+          <li><EnlaceAyuda className="flex w-full gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d={ICONO_AYUDA} /><span className="flex-1">Ayuda y sugerencias</span></EnlaceAyuda></li>
           <li><Link to="/" className="flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave"><Icono d="M4 7h16M4 12h16M4 17h10" />Cambiar de proyecto</Link></li>
           <li><button type="button" className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-tenue hover:bg-suave" onClick={salir}><Icono d="M15 12H4M8 8l-4 4 4 4M13 4h6v16h-6" />Salir</button></li>
         </ul>
@@ -90,6 +106,11 @@ export function ProyectoLayout() {
   const porRevisar = usePorRevisar(p0?.id ?? '', veRevisiones);
   const porDecidir = useComprasPorDecidir(p0 ?? undefined, perfil?.id);
   const porAtender = useRequisicionesPorAtender(p0 ?? undefined);
+  // Préstamos de herramientas vencidos: los atiende bodega.
+  const vencidas = useVencidas(p0 && p0.permisos.bodega ? p0.id : undefined);
+  // Solicitudes de herramientas por despachar (bodega), al instante.
+  const pendientes = usePendientes(p0 && p0.permisos.bodega && p0.estado === 'activo' ? p0.id : undefined);
+  useCambiosEnVivo(p0 && p0.permisos.bodega ? p0.id : undefined, ['solicitudes_herramienta', 'herramientas'], [['herramientas', p0?.id ?? '', 'pendientes'], ['herramientas', p0?.id ?? '', 'vencidas']]);
   // Si el admin cambia el equipo (roles o permisos), se vuelve a leer todo lo que está en pantalla:
   // p. ej. al quitar «ver costos», los montos desaparecen sin recargar.
   useCambiosEnVivo(p0?.id, ['proyecto_miembros'], [[]]);
@@ -97,6 +118,7 @@ export function ProyectoLayout() {
     movimientos: veRevisiones ? porRevisar.data : undefined,
     requisiciones: porAtender.data,
     'compras-urgentes': porDecidir.data,
+    herramientas: (vencidas.data ?? 0) + (pendientes.data ?? 0) || undefined,
   };
 
   if (consulta.isPending) return <Cargando pantallaCompleta />;
@@ -111,6 +133,7 @@ export function ProyectoLayout() {
   }
   const p = consulta.data;
   const rol = p.permisos.rol ? nombreRol(p.permisos.rol) : p.permisos.esAdmin ? 'Administrador' : '';
+  const etiquetaCierre = p.estado === 'archivado' ? 'Ver cierre del proyecto' : veCierre(p) ? 'Cerrar proyecto' : null;
 
   return (
     <ProyectoProvider proyecto={p}>
@@ -137,9 +160,12 @@ export function ProyectoLayout() {
             </NavLink>
           ))}
           <div className="mt-auto grid gap-2 border-t border-linea px-2 pt-3 text-sm">
-            <span className="font-medium">{perfil?.nombre}</span>
+            <Link to="/cuenta" className="font-medium hover:underline" title="Mi cuenta">{perfil?.nombre}</Link>
             {rol && <span className="text-xs text-tenue">{rol} en este proyecto</span>}
             <EstadoConexion />
+            {etiquetaCierre && <Link to="cerrar" className="justify-self-start text-tenue hover:text-tinta">{etiquetaCierre}</Link>}
+            <Link to="/catalogo" className="justify-self-start text-tenue hover:text-tinta">Catálogo</Link>
+            <EnlaceAyuda className="justify-self-start text-tenue hover:text-tinta">Ayuda y sugerencias</EnlaceAyuda>
             {p.permisos.esAdmin && <Link to="/admin/usuarios" className="justify-self-start text-tenue hover:text-tinta">Administrar usuarios</Link>}
             <button className="justify-self-start text-tenue hover:text-tinta" onClick={() => void salir()}>Salir</button>
           </div>
@@ -159,7 +185,8 @@ export function ProyectoLayout() {
 
           {p.estado === 'archivado' && (
             <div className="border-b border-linea bg-suave px-4 py-2 text-sm text-tenue">
-              <Pill>Archivado</Pill> Este proyecto solo se puede consultar.
+              <Pill>Archivado</Pill> Este proyecto solo se puede consultar.{' '}
+              <Link to="cerrar" className="underline hover:text-tinta">{p.permisos.esAdmin ? 'Ver cierre o reabrir' : 'Ver cierre'}</Link>
             </div>
           )}
 
@@ -178,7 +205,7 @@ export function ProyectoLayout() {
                 </NavLink>
               </div>
             ))}
-            <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} />
+            <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} cierre={etiquetaCierre} />
           </nav>
         </div>
       </div>

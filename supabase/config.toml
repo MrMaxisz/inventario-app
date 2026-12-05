@@ -237,26 +237,57 @@ otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
 otp_expiry = 3600
 
-# Use a production-ready SMTP server
+# Correo SMTP de la empresa (pendiente: lo da la empresa). Pasos en docs/13-correos.md.
+# La contraseña nunca va aquí: se lee de la variable de entorno SMTP_CONTRASENA.
 # [auth.email.smtp]
 # enabled = true
-# host = "smtp.sendgrid.net"
+# host = "smtp.ejemplo.com"
 # port = 587
-# user = "apikey"
-# pass = "env(SENDGRID_API_KEY)"
-# admin_email = "admin@email.com"
-# sender_name = "Admin"
+# user = "inventario@ejemplo.com"
+# pass = "env(SMTP_CONTRASENA)"
+# admin_email = "inventario@ejemplo.com"
+# sender_name = "Inventario por proyecto"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# Correos de Auth en español (plantillas en supabase/templates).
+[auth.email.template.invite]
+subject = "Te invitaron al inventario: crea tu contraseña"
+content_path = "./supabase/templates/invitacion.html"
 
-# Uncomment to customize notification email template
-# [auth.email.notification.password_changed]
-# enabled = true
-# subject = "Your password has been changed"
-# content_path = "./supabase/templates/password_changed_notification.html"
+[auth.email.template.recovery]
+subject = "Crea una contraseña nueva para el inventario"
+content_path = "./supabase/templates/recuperacion.html"
+
+[auth.email.template.email_change]
+subject = "Confirma tu nuevo correo en el inventario"
+content_path = "./supabase/templates/cambio_correo.html"
+
+[auth.email.template.magic_link]
+subject = "Tu enlace para entrar al inventario"
+content_path = "./supabase/templates/enlace_magico.html"
+
+[auth.email.template.confirmation]
+subject = "Confirma tu correo para el inventario"
+content_path = "./supabase/templates/confirmacion.html"
+
+[auth.email.template.reauthentication]
+subject = "Tu código de verificación del inventario"
+content_path = "./supabase/templates/reautenticacion.html"
+
+# Avisos de seguridad (se envían después del cambio).
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Se cambió tu contraseña del inventario"
+content_path = "./supabase/templates/aviso_contrasena_cambiada.html"
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = true
+subject = "Activaste la verificación en dos pasos"
+content_path = "./supabase/templates/aviso_2fa_activada.html"
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = true
+subject = "Se quitó la verificación en dos pasos de tu cuenta"
+content_path = "./supabase/templates/aviso_2fa_desactivada.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.

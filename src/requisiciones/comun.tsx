@@ -25,7 +25,9 @@ export function PillEstadoRequisicion({ estado }: { estado: EstadoRequisicion })
 
 // Quién hace qué (la base vuelve a validar cada paso).
 /** Crea, edita en borrador y envía: el residente o supervisor del proyecto. */
-export const puedeCrearRequisicion = (p: ProyectoActual) => p.estado === 'activo' && p.permisos.rol === 'residente';
+/** Crean requisiciones: residente (o supervisor), gerente, bodeguero y el administrador. Compras, técnico y lectura no. */
+export const puedeCrearRequisicion = (p: ProyectoActual) =>
+  p.estado === 'activo' && (p.permisos.esAdmin || p.permisos.rol === 'residente' || p.permisos.rol === 'gerente' || p.permisos.rol === 'bodeguero');
 /** Aprueba o rechaza: solo Compras con el permiso «aprobar requisiciones» (ni el gerente ni el admin). */
 export const puedeDecidirRequisicion = (p: ProyectoActual) => p.estado === 'activo' && p.permisos.aprobarRequisiciones;
 /** Registra la orden de compra: el área de compras. */

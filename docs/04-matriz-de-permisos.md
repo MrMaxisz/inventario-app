@@ -39,8 +39,11 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 | Definir presupuesto | ✅ | — | — | — | — | — | — |
 | Archivar proyecto | ✅ | — | ✅ | — | — | — | — |
 | Reabrir proyecto archivado (con motivo) | ✅ | — | — | — | — | — | — |
+| Ver la lista de verificación de cierre | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Invitar, desactivar o restablecer contraseña | ✅ | — | — | — | — | — | — |
 | Editar su propio nombre y teléfono | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cambiar su contraseña y activar o quitar su verificación en dos pasos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Quitar la verificación en dos pasos de otra persona (celular perdido) | Panel de Supabase | — | — | — | — | — | — |
 
 ### Catálogo (común a todos los proyectos)
 
@@ -54,6 +57,8 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 | Administrar la lista de unidades (m, rollo, caja) | ✅ | — | — | — | — | — | — |
 
 En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
+
+Reglas que aplica la base para todos: la **unidad base** de un material no cambia después de su primer movimiento, pedido o saldo; un material **no se desactiva** si tiene existencia, requisiciones abiertas o compras urgentes pendientes; el **código de una unidad** no se cambia. Desactivar quita el material o proveedor de los formularios sin borrar su historial.
 
 ### Inventario y movimientos
 
@@ -75,6 +80,8 @@ En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 
 "Editar o borrar un movimiento" no lo puede nadie, ni el dueño de la base de datos.
 
+La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los materiales que la plantilla trae y no están en el catálogo se crean al guardar; quienes pueden cargar también pueden crear materiales.
+
 ### Compras urgentes (ferretería)
 
 | Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
@@ -91,7 +98,7 @@ En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 | Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
 |---|---|---|---|---|---|---|---|
 | Ver requisiciones y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Crear, editar en borrador y enviar | — | — | — | — | ✅ (solo las suyas) | — | — |
+| Crear, editar en borrador y enviar | ✅ (solo las suyas) | — | ✅ (solo las suyas) | ✅ (solo las suyas) | ✅ (solo las suyas) | — | — |
 | Aprobar o rechazar | — | 🔑 aprobar req. | — | — | — | — | — |
 | Registrar la compra (OC, proveedor, cantidades, precios) | — | ✅ | — | — | — | — | — |
 | Ver precios negociados | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
@@ -103,8 +110,12 @@ En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 |---|---|---|---|---|---|---|---|
 | Ver herramientas, estado e historial | ✅ | ✅² | ✅² | ✅² | ✅² | ✅² | ✅² |
 | Dar de alta y editar la ficha | ✅ | — | ✅ | ✅ | ✅ | — | — |
-| Prestar y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — |
+| Pedir una herramienta desde la app | — | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Entregar o rechazar una solicitud | ✅ | — | — | ✅ | ✅ | — | — |
+| Asignar (prestar) directamente y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — |
 | Cambiar estado (mantenimiento, baja) o trasladar | ✅ | — | ✅ | ✅ | ✅ | — | — |
+
+Una herramienta prestada no cambia de estado ni se traslada hasta registrar la devolución. Desde la bodega de la empresa, gerente, bodeguero y residente solo pueden traerla a su proyecto; el administrador puede todo. El código no se edita. Al entregar una solicitud, el préstamo queda a nombre de quien la pidió; solo quien pidió puede cancelarla mientras esté pendiente. El bodeguero y el residente no necesitan pedir: asignan directamente.
 
 ### Reportes y auditoría
 
@@ -115,10 +126,21 @@ En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 | Exportar a Excel | ✅ | 🔑 exportar | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
 | Ver bitácora de auditoría | ✅ todo | — | ✅ su proyecto | — | — | — | — |
 
+### Ayuda, preguntas y sugerencias
+
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
+|---|---|---|---|---|---|---|---|
+| Ver la guía inicial y las preguntas frecuentes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Enviar una pregunta, sugerencia o problema (hasta 20 al día) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver sus propios mensajes y la respuesta | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver los mensajes de todos y responder | ✅ | — | — | — | — | — | — |
+| Borrar mensajes | — | — | — | — | — | — | — |
+
 ## Notas importantes
 
 1. **Exportar a Excel lo controla la app, no la base.** El archivo se arma en el navegador con datos que la persona ya puede ver. Quitar el permiso evita la descarga, pero no impide que alguien copie lo que tiene en pantalla. Los costos sí están protegidos en la base: sin "ver costos" no salen ni en pantalla ni en el Excel.
 2. **El gerente no registra entradas ni salidas.** Si en un proyecto también hace de bodeguero, se le asigna el rol Bodeguero o Residente en ese proyecto (un rol por proyecto).
-3. **El administrador no aprueba requisiciones** ni registra compras, para cumplir "solo Compras". Puede asignarse el rol Compras en un proyecto si hace falta.
+3. **El administrador puede pedir material (crear requisiciones), pero no las aprueba** ni registra compras, para cumplir "solo Compras". Puede asignarse el rol Compras en un proyecto si hace falta.
 4. **Encargados de bodega:** son todos los bodegueros y residentes del proyecto; no se eligen aparte. Ambos registran entradas, salidas y préstamos con los mismos permisos. Para cambiar quién es encargado, se cambia su rol en *Equipo*.
 5. **Verificación en dos pasos:** si un administrador la activa, sus poderes de administrador solo valen en una sesión verificada.
+6. **Quién crea requisiciones:** residente o supervisor, gerente, bodeguero y administrador. Compras no pide (aprueba y compra); técnico y lectura tampoco. Cada requisición la edita y envía solo quien la creó.

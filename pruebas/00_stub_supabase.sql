@@ -22,7 +22,8 @@ create type auth.factor_status as enum ('unverified', 'verified');
 create table auth.mfa_factors (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users (id),
-  status auth.factor_status not null
+  status auth.factor_status not null,
+  created_at timestamptz not null default now()
 );
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid

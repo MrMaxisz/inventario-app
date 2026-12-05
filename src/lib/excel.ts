@@ -1,5 +1,8 @@
-// Exportar a Excel (.xlsx) en el navegador. La librería se descarga solo
+// Exportar a Excel (.xlsx). En la web el navegador lo descarga; en el escritorio
+// se guarda con el «Guardar como» de Windows. La librería se descarga solo
 // cuando alguien exporta, para no hacer más pesada la carga de la app.
+
+import { avisarArchivoGuardado, esEscritorio, guardarArchivo } from '../escritorio/escritorio';
 
 export type Formato = 'texto' | 'numero' | 'cantidad' | 'usd' | 'costo' | 'pct' | 'fecha' | 'fechaHora';
 
@@ -70,5 +73,12 @@ export async function exportarExcel(archivo: string, hojas: Hoja<any>[]): Promis
     };
   });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await writeExcelFile(datos as any).toFile(archivo);
+  const libro = writeExcelFile(datos as any);
+  if (esEscritorio()) {
+    // En el escritorio no hay descargas del navegador: se usa el «Guardar como» de Windows.
+    const ruta = await guardarArchivo(archivo, await libro.toBlob());
+    if (ruta) avisarArchivoGuardado(ruta); // si la persona cancela, no pasa nada
+    return;
+  }
+  await libro.toFile(archivo);
 }

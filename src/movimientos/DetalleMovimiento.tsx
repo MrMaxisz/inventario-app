@@ -13,6 +13,7 @@ import { numeroRequisicion } from '../requisiciones/comun';
 import { numeroMovimiento, uno } from './Movimientos';
 import { puedeValorizar } from '../inicio/costos';
 import { leerNumero } from '../registrar/LineasMaterial';
+import { abrirFotoComprobante, esEscritorio } from '../escritorio/escritorio';
 
 const OTRO: Record<string, string> = { entrada: 'otra', salida: 'otra', devolucion: 'otra', traslado: 'otro', ajuste: 'otro' };
 const DOCUMENTO: Record<string, string> = { ccf: 'CCF', factura: 'Factura', remision: 'Remisión', ticket: 'Ticket', otro: 'Documento' };
@@ -31,7 +32,15 @@ export function FotoComprobante({ ruta }: { ruta: string }) {
   if (url.isPending) return <div className="grid min-h-40 place-items-center rounded-md bg-suave text-sm text-tenue">Cargando foto…</div>;
   if (url.isError) return <Aviso tipo="error">{mensajeDeError(url.error)}</Aviso>;
   return (
-    <a href={url.data} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border border-linea bg-suave" title="Abrir la foto en tamaño completo">
+    <a
+      href={url.data}
+      target="_blank"
+      rel="noreferrer"
+      // En el escritorio no se abren ventanas nuevas: la foto se abre en el navegador.
+      onClick={esEscritorio() ? (e) => { e.preventDefault(); void abrirFotoComprobante(url.data); } : undefined}
+      className="block overflow-hidden rounded-md border border-linea bg-suave"
+      title="Abrir la foto en tamaño completo"
+    >
       <img src={url.data} alt="Foto del comprobante" className="max-h-96 w-full object-contain" />
     </a>
   );

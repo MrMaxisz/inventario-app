@@ -3,8 +3,8 @@ import type { RolProyecto, Tablas } from '../lib/supabase';
 /** Roles por proyecto, en el orden en que se muestran, con lo que hace cada uno. */
 export const ROLES: { valor: RolProyecto; nombre: string; detalle: string }[] = [
   { valor: 'residente', nombre: 'Residente', detalle: 'Registra entradas y salidas y pide material a Compras' },
-  { valor: 'bodeguero', nombre: 'Bodeguero', detalle: 'Registra entradas, salidas y préstamos' },
-  { valor: 'gerente', nombre: 'Gerente', detalle: 'Revisa entradas con diferencias, aprueba compras urgentes' },
+  { valor: 'bodeguero', nombre: 'Bodeguero', detalle: 'Registra entradas, salidas y préstamos y pide material a Compras' },
+  { valor: 'gerente', nombre: 'Gerente', detalle: 'Revisa entradas con diferencias, aprueba compras urgentes y pide material a Compras' },
   { valor: 'compras', nombre: 'Compras', detalle: 'Aprueba requisiciones y registra la compra' },
   { valor: 'tecnico', nombre: 'Técnico', detalle: 'Consulta existencias; puede registrar compras urgentes' },
   { valor: 'lectura', nombre: 'Solo lectura', detalle: 'Solo consulta' },

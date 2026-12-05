@@ -14,10 +14,23 @@ import type { Asignacion } from './permisos';
 /** Marco de las pantallas de administración (fuera de un proyecto). */
 export function PaginaAdmin({ children }: { children: ReactNode }) {
   const { perfil } = useSesion();
+  // Recordatorio al administrador que no activó la verificación en dos pasos.
+  const verificacion = useQuery({
+    queryKey: ['cuenta', 'verificacion'],
+    enabled: !!perfil?.es_admin,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('mi_verificacion');
+      if (error) throw error;
+      return data as { activa: boolean };
+    },
+  });
   return (
     <div className="min-h-dvh">
       <BarraSuperior />
       <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {perfil?.es_admin && verificacion.data && !verificacion.data.activa && (
+          <Aviso tipo="alerta">Activa la verificación en dos pasos para proteger la cuenta de administrador: <Link to="/cuenta" className="font-semibold underline">Mi cuenta</Link>.</Aviso>
+        )}
         {perfil?.es_admin ? children : (
           <>
             <Vacio titulo="Solo el administrador">Esta sección es para administrar usuarios.</Vacio>

@@ -1,0 +1,257 @@
+import type { ReactNode } from 'react';
+import type { RolProyecto } from '../lib/supabase';
+
+/** Una tarea paso a paso de la guía. «roles» vacío = la puede hacer cualquiera. */
+export type Tarea = { id: string; titulo: string; quien: string; roles: RolProyecto[]; pasos: ReactNode[]; nota?: ReactNode };
+
+// Solo lo que la app ya hace. Si cambia una pantalla, actualiza aquí el paso.
+export const TAREAS: Tarea[] = [
+  {
+    id: 'consultar',
+    titulo: 'Consultar existencias',
+    quien: 'Todos',
+    roles: [],
+    pasos: [
+      <>Abre el proyecto y toca <b>Inventario</b>.</>,
+      'Busca el material por código o descripción. Los que están bajo el mínimo aparecen marcados.',
+      <>Toca un material para ver su <b>kardex</b>: cada entrada y salida, con quién la hizo y cuándo.</>,
+    ],
+  },
+  {
+    id: 'entrada',
+    titulo: 'Registrar una entrada de material',
+    quien: 'Bodeguero y residente',
+    roles: ['bodeguero', 'residente'],
+    pasos: [
+      <>Toca <b>＋ Registrar → Entrada de material</b>.</>,
+      'Si viene de una requisición ya comprada, elígela: se cargan la orden de compra, el proveedor y lo pendiente. Si no, elige el proveedor y escribe el número de factura, CCF u OC.',
+      'Confirma las cantidades recibidas y la unidad (rollo, caja, metro…).',
+      'Toma la foto de la factura y guarda.',
+    ],
+    nota: <>Si una cantidad no coincide con la orden de compra, igual puedes guardar: la entrada queda <b>«Por revisar»</b> y el gerente la revisa.</>,
+  },
+  {
+    id: 'salida',
+    titulo: 'Registrar una salida, devolución o traslado',
+    quien: 'Bodeguero y residente',
+    roles: ['bodeguero', 'residente'],
+    pasos: [
+      <>Toca <b>＋ Registrar</b> y elige <b>Salida a obra</b>, <b>Devolución de obra</b> o <b>Traslado de sobrante</b>.</>,
+      'Agrega los materiales: la pantalla muestra lo disponible en ese momento.',
+      'En una salida, indica quién retira (un usuario o el nombre de la persona) y para qué; si quieres, el nivel, local o circuito.',
+      'Guarda. El saldo se actualiza al instante en todas las pantallas.',
+    ],
+    nota: 'Si no alcanza el material, la app no deja guardar y te dice cuánto hay.',
+  },
+  {
+    id: 'requisicion',
+    titulo: 'Pedir material a Compras (requisición)',
+    quien: 'Residente o supervisor, gerente, bodeguero y administrador',
+    roles: ['residente', 'gerente', 'bodeguero'],
+    pasos: [
+      <>Toca <b>＋ Registrar → Requisición a Compras</b>.</>,
+      'Escribe un título, la fecha en que se necesita y agrega los materiales con cantidad y unidad.',
+      <>Mientras sea borrador puedes editarla. Cuando esté lista, toca <b>Enviar a Compras</b>.</>,
+      <>En <b>Requisiciones</b> ves si Compras la aprobó, la rechazó (con el motivo) o ya registró la compra.</>,
+    ],
+    nota: 'Cuando llegue el material, bodega lo recibe con una entrada ligada a la requisición.',
+  },
+  {
+    id: 'aprobar',
+    titulo: 'Aprobar requisiciones y registrar la compra',
+    quien: 'Compras',
+    roles: ['compras'],
+    pasos: [
+      <>Abre <b>Requisiciones</b>: el número junto a la sección indica las que esperan tu decisión.</>,
+      'Revisa lo que se pide y apruébala, o recházala con un motivo.',
+      <>Cuando hagas la orden de compra, toca <b>Registrar compra</b>: número de OC, proveedor, cantidades y precio de cada línea.</>,
+    ],
+  },
+  {
+    id: 'urgente',
+    titulo: 'Registrar una compra urgente en ferretería',
+    quien: 'Quien tenga el permiso «compras urgentes»',
+    roles: ['bodeguero', 'residente', 'gerente', 'compras', 'tecnico'],
+    pasos: [
+      <>Toca <b>＋ Registrar → Compra urgente</b>.</>,
+      'Escribe qué compraste, cantidades, costo de cada cosa, para qué y toma la foto del recibo.',
+      <>Queda <b>pendiente</b>: todavía no suma al inventario.</>,
+      'Bodega la confirma al recibir el material, o el gerente la aprueba. Entonces suma al inventario.',
+    ],
+    nota: 'Quien hizo la compra no puede confirmarla ni aprobarla: siempre la revisa otra persona.',
+  },
+  {
+    id: 'revisar',
+    titulo: 'Revisar entradas con diferencias',
+    quien: 'Gerente',
+    roles: ['gerente'],
+    pasos: [
+      <>En <b>Movimientos</b>, el número junto a la sección indica las entradas por revisar.</>,
+      <>Abre la entrada, mira la diferencia y toca <b>Revisar</b> para dejar un comentario.</>,
+    ],
+  },
+  {
+    id: 'corregir',
+    titulo: 'Corregir un error o un conteo',
+    quien: 'Quien tenga el permiso «ajustes»',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Si un movimiento se registró mal: ábrelo en <b>Movimientos</b> y toca <b>Revertir…</b> con un motivo. Se crea el movimiento contrario y los dos quedan en la historia.</>,
+      <>Si el conteo físico no coincide: <b>＋ Registrar → Ajuste de inventario</b>, con el motivo (conteo, merma o faltante).</>,
+    ],
+    nota: 'Nada se borra: así siempre se sabe qué pasó.',
+  },
+  {
+    id: 'cerrar-proyecto',
+    titulo: 'Cerrar (archivar) un proyecto al terminar la obra',
+    quien: 'Archiva el gerente o el admin; bodega deja la bodega en cero',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Abre <b>Cerrar proyecto</b> (en la computadora, abajo en el menú; en el celular, en <b>Más</b>). Verás la lista de verificación.</>,
+      <>Si hay existencia, bodega toca <b>Trasladar todo el sobrante</b> (va a la bodega de la empresa). Lo que falta o se dañó se registra antes como ajuste.</>,
+      <>Si hay herramientas, se reciben las prestadas y se tocan <b>Mover todas a la bodega de la empresa</b>.</>,
+      <>Cuando todo esté en «Listo», el gerente escribe una nota y toca <b>Archivar proyecto</b>.</>,
+    ],
+    nota: 'Archivado = solo consulta: no admite movimientos, pero su consumo y costos siguen en Reportes. Solo el administrador lo reabre, con un motivo que queda en la bitácora.',
+  },
+  {
+    id: 'pedir-herramienta',
+    titulo: 'Pedir una herramienta',
+    quien: 'Técnico, gerente o Compras',
+    roles: ['tecnico', 'gerente', 'compras'],
+    pasos: [
+      <>Abre <b>Herramientas</b> (en el celular, en <b>Más</b>) y toca la que necesitas. Debe estar «Disponible».</>,
+      <>Toca <b>Pedir esta herramienta</b>, escribe para qué y, si quieres, hasta qué día la ocupas.</>,
+      <>En <b>Mis solicitudes</b> ves si está pendiente, si ya te la entregaron o por qué la rechazaron. Mientras siga pendiente, la puedes cancelar.</>,
+    ],
+    nota: 'Cuando bodega te la entrega, queda a tu nombre hasta que la devuelvas.',
+  },
+  {
+    id: 'herramientas',
+    titulo: 'Entregar, asignar y recibir herramientas',
+    quien: 'Entregan y reciben bodeguero y residente; dan de alta y trasladan también el gerente',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Abre <b>Herramientas</b>. Arriba están las <b>Solicitudes por atender</b>: toca <b>Entregar</b> (queda prestada a nombre de quien la pidió) o <b>Rechazar…</b> con el motivo.</>,
+      <>Si alguien la pide en persona, abre la herramienta y toca <b>Asignar a una persona</b>: elige a quién (o escribe el nombre si no tiene usuario) y, si quieres, hasta qué día.</>,
+      <>Cuando vuelva, toca <b>Recibir devolución</b> e indica si viene bien, dañada o no volvió. Si no viene bien, describe qué pasó.</>,
+      <>Para mandarla a reparar, darla de baja o moverla a otro proyecto o a la bodega de la empresa: <b>Cambiar estado o trasladar</b>, con el motivo.</>,
+    ],
+    nota: 'El número junto a «Herramientas» en el menú suma las solicitudes por atender y los préstamos vencidos. Todo queda en el historial de la herramienta; nada se borra.',
+  },
+  {
+    id: 'carga-inicial',
+    titulo: 'Cargar desde Excel lo que ya hay en bodega',
+    quien: 'Admin, gerente, bodeguero o residente del proyecto',
+    roles: ['gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Entra al proyecto y toca <b>＋ Registrar → Carga inicial desde Excel</b>.</>,
+      <>Toca <b>Descargar plantilla</b>: trae todos los materiales del catálogo. Escribe la cantidad de los que hay hoy; deja vacíos los demás.</>,
+      'Si un material no está en la lista, agrégalo en una fila nueva con código, descripción, categoría y unidad base. Se crea en el catálogo al guardar.',
+      <>Sube el archivo. Revisa la vista previa: las filas con error dicen qué corregir. Corrige el Excel y vuelve a subirlo.</>,
+      <>Cuando no haya errores, toca <b>Cargar … materiales al inventario</b>.</>,
+    ],
+    nota: 'Todo se guarda en un solo movimiento de carga inicial. Lo que subas se suma a lo que ya hay: no subas el mismo archivo dos veces. Si algo salió mal, se revierte como cualquier movimiento.',
+  },
+  {
+    id: 'mi-cuenta',
+    titulo: 'Cambiar mi contraseña o activar la verificación en dos pasos',
+    quien: 'Todos',
+    roles: [],
+    pasos: [
+      <>Abre <b>Mi cuenta</b>: en la computadora, toca tu nombre arriba o en el menú; en el celular, <b>Cuenta</b> arriba o <b>Más → Mi cuenta</b>.</>,
+      <>Para cambiar la contraseña escribe la actual y dos veces la nueva (al menos 8 caracteres).</>,
+      <>Para la verificación en dos pasos instala en tu celular una app autenticadora (por ejemplo Google Authenticator o Microsoft Authenticator), toca <b>Activar verificación en dos pasos</b>, escanea el código y escribe los 6 dígitos que muestra la app.</>,
+    ],
+    nota: 'Con la verificación activa, al entrar se pide también el código de la app. Es muy recomendable para el administrador. Si perdiste el celular, toca «Cerrar sesión en todos los dispositivos» y avisa al administrador.',
+  },
+  {
+    id: 'catalogo',
+    titulo: 'Agregar un material, proveedor o presentación al catálogo',
+    quien: 'Agregan admin, Compras, gerente, bodeguero y residente; editan Compras y el admin',
+    roles: ['compras', 'gerente', 'bodeguero', 'residente'],
+    pasos: [
+      <>Abre <b>Catálogo</b> (en la computadora, arriba o en el menú del proyecto; en el celular, en <b>Más</b>).</>,
+      <>Antes de crear, búscalo: si ya existe con otro nombre, úsalo para no repetirlo.</>,
+      <>Toca <b>＋ Nuevo material</b>: código, descripción, categoría, unidad base (en la que se cuenta) y, si se compra en rollos o cajas, su presentación. Ej.: 1 rollo = 100 m.</>,
+      <>Los proveedores se agregan en la pestaña <b>Proveedores</b> o desde la misma entrada, con «＋ Agregar proveedor nuevo».</>,
+    ],
+    nota: 'El catálogo es el mismo para todos los proyectos. Un material con existencia o pedidos abiertos no se puede desactivar, y su unidad base no cambia después del primer movimiento.',
+  },
+  {
+    id: 'reportes',
+    titulo: 'Ver reportes y exportar a Excel',
+    quien: 'Todos ven reportes; exporta quien tenga el permiso «exportar»',
+    roles: [],
+    pasos: [
+      <>Abre <b>Reportes</b> y elige uno: existencias, movimientos por fechas, consumo o costos.</>,
+      'Ajusta los filtros.',
+      <>Toca <b>Exportar a Excel</b>. En el navegador se descarga; en el programa de Windows se abre «Guardar como» y después puedes tocar <b>Abrir</b>.</>,
+    ],
+  },
+];
+
+export type Pregunta = { pregunta: string; respuesta: ReactNode };
+
+export const PREGUNTAS: Pregunta[] = [
+  {
+    pregunta: 'Olvidé mi contraseña. ¿Qué hago?',
+    respuesta: <>En la pantalla de ingreso toca <b>«¿Olvidaste tu contraseña?»</b> y escribe tu correo. Te llega un enlace para crear una nueva. En el programa de Windows el enlace abre la web; después entras al programa con la contraseña nueva.</>,
+  },
+  {
+    pregunta: 'Cambié de celular o perdí la app autenticadora y no puedo entrar.',
+    respuesta: <>Avísale al administrador: él quita tu verificación en dos pasos desde el panel de Supabase y entras solo con la contraseña. Después vuelve a activarla en <b>Mi cuenta</b> con el celular nuevo.</>,
+  },
+  {
+    pregunta: 'No veo un proyecto en el que trabajo.',
+    respuesta: 'Solo ves los proyectos a los que te asignaron. Pídele al administrador que te agregue al equipo de ese proyecto.',
+  },
+  {
+    pregunta: '¿Por qué no veo montos ni costos?',
+    respuesta: <>Los montos solo aparecen con el permiso <b>«Ver costos»</b> (lo marca la llave 🔑). Lo asigna el administrador según tu rol.</>,
+  },
+  {
+    pregunta: 'No me aparece el botón para registrar algo.',
+    respuesta: <>En <b>＋ Registrar</b> solo aparece lo que tu rol y tus permisos permiten en ese proyecto. Si el proyecto está archivado, solo se puede consultar.</>,
+  },
+  {
+    pregunta: '¿Puedo registrar sin internet?',
+    respuesta: 'No. Sin señal aparece la franja roja «Sin conexión» y no se puede guardar nada, para que nunca haya datos a medias. Anota lo necesario y regístralo cuando vuelva la señal.',
+  },
+  {
+    pregunta: 'Me equivoqué al registrar. ¿Lo puedo borrar?',
+    respuesta: <>No se borra, se corrige: quien tenga el permiso de ajustes abre el movimiento y toca <b>Revertir…</b> con un motivo. Si no tienes el permiso, avísale al bodeguero o al gerente.</>,
+  },
+  {
+    pregunta: 'No encuentro un material al registrar.',
+    respuesta: <>Búscalo por código o por una parte del nombre. Si no está, agrégalo en <b>Catálogo → ＋ Nuevo material</b> (o pídeselo a Compras). Si estaba desactivado, Compras o el administrador lo pueden activar de nuevo.</>,
+  },
+  {
+    pregunta: '¿Por qué mi entrada dice «Por revisar»?',
+    respuesta: 'Porque alguna cantidad no coincide con la orden de compra, o llegó un material que no venía en ella. La entrada ya sumó al inventario; el gerente solo la revisa y deja un comentario.',
+  },
+  {
+    pregunta: '¿Por qué no puedo confirmar mi propia compra urgente?',
+    respuesta: 'Es un control: otra persona (bodega o el gerente) confirma que el material llegó. Así nadie aprueba su propio gasto.',
+  },
+  {
+    pregunta: '¿Quién ve lo que registro?',
+    respuesta: 'Las personas asignadas al proyecto. Cada registro guarda quién lo hizo y cuándo, y las fotos de facturas y recibos solo las ve el equipo del proyecto.',
+  },
+  {
+    pregunta: '¿Cómo pongo la app en mi celular?',
+    respuesta: <>En Android (Chrome), entra a la web y toca <b>Instalar</b> en la tarjeta de «Mis proyectos». En iPhone (Safari), toca <b>Compartir</b> y luego <b>«Agregar a pantalla de inicio»</b>. Queda como un ícono más.</>,
+  },
+  {
+    pregunta: 'Windows dice «Windows protegió tu PC» al instalar el programa.',
+    respuesta: <>Aparece porque el programa todavía no tiene firma digital. Si te lo dio el administrador, toca <b>Más información → Ejecutar de todas formas</b>. Si no sabes de dónde salió el archivo, no lo instales y pregunta.</>,
+  },
+  {
+    pregunta: 'Uso una computadora o un celular compartido.',
+    respuesta: <>Toca <b>Salir</b> al terminar. Así la siguiente persona no entra con tu usuario.</>,
+  },
+  {
+    pregunta: '¿Dónde veo la respuesta a mi pregunta o sugerencia?',
+    respuesta: <>En <b>Ayuda → Mis mensajes</b>. Ahí aparece cada mensaje que enviaste y la respuesta del administrador.</>,
+  },
+];
