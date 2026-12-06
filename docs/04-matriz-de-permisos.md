@@ -35,8 +35,12 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 | Ver el proyecto, su equipo y sus encargados de bodega | ✅ todos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Crear y editar proyectos | ✅ | — | — | — | — | — | — |
 | Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — |
-| Ver presupuesto | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
-| Definir presupuesto | ✅ | — | — | — | — | — | — |
+| Ver presupuesto por partidas (montos, ejecutado, comprometido) | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
+| Definir el presupuesto: partidas con materiales, mano de obra e indirectos | ✅ | — | 🔑 ver costos | — | — | — | — |
+| Ver los nombres de las partidas y elegir la de una requisición | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cambiar la partida de una requisición, compra urgente o entrada | ✅ | ✅ | ✅ | — | — | — | — |
+
+El monto de materiales de cada partida es el máximo que Compras puede gastar en ella. Pasarlo **solo avisa**: al registrar la orden de compra y en el presupuesto, donde la partida queda como «Excedida». Si el proyecto tiene una sola partida, todo lo nuevo queda en ella.
 | Archivar proyecto | ✅ | — | ✅ | — | — | — | — |
 | Reabrir proyecto archivado (con motivo) | ✅ | — | — | — | — | — | — |
 | Ver la lista de verificación de cierre | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

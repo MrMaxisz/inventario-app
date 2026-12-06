@@ -22,9 +22,10 @@ const SECCIONES = [
   { ruta: 'requisiciones', nombre: 'Requisiciones', icono: 'M9 4h6l1 2h3v15H5V6h3zM9 4v3h6V4M8 11h8M8 15h5' },
   { ruta: 'compras-urgentes', nombre: 'Compras urgentes', icono: 'M5 6h15l-2 8H7L5 3H2M9 20a1 1 0 100-2 1 1 0 000 2zM17 20a1 1 0 100-2 1 1 0 000 2z' },
   { ruta: 'herramientas', nombre: 'Herramientas', icono: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z' },
+  { ruta: 'presupuesto', nombre: 'Presupuesto', icono: 'M4 5h16v14H4zM4 10h16M9 10v9M15 10v9', soloCostos: true },
   { ruta: 'reportes', nombre: 'Reportes', icono: 'M4 20h16M7 16v-5M12 16V6M17 16v-8' },
   { ruta: 'equipo', nombre: 'Equipo', icono: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6' },
-] as { ruta: string; nombre: string; icono: string }[];
+] as { ruta: string; nombre: string; icono: string; soloCostos?: boolean }[];
 
 const ICONO_USUARIOS = 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0';
 const ICONO_CATALOGO = 'M4 5h7v14H4zM13 5h7v14h-7M7 9h1M7 13h1M16 9h1M16 13h1';
@@ -35,9 +36,9 @@ const ICONO_AYUDA = 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 114 2c-.9
 const EN_BARRA = ['inicio', 'inventario', 'movimientos'];
 
 /** Menú «Más» de la barra inferior (celular): secciones restantes, cambiar de proyecto y salir. */
-function MenuMas({ contadores, salir, esAdmin, cierre }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; cierre: string | null }) {
+function MenuMas({ contadores, salir, esAdmin, cierre, verCostos }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; cierre: string | null; verCostos: boolean }) {
   const { abierto, setAbierto, caja } = useMenu<HTMLDivElement>();
-  const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta));
+  const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta) && (!s.soloCostos || verCostos));
   const total = resto.reduce((n, s) => n + (contadores[s.ruta] ?? 0), 0);
   // «Más» se resalta si estás en una de sus secciones.
   const { pathname } = useLocation();
@@ -148,7 +149,7 @@ export function ProyectoLayout() {
             <span className="text-xs text-tenue">Cambiar de proyecto ▾</span>
           </Link>
           <MenuRegistrar proyecto={p} variante="lateral" />
-          {SECCIONES.map((s) => (
+          {SECCIONES.filter((s) => !s.soloCostos || p.permisos.verCostos).map((s) => (
             <NavLink
               key={s.ruta}
               to={s.ruta}
@@ -205,7 +206,7 @@ export function ProyectoLayout() {
                 </NavLink>
               </div>
             ))}
-            <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} cierre={etiquetaCierre} />
+            <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} cierre={etiquetaCierre} verCostos={p.permisos.verCostos} />
           </nav>
         </div>
       </div>

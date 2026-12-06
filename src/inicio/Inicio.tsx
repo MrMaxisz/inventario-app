@@ -218,7 +218,8 @@ export function Inicio() {
               </div>
               {pct != null && <Barra pct={pct} tono={pct > 100 ? 'error' : 'acento'} />}
               <span className="num text-xs text-tenue">
-                {presupuesto != null ? <>{fmtUsd(consumido)} de {fmtUsd(presupuesto)} de presupuesto de material</> : 'El administrador aún no definió el presupuesto de material.'}
+                {presupuesto != null ? <>{fmtUsd(consumido)} de {fmtUsd(presupuesto)} de presupuesto de material</> : 'Todavía no hay presupuesto de material.'}{' '}
+                <Link to="../presupuesto" relative="path" className="underline hover:text-tinta">Ver presupuesto por partidas</Link>
               </span>
             </div>
             <dl className="grid gap-2 border-t border-linea pt-3">

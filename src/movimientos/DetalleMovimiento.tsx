@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { PartidaDelRegistro } from '../presupuesto/Partidas';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -124,6 +125,7 @@ export function DetalleMovimiento() {
             persona:perfiles!movimientos_persona_usuario_id_fkey(nombre),
             requisicion:requisiciones(id, numero, titulo),
             compra:compras_urgentes(id, numero),
+            asignacion:movimiento_partida(partida_id),
             revision:revisiones_entrada(comentario, revisado_en, revisor:perfiles!revisiones_entrada_revisado_por_fkey(nombre))`)
           .eq('id', movimientoId!)
           .eq('proyecto_id', proyecto.id)
@@ -279,6 +281,10 @@ export function DetalleMovimiento() {
             {revertidoPor && <Dato etiqueta="Revertido por"><Link className="font-medium underline" to={`${raiz}/movimientos/${revertidoPor.id}`}>Reversión {numeroMovimiento(revertidoPor.numero)}</Link></Dato>}
             {mov.notas && !(mov.tipo === 'compra_urgente' && !mov.proveedor) && <div className="sm:col-span-2"><Dato etiqueta="Notas">{mov.notas}</Dato></div>}
           </dl>
+          {/* La partida de una entrada sin requisición se elige aquí; las demás la heredan de su requisición o compra urgente. */}
+          {mov.tipo === 'entrada' && !mov.requisicion && (
+            <PartidaDelRegistro tipo="movimiento" id={mov.id} partidaId={(Array.isArray(mov.asignacion) ? mov.asignacion[0] : mov.asignacion)?.partida_id ?? null} />
+          )}
 
           <section className="grid gap-2">
             <h2 className="font-semibold">Materiales</h2>

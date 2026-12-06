@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { PartidaDelRegistro } from '../presupuesto/Partidas';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -320,6 +321,7 @@ export function DetalleRequisicion() {
             {r.notas && <div className="sm:col-span-2"><Dato etiqueta="Notas para Compras">{r.notas}</Dato></div>}
             {r.estado === 'rechazada' && <div className="sm:col-span-2"><Dato etiqueta="Motivo del rechazo"><span className="text-error">{r.motivo_rechazo}</span></Dato></div>}
           </dl>
+          {!comprando && <PartidaDelRegistro tipo="requisicion" id={r.id} partidaId={r.partida_id} />}
 
           <section id="orden-compra" className="grid scroll-mt-20 gap-2">
             <div className="flex items-baseline justify-between gap-3">
@@ -373,6 +375,7 @@ export function DetalleRequisicion() {
                 </ul>
                 <p className="text-xs text-tenue"><Llave /> El precio negociado queda como costo real de la entrada. Solo lo ve quien tiene «ver costos». Si lo dejas vacío, la entrada usará un costo estimado.</p>
                 <div className="tarjeta grid gap-2 p-4">
+                  <PartidaDelRegistro tipo="requisicion" id={r.id} partidaId={r.partida_id} montoNuevo={totalCompra > 0 ? totalCompra : undefined} />
                   {totalCompra > 0 && <p className="flex justify-between text-sm"><span>Total con precio</span><b className="num">{fmtUsd(totalCompra)}</b></p>}
                   {intento && faltaCompra.length > 0 && <Aviso tipo="error">Falta: {faltaCompra.join(', ')}.</Aviso>}
                   {error && <Aviso tipo="error">{error}</Aviso>}
