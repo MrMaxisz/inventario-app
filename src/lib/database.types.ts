@@ -65,14 +65,14 @@ isOneToOne: false
                   ]
                 },"compras_urgentes": {
                   Row: {
-                    "comprado_por": string,"comprobante_ruta": string,"decidido_en": string | null,"decidido_por": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"],"estado": Database["public"]['Enums']["estado_compra_urgente"],"fecha_compra": string,"id": string,"motivo": string,"nota_decision": string | null,"numero": number,"proveedor_id": string | null,"proveedor_texto": string | null,"proyecto_id": string,"registrado_en": string,"total_usd": number
+                    "comprado_por": string,"comprobante_ruta": string,"decidido_en": string | null,"decidido_por": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"],"estado": Database["public"]['Enums']["estado_compra_urgente"],"fecha_compra": string,"id": string,"motivo": string,"nota_decision": string | null,"numero": number,"partida_id": string | null,"proveedor_id": string | null,"proveedor_texto": string | null,"proyecto_id": string,"registrado_en": string,"total_usd": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "comprado_por": string,"comprobante_ruta": string,"decidido_en"?: string | null,"decidido_por"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"],"estado"?: Database["public"]['Enums']["estado_compra_urgente"],"fecha_compra"?: string,"id"?: string,"motivo": string,"nota_decision"?: string | null,"numero"?: never,"proveedor_id"?: string | null,"proveedor_texto"?: string | null,"proyecto_id": string,"registrado_en"?: string,"total_usd": number
+                    "comprado_por": string,"comprobante_ruta": string,"decidido_en"?: string | null,"decidido_por"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"],"estado"?: Database["public"]['Enums']["estado_compra_urgente"],"fecha_compra"?: string,"id"?: string,"motivo": string,"nota_decision"?: string | null,"numero"?: never,"partida_id"?: string | null,"proveedor_id"?: string | null,"proveedor_texto"?: string | null,"proyecto_id": string,"registrado_en"?: string,"total_usd": number
                   }
                   Update: {
-                    "comprado_por"?: string,"comprobante_ruta"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"],"estado"?: Database["public"]['Enums']["estado_compra_urgente"],"fecha_compra"?: string,"id"?: string,"motivo"?: string,"nota_decision"?: string | null,"numero"?: never,"proveedor_id"?: string | null,"proveedor_texto"?: string | null,"proyecto_id"?: string,"registrado_en"?: string,"total_usd"?: number
+                    "comprado_por"?: string,"comprobante_ruta"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"],"estado"?: Database["public"]['Enums']["estado_compra_urgente"],"fecha_compra"?: string,"id"?: string,"motivo"?: string,"nota_decision"?: string | null,"numero"?: never,"partida_id"?: string | null,"proveedor_id"?: string | null,"proveedor_texto"?: string | null,"proyecto_id"?: string,"registrado_en"?: string,"total_usd"?: number
                   }
                   Relationships: [
                     {
@@ -86,6 +86,12 @@ isOneToOne: false
       columns: ["decidido_por"]
 isOneToOne: false
       referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_urgentes_partida_id_fkey"
+      columns: ["partida_id"]
+isOneToOne: false
+      referencedRelation: "partidas"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "compras_urgentes_proveedor_id_fkey"
@@ -435,6 +441,62 @@ isOneToOne: false
       referencedColumns: ["proyecto_id"]
     }
                   ]
+                },"movimiento_partida": {
+                  Row: {
+                    "asignado_en": string,"asignado_por": string,"movimiento_id": string,"partida_id": string,"proyecto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asignado_en"?: string,"asignado_por"?: string,"movimiento_id": string,"partida_id": string,"proyecto_id": string
+                  }
+                  Update: {
+                    "asignado_en"?: string,"asignado_por"?: string,"movimiento_id"?: string,"partida_id"?: string,"proyecto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "movimiento_partida_asignado_por_fkey"
+      columns: ["asignado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimiento_partida_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: true
+      referencedRelation: "movimientos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimiento_partida_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: true
+      referencedRelation: "v_kardex"
+      referencedColumns: ["movimiento_id"]
+    },{
+      foreignKeyName: "movimiento_partida_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: true
+      referencedRelation: "v_lineas_movimiento"
+      referencedColumns: ["movimiento_id"]
+    },{
+      foreignKeyName: "movimiento_partida_partida_id_fkey"
+      columns: ["partida_id"]
+isOneToOne: false
+      referencedRelation: "partidas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimiento_partida_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimiento_partida_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
                 },"movimientos": {
                   Row: {
                     "compra_urgente_id": string | null,"comprobante_ruta": string | null,"destino": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"] | null,"fecha": string,"id": string,"motivo": string | null,"movimiento_revertido_id": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"persona_nombre": string | null,"persona_usuario_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision": boolean,"requisicion_id": string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra": string | null
@@ -507,6 +569,70 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "requisiciones"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"partida_montos": {
+                  Row: {
+                    "actualizado_en": string,"indirectos_usd": number,"mano_obra_usd": number,"materiales_usd": number,"partida_id": string,"proyecto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"indirectos_usd"?: number,"mano_obra_usd"?: number,"materiales_usd"?: number,"partida_id": string,"proyecto_id": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"indirectos_usd"?: number,"mano_obra_usd"?: number,"materiales_usd"?: number,"partida_id"?: string,"proyecto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "partida_montos_partida_id_fkey"
+      columns: ["partida_id"]
+isOneToOne: true
+      referencedRelation: "partidas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "partida_montos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "partida_montos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
+                },"partidas": {
+                  Row: {
+                    "codigo": string | null,"creado_en": string,"creado_por": string | null,"id": string,"nombre": string,"proyecto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "codigo"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"nombre": string,"proyecto_id": string
+                  }
+                  Update: {
+                    "codigo"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"nombre"?: string,"proyecto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "partidas_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "partidas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "partidas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
     }
                   ]
                 },"perfiles": {
@@ -755,14 +881,14 @@ isOneToOne: false
                   ]
                 },"requisiciones": {
                   Row: {
-                    "comprada_en": string | null,"comprada_por": string | null,"creado_en": string,"creado_por": string,"decidido_en": string | null,"decidido_por": string | null,"enviada_en": string | null,"estado": Database["public"]['Enums']["estado_requisicion"],"id": string,"motivo_rechazo": string | null,"necesaria_para": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"proveedor_id": string | null,"proyecto_id": string,"recibida_en": string | null,"titulo": string
+                    "comprada_en": string | null,"comprada_por": string | null,"creado_en": string,"creado_por": string,"decidido_en": string | null,"decidido_por": string | null,"enviada_en": string | null,"estado": Database["public"]['Enums']["estado_requisicion"],"id": string,"motivo_rechazo": string | null,"necesaria_para": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"partida_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"recibida_en": string | null,"titulo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "comprada_en"?: string | null,"comprada_por"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"recibida_en"?: string | null,"titulo": string
+                    "comprada_en"?: string | null,"comprada_por"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"partida_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"recibida_en"?: string | null,"titulo": string
                   }
                   Update: {
-                    "comprada_en"?: string | null,"comprada_por"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"recibida_en"?: string | null,"titulo"?: string
+                    "comprada_en"?: string | null,"comprada_por"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"partida_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"recibida_en"?: string | null,"titulo"?: string
                   }
                   Relationships: [
                     {
@@ -782,6 +908,12 @@ isOneToOne: false
       columns: ["decidido_por"]
 isOneToOne: false
       referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisiciones_partida_id_fkey"
+      columns: ["partida_id"]
+isOneToOne: false
+      referencedRelation: "partidas"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "requisiciones_proveedor_id_fkey"
@@ -1476,6 +1608,9 @@ isOneToOne: false
 "archivar_proyecto":
 { Args: { "p_nota"?: string,"p_proyecto": string }; Returns: undefined
                            },
+"asignar_partida":
+{ Args: { "p_id": string,"p_partida": string,"p_tipo": string }; Returns: undefined
+                           },
 "cambiar_herramienta":
 { Args: { "p_estado": Database["public"]['Enums']["estado_herramienta"],"p_herramienta": string,"p_motivo": string,"p_proyecto": string }; Returns: undefined
                            },
@@ -1499,6 +1634,11 @@ isOneToOne: false
                            },
 "enviar_requisicion":
 { Args: { "p_requisicion": string }; Returns: undefined
+                           },
+"estado_partidas":
+{ Args: { "p_proyecto": string }; Returns: {
+              "codigo": string,"comprometido_usd": number,"ejecutado_usd": number,"indirectos_usd": number,"lineas_sin_precio": number,"mano_obra_usd": number,"materiales_usd": number,"nombre": string,"partida_id": string
+            }[]
                            },
 "latido":
 { Args: Record<PropertyKey, never>; Returns: boolean

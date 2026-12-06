@@ -49,7 +49,16 @@ Una demo que el dueño revisará con el área de compras. Debe mostrar:
 | Cuentas a nombre de la empresa y paso del proyecto (**guía y código listos el 05/12/2026**, ver `14-cuentas-empresa.md`; faltan las cuentas, que crea la empresa) | 3 | Cuando la empresa apruebe |
 | Piloto en una obra: capacitación y correcciones | 20 a 30 | Depende de lo que salga en el uso real |
 
-**Fase 3: mejoras opcionales**, si la empresa las pide:
+**Fase 3: presupuesto y compras** (pedido tras la demo):
+
+| Pendiente | Estado |
+|---|---|
+| Presupuesto por partidas: materiales, mano de obra e indirectos; máximo de compras por partida, que solo avisa | **Hecho el 06/12/2026** (sección Presupuesto; migración 17) |
+| Ajustar al flujo real de la empresa: estudio de costos, presupuesto general y límites por partida | Pendiente de la reunión de levantamiento con la empresa |
+| Ejecución real de mano de obra e indirectos (planillas, subcontratos) | Por decidir |
+| Integración con contabilidad | Por decidir |
+
+**Mejoras opcionales**, si la empresa las pide:
 
 - Alertas por correo (stock bajo, préstamos vencidos, solicitudes de herramientas).
 - Transferencias entre proyectos con confirmación del destino, y bodega central.

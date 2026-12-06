@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SelectorPartida } from '../presupuesto/Partidas';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, type Tablas } from '../lib/supabase';
@@ -51,7 +52,7 @@ export function EditarRequisicion() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('requisiciones')
-        .select('id, numero, estado, titulo, necesaria_para, notas, creado_por, motivo_rechazo, lineas:requisicion_lineas(id, material_id, cantidad, unidad)')
+        .select('id, numero, estado, titulo, necesaria_para, notas, partida_id, creado_por, motivo_rechazo, lineas:requisicion_lineas(id, material_id, cantidad, unidad)')
         .eq('id', fuente!)
         .eq('proyecto_id', proyecto.id)
         .maybeSingle();
@@ -63,6 +64,7 @@ export function EditarRequisicion() {
   const [titulo, setTitulo] = useState('');
   const [necesaria, setNecesaria] = useState('');
   const [notas, setNotas] = useState('');
+  const [partida, setPartida] = useState('');
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [paso, setPaso] = useState<'editando' | 'guardando' | 'enviando'>('editando');
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +82,7 @@ export function EditarRequisicion() {
     // Al copiar, una fecha que ya pasó no sirve.
     setNecesaria(r.necesaria_para && (requisicionId || r.necesaria_para >= hoySV()) ? r.necesaria_para : '');
     setNotas(r.notas ?? '');
+    setPartida(r.partida_id ?? '');
     setLineas(
       r.lineas
         .filter((l) => porId.has(l.material_id))
@@ -109,7 +112,7 @@ export function EditarRequisicion() {
 
   /** Guarda encabezado y líneas. Devuelve el id de la requisición. */
   async function guardarEnBase(): Promise<string> {
-    const encabezado = { titulo: titulo.trim(), necesaria_para: necesaria || null, notas: notas.trim() || null };
+    const encabezado = { titulo: titulo.trim(), necesaria_para: necesaria || null, notas: notas.trim() || null, ...(partida ? { partida_id: partida } : {}) };
     let id = original.current?.id;
     if (!id) {
       const { data, error: e } = await supabase.from('requisiciones').insert({ proyecto_id: proyecto.id, ...encabezado }).select('id, numero').single();
@@ -230,6 +233,9 @@ export function EditarRequisicion() {
               <input type="date" className={`campo ${intento && necesaria && necesaria < hoy ? 'border-error' : ''}`} value={necesaria} min={hoy} disabled={ocupado}
                 onChange={(e) => setNecesaria(e.target.value)} />
             </label>
+            <div className="sm:col-span-2">
+              <SelectorPartida id="requisicion-partida" valor={partida} cambiar={setPartida} disabled={ocupado} />
+            </div>
           </section>
 
           <section className="grid gap-3">

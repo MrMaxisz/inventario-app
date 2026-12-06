@@ -179,6 +179,19 @@ export const TAREAS: Tarea[] = [
     nota: 'El catálogo es el mismo para todos los proyectos. Un material con existencia o pedidos abiertos no se puede desactivar, y su unidad base no cambia después del primer movimiento.',
   },
   {
+    id: 'presupuesto',
+    titulo: 'Cargar el presupuesto por partidas',
+    quien: 'El gerente (con «ver costos») o el administrador',
+    roles: ['gerente'],
+    pasos: [
+      <>Abre <b>Presupuesto</b> en el menú del proyecto.</>,
+      <>Agrega cada partida con <b>＋ Partida</b>: código, nombre y montos de materiales, mano de obra e indirectos. O descarga la plantilla, llénala y súbela en <b>Importar partidas desde Excel</b>.</>,
+      'Si el presupuesto no viene dividido, crea una sola partida «General» con el monto de materiales.',
+      <>Al pedir material, la requisición lleva su partida. Compras ve cuánto le queda a la partida y un aviso si la compra la pasa.</>,
+    ],
+    nota: 'El monto de materiales es el máximo de compras de la partida. Ejecutado: entradas y compras urgentes confirmadas. Comprometido: lo que falta recibir de compras ya hechas y las compras urgentes pendientes.',
+  },
+  {
     id: 'reportes',
     titulo: 'Ver reportes y exportar a Excel',
     quien: 'Todos ven reportes; exporta quien tenga el permiso «exportar»',

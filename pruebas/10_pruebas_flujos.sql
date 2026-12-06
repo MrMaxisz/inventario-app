@@ -710,6 +710,130 @@ select pruebas.falla('no se pide una herramienta en mantenimiento',
 reset role;
 
 -- ---------------------------------------------------------------------------
+-- Presupuesto por partidas (proyecto C)
+-- ---------------------------------------------------------------------------
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol, ver_costos) values (pruebas.v('pc'), pruebas.v('gerente'), 'gerente', true);
+update public.proyecto_miembros set aprobar_requisiciones = true where proyecto_id = pruebas.v('pc') and usuario_id = pruebas.v('compras');
+update public.proyecto_miembros set compras_urgentes = true where proyecto_id = pruebas.v('pc') and usuario_id = pruebas.v('tecnico');
+reset role;
+
+select pruebas.usuario('gerente');
+set role authenticated;
+insert into public.partidas (proyecto_id, codigo, nombre) values (pruebas.v('pc'), ' 1 ', '  Iluminación   nivel 1 ');
+select pruebas.guardar('parA', (select id from public.partidas where proyecto_id = pruebas.v('pc') and codigo = '1'));
+insert into public.partida_montos (partida_id, materiales_usd, mano_obra_usd, indirectos_usd) values (pruebas.v('parA'), 100, 50, 10);
+insert into public.partidas (proyecto_id, codigo, nombre) values (pruebas.v('pc'), '2', 'Acometida');
+select pruebas.guardar('parB', (select id from public.partidas where proyecto_id = pruebas.v('pc') and codigo = '2'));
+insert into public.partida_montos (partida_id, materiales_usd) values (pruebas.v('parB'), 50);
+select pruebas.ok('partidas: nombre limpio y código sin espacios',
+  (select nombre = 'Iluminación nivel 1' from public.partidas where id = pruebas.v('parA')));
+select pruebas.ok('partidas: el presupuesto de materiales del proyecto es la suma (150)',
+  (select monto_usd from public.presupuestos where proyecto_id = pruebas.v('pc')) = 150);
+select pruebas.falla('partidas: no se repite el nombre en el proyecto',
+  format('insert into public.partidas (proyecto_id, nombre) values (%L, %L)', pruebas.v('pc'), 'iluminación nivel 1'), 'duplicate key');
+select pruebas.falla('partidas: montos no negativos',
+  format('update public.partida_montos set mano_obra_usd = -1 where partida_id = %L', pruebas.v('parB')), 'check constraint');
+reset role;
+
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select pruebas.ok('partidas: bodega ve los nombres pero no los montos (sin «ver costos»)',
+  (select count(*) from public.partidas where proyecto_id = pruebas.v('pc')) = 2
+  and not exists (select 1 from public.partida_montos where proyecto_id = pruebas.v('pc')));
+select pruebas.falla('partidas: bodega no crea partidas',
+  format('insert into public.partidas (proyecto_id, nombre) values (%L, %L)', pruebas.v('pc'), 'Otra'), 'row-level security');
+select pruebas.falla('partidas: sin «ver costos» no se ve el estado',
+  format('select * from public.estado_partidas(%L)', pruebas.v('pc')), 'ver costos');
+reset role;
+
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.falla('partidas: Compras no crea partidas',
+  format('insert into public.partidas (proyecto_id, nombre) values (%L, %L)', pruebas.v('pc'), 'Otra'), 'row-level security');
+reset role;
+
+-- Requisición de la partida A: se compra a 9 por unidad (10 u = 90 comprometido).
+select pruebas.usuario('residente');
+set role authenticated;
+insert into public.requisiciones (proyecto_id, titulo, partida_id) values (pruebas.v('pc'), 'Breakers para tablero (ficticio)', pruebas.v('parA'));
+select pruebas.guardar('reqA', (select id from public.requisiciones where titulo = 'Breakers para tablero (ficticio)'));
+insert into public.requisicion_lineas (requisicion_id, material_id, cantidad, unidad) values (pruebas.v('reqA'), pruebas.v('brk'), 10, 'u');
+select pruebas.guardar('reqAl', (select id from public.requisicion_lineas where requisicion_id = pruebas.v('reqA')));
+select public.enviar_requisicion(pruebas.v('reqA'));
+reset role;
+select pruebas.usuario('compras');
+set role authenticated;
+select public.decidir_requisicion(pruebas.v('reqA'), true);
+select public.marcar_requisicion_comprada(pruebas.v('reqA'), 'OC-PARTIDA-1', pruebas.v('prov'),
+  jsonb_build_array(jsonb_build_object('linea_id', pruebas.v('reqAl'), 'precio_unitario', 9)));
+select pruebas.ok('partidas: requisición comprada cuenta como comprometido (90)',
+  (select comprometido_usd = 90 and ejecutado_usd = 0 and materiales_usd = 100 from public.estado_partidas(pruebas.v('pc')) where partida_id = pruebas.v('parA')));
+reset role;
+
+-- Llegan 4 de 10: pasan de comprometido a ejecutado.
+select pruebas.usuario('bodeguero');
+set role authenticated;
+select pruebas.guardar('entA', public.registrar_entrada(pruebas.v('pc'), pruebas.v('prov'), 'factura', 'F-PART-1',
+  pruebas.v('pc')::text || '/2026/factura-partida.jpg',
+  jsonb_build_array(jsonb_build_object('material_id', pruebas.v('brk'), 'cantidad', 4, 'unidad', 'u', 'requisicion_linea_id', pruebas.v('reqAl'))),
+  pruebas.v('reqA'), 'OC-PARTIDA-1'));
+reset role;
+select pruebas.usuario('compras');
+select pruebas.ok('partidas: lo recibido pasa a ejecutado y queda comprometido lo pendiente (6 × 9 = 54)',
+  (select e.comprometido_usd = 54
+          and e.ejecutado_usd = (select round(sum(c.valor), 2) from public.movimiento_lineas l
+                                 join public.movimiento_lineas_costo c on c.linea_id = l.id
+                                 where l.movimiento_id = pruebas.v('entA'))
+          and e.ejecutado_usd > 0
+   from public.estado_partidas(pruebas.v('pc')) e where e.partida_id = pruebas.v('parA')));
+
+-- Compra urgente sin partida (hay dos): aparece como «Sin partida» hasta asignarla.
+select pruebas.usuario('tecnico');
+set role authenticated;
+select pruebas.guardar('cuP', public.registrar_compra_urgente(pruebas.v('pc'), 'Faltó cable para acometida', 25,
+  pruebas.v('pc')::text || '/2026/ticket-partida.jpg',
+  jsonb_build_array(jsonb_build_object('material_id', pruebas.v('thhn'), 'cantidad', 10, 'unidad', 'm', 'costo_unitario', 2.5)),
+  null, 'Ferretería ficticia'));
+select pruebas.falla('partidas: el técnico no cambia la partida',
+  format('select public.asignar_partida(%L, %L, %L)', 'compra_urgente', pruebas.v('cuP'), pruebas.v('parB')), 'Solo el administrador');
+reset role;
+select pruebas.usuario('compras');
+set role authenticated;
+select pruebas.ok('partidas: compra urgente pendiente sin partida cuenta en «Sin partida» (25)',
+  (select comprometido_usd = 25 from public.estado_partidas(pruebas.v('pc')) where partida_id is null));
+select public.asignar_partida('compra_urgente', pruebas.v('cuP'), pruebas.v('parB'));
+select pruebas.ok('partidas: Compras la asigna a la partida B',
+  (select comprometido_usd = 25 from public.estado_partidas(pruebas.v('pc')) where partida_id = pruebas.v('parB'))
+  and not exists (select 1 from public.estado_partidas(pruebas.v('pc')) where partida_id is null));
+select pruebas.falla('partidas: solo entradas y compras urgentes llevan partida',
+  format('select public.asignar_partida(%L, %L, %L)', 'movimiento',
+         (select id from public.movimientos where proyecto_id = pruebas.v('pc') and tipo = 'carga_inicial' limit 1), pruebas.v('parB')),
+  'Solo las entradas');
+reset role;
+
+select pruebas.usuario('admin');
+set role authenticated;
+insert into public.partidas (proyecto_id, nombre) values (pruebas.v('pb'), 'General');
+select pruebas.guardar('parPB', (select id from public.partidas where proyecto_id = pruebas.v('pb')));
+insert into public.requisiciones (proyecto_id, titulo) values (pruebas.v('pb'), 'Requisición sin partida elegida (ficticia)');
+select pruebas.ok('partidas: con una sola partida, lo nuevo queda en ella',
+  (select partida_id = pruebas.v('parPB') from public.requisiciones where titulo = 'Requisición sin partida elegida (ficticia)'));
+select pruebas.falla('partidas: no se asigna una partida de otro proyecto',
+  format('select public.asignar_partida(%L, %L, %L)', 'requisicion', pruebas.v('reqA'), pruebas.v('parPB')), 'no es de este proyecto');
+reset role;
+
+select pruebas.usuario('gerente');
+set role authenticated;
+select pruebas.falla('partidas: no se borra una partida con requisiciones',
+  format('delete from public.partidas where id = %L', pruebas.v('parA')), 'No se puede borrar');
+update public.partida_montos set materiales_usd = 120 where partida_id = pruebas.v('parA');
+select pruebas.ok('partidas: al cambiar un monto se actualiza el presupuesto (170)',
+  (select monto_usd from public.presupuestos where proyecto_id = pruebas.v('pc')) = 170);
+reset role;
+
+-- ---------------------------------------------------------------------------
 -- Archivar proyecto
 -- ---------------------------------------------------------------------------
 select pruebas.usuario('gerente');
