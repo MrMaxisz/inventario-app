@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSesion } from './sesion';
 import { Cargando } from '../ui/Estados';
@@ -31,5 +31,11 @@ export function RequiereSesion() {
       </main>
     );
   }
-  return <Outlet />;
+  // Al cambiar de pantalla se empieza arriba (y «Atrás» vuelve a donde estabas), no a media página.
+  return (
+    <>
+      <ScrollRestoration />
+      <Outlet />
+    </>
+  );
 }

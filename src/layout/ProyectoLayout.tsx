@@ -141,7 +141,8 @@ export function ProyectoLayout() {
       <FranjaSinConexion />
       <div className="md:grid md:min-h-dvh md:grid-cols-[15rem_minmax(0,1fr)]">
         {/* Menú lateral (PC) */}
-        <aside className="hidden border-r border-linea bg-suave md:flex md:flex-col md:gap-1 md:p-3">
+        {/* Fijo al bajar la página: el logo y el proyecto siempre a la vista. */}
+        <aside className="hidden border-r border-linea bg-suave md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:gap-1 md:overflow-y-auto md:p-3">
           <Link to="/" className="mb-3 flex items-center gap-2 px-2 py-1 font-bold"><Logo className="h-7 w-7" />Inventario</Link>
           <Link to="/" className="tarjeta mb-3 grid gap-0.5 px-3 py-2 hover:border-tinta" title="Cambiar de proyecto">
             <span className="text-sm font-semibold leading-tight">{p.nombre}</span>
