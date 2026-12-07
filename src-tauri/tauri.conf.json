@@ -57,7 +57,11 @@
         "languages": [
           "Spanish"
         ],
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "icons/instalador-encabezado.bmp",
+        "sidebarImage": "icons/instalador-lateral.bmp"
       },
       "wix": {
         "language": "es-ES"

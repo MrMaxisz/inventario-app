@@ -23,6 +23,7 @@ src-tauri/
   src/archivos.rs      guardar y abrir el Excel
   src/info.rs          versión del programa
   icons/               íconos generados desde public/icono-512.png (npx tauri icon); los de la PWA salen de scripts/generar-iconos.py
+                       instalador-encabezado.bmp e instalador-lateral.bmp: logo de CALCO en el instalador (scripts/generar-imagenes-instalador.py)
 src/escritorio/        detección del escritorio, guardar archivo, aviso «Archivo guardado»
 .github/workflows/escritorio.yml   compila el instalador en GitHub
 docs/escritorio/       contrato y briefs del trabajo entre IAs
@@ -66,3 +67,7 @@ Antigravity revisó la app (`docs/escritorio/revision-seguridad.md`): 0 hallazgo
 
 - **Firma de código:** sin un certificado de firma, Windows SmartScreen muestra «Windows protegió tu PC» la primera vez. Para la demo basta tocar *Más información → Ejecutar de todas formas*. Para uso real conviene un certificado de firma (su costo hay que verificarlo).
 - **Actualizaciones automáticas** (`tauri-plugin-updater`): hoy cada versión nueva se instala encima de la anterior. El actualizador necesita firmar las versiones y un lugar donde publicarlas (Fase 2).
+
+## Ícono que no cambia después de actualizar
+
+Si el menú Inicio o el escritorio siguen mostrando un ícono viejo, la app instalada es de una versión anterior: instala el instalador nuevo encima (no hace falta desinstalar). Si aun así se ve el ícono anterior, es la caché de íconos de Windows: cierra sesión y vuelve a entrar, o ejecuta `ie4uinit.exe -show`.
