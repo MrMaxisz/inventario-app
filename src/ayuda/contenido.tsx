@@ -191,16 +191,17 @@ export const TAREAS: Tarea[] = [
   },
   {
     id: 'presupuesto',
-    titulo: 'Cargar el presupuesto por partidas',
+    titulo: 'Cargar el presupuesto por partidas y frentes',
     quien: 'El gerente (con «ver costos») o el administrador',
     roles: ['gerente'],
     pasos: [
       <>Abre <b>Presupuesto</b> en el menú del proyecto.</>,
       <>Agrega cada partida con <b>＋ Partida</b>: código, nombre y montos de materiales, mano de obra e indirectos. O descarga la plantilla, llénala y súbela en <b>Importar partidas desde Excel</b>.</>,
       'Si el presupuesto no viene dividido, crea una sola partida «General» con el monto de materiales.',
+      <>En <b>Por nivel o frente</b>, selecciona el monto de <b>Asignado</b> para editar el presupuesto de materiales de ese frente.</>,
       <>Al pedir material, la requisición lleva su partida. Compras ve cuánto le queda a la partida y un aviso si la compra la pasa.</>,
     ],
-    nota: 'El monto de materiales es el máximo de compras de la partida. Ejecutado: entradas y compras urgentes confirmadas. Comprometido: lo que falta recibir de compras ya hechas y las compras urgentes pendientes.',
+    nota: 'El monto de materiales es el máximo de compras de la partida. En el corte por frente, Asignado es el presupuesto de materiales. Ejecutado es el valor de lo recibido neto de reversiones. Comprometido es la compra pendiente de recibir y Por comprar es lo aprobado que aún no se compra; si no tiene precio, se estima con el costo promedio del material. Para calcular el Saldo proyectado, resta esos tres montos al asignado. Consumido muestra el valor de las salidas netas de devoluciones y reversiones.',
   },
   {
     id: 'reportes',

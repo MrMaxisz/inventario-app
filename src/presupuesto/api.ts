@@ -1,6 +1,7 @@
 // Presupuesto por partidas: datos y permisos (solo deciden qué se muestra; la base vuelve a validar).
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import type { Database } from '../lib/database.types';
 import type { ProyectoActual } from '../proyectos/proyecto';
 
 export type Partida = { id: string; codigo: string | null; nombre: string };
@@ -61,6 +62,32 @@ export function useEstadoPartidas(proyectoId: string, habilitado: boolean) {
       }));
     },
   });
+}
+
+type FilaPresupuestoFrente = Database['public']['Functions']['estado_presupuesto_frentes']['Returns'][number];
+export type EstadoPresupuestoFrente = Omit<FilaPresupuestoFrente, 'frente_id' | 'tipo' | 'orden' | 'activo'> & {
+  frente_id: string | null;
+  tipo: string | null;
+  orden: number | null;
+  activo: boolean | null;
+};
+
+export function useEstadoPresupuestoFrentes(proyectoId: string) {
+  return useQuery({
+    queryKey: ['presupuesto', proyectoId, 'frentes'],
+    queryFn: async (): Promise<EstadoPresupuestoFrente[]> => {
+      const { data, error } = await supabase.rpc('estado_presupuesto_frentes', { p_proyecto: proyectoId });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export async function guardarMontoFrente(proyectoId: string, frenteId: string, materiales: number) {
+  const { error } = await supabase.from('frente_montos').upsert({
+    frente_id: frenteId, proyecto_id: proyectoId, materiales_usd: materiales,
+  });
+  if (error) throw error;
 }
 
 /** Disponible de materiales (puede ser negativo: excedida). */

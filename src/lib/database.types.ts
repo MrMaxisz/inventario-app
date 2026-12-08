@@ -163,6 +163,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"frente_montos": {
+                  Row: {
+                    "actualizado_en": string,"actualizado_por": string | null,"frente_id": string,"materiales_usd": number,"proyecto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"actualizado_por"?: string | null,"frente_id": string,"materiales_usd"?: number,"proyecto_id": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"actualizado_por"?: string | null,"frente_id"?: string,"materiales_usd"?: number,"proyecto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "frente_montos_actualizado_por_fkey"
+      columns: ["actualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "frente_montos_frente_id_fkey"
+      columns: ["frente_id"]
+isOneToOne: true
+      referencedRelation: "frentes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "frente_montos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "frente_montos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
                 },"frentes": {
                   Row: {
                     "activo": boolean,"creado_en": string,"creado_por": string | null,"id": string,"nombre": string,"orden": number,"proyecto_id": string,"tipo": string
@@ -1687,6 +1725,11 @@ isOneToOne: false
 "estado_partidas":
 { Args: { "p_proyecto": string }; Returns: {
               "codigo": string,"comprometido_usd": number,"ejecutado_usd": number,"indirectos_usd": number,"lineas_sin_precio": number,"mano_obra_usd": number,"materiales_usd": number,"nombre": string,"partida_id": string
+            }[]
+                           },
+"estado_presupuesto_frentes":
+{ Args: { "p_proyecto": string }; Returns: {
+              "activo": boolean,"asignado_usd": number,"comprometido_usd": number,"consumido_usd": number,"ejecutado_usd": number,"frente": string,"frente_id": string,"lineas_estimadas": number,"lineas_sin_precio": number,"orden": number,"por_comprar_usd": number,"saldo_proyectado_usd": number,"tipo": string
             }[]
                            },
 "latido":

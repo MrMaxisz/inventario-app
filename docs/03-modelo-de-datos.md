@@ -1,7 +1,7 @@
 # Etapa 3 · Modelo de datos
 
 Sistema de inventarios por proyecto para la empresa. Base: Supabase (PostgreSQL).
-El SQL completo está en `supabase/migrations/` (5 archivos, se aplican en orden) y las pruebas en `pruebas/`.
+Las migraciones se aplican en orden desde `supabase/migrations/`. Las pruebas están en `pruebas/`.
 
 ## Diagrama entidad-relación
 
@@ -23,6 +23,8 @@ erDiagram
   proyectos ||--o{ requisiciones : ""
   requisiciones ||--|{ requisicion_lineas : ""
   proyectos ||--o{ frentes : ""
+  proyectos ||--o{ frente_montos : "presupuesto por frente"
+  frentes ||--o| frente_montos : "monto de materiales"
   frentes |o--o{ requisicion_lineas : "destino del pedido"
   frentes |o--o{ movimientos : "destino en obra"
   requisicion_lineas ||--o| requisicion_precios : "precio negociado"
@@ -77,6 +79,12 @@ erDiagram
   presupuestos {
     uuid proyecto_id PK
     numeric monto_usd
+  }
+  frente_montos {
+    uuid frente_id PK,FK
+    uuid proyecto_id FK
+    numeric materiales_usd
+    timestamptz actualizado_en
   }
   unidades {
     text codigo PK "m, u, rollo, caja"
@@ -252,7 +260,7 @@ erDiagram
   3. Si no hay costo, la línea queda como **costo estimado** (al promedio actual) y Compras registra después el costo real con `valorizar_linea`, sin editar el movimiento.
 - **Reporte por proyecto** (`v_costos_proyecto`): recibido, consumido, trasladado, ajustes y existencia, en USD y contra el presupuesto. Se cumple *existencia ≈ recibido − consumido − trasladado + ajustes*; puede haber diferencias de centavos por redondeo cuando un saldo llega a cero.
 - **Consumido** = salidas a obra − devoluciones. El sobrante que sale del proyecto al cerrarlo se registra como **traslado** y no cuenta como consumo.
-- **Costos ocultos:** van en tablas aparte (`*_costo`, `requisicion_precios`, `presupuestos`, `valorizaciones`) que solo ve quien tiene el permiso "ver costos". Quien no lo tiene ve las cantidades, pero las vistas de costos le salen vacías.
+- **Costos ocultos:** van en tablas aparte (`*_costo`, `requisicion_precios`, `presupuestos`, `frente_montos`, `valorizaciones`) que solo ve quien tiene el permiso "ver costos". Quien no lo tiene ve las cantidades, pero las vistas de costos le salen vacías.
 
 ## Funciones que llama la app
 
@@ -267,6 +275,7 @@ erDiagram
 | `mi_verificacion` | Cualquier usuario con sesión (solo sobre sí mismo) |
 | `estado_frentes` | Equipo del proyecto y administrador. Devuelve cantidades en unidad base. |
 | `estado_partidas` | Quien tiene «ver costos» en el proyecto |
+| `estado_presupuesto_frentes` | Administrador y equipo con «ver costos», excepto Residente y Bodeguero. Devuelve montos en USD y el conteo de líneas sin precio. |
 | `asignar_partida` | Admin, gerente o Compras del proyecto |
 | `registrar_salida`, `registrar_devolucion`, `registrar_traslado` | Bodeguero o residente |
 | `registrar_ajuste`, `revertir_movimiento` | Quien tenga el permiso "ajustes" |
@@ -324,3 +333,5 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 - **Presupuesto por partidas (Fase 3):** `partidas` (nombres, las ve el equipo) y `partida_montos` (materiales, mano de obra e indirectos; solo con «ver costos»). El monto de materiales de una partida es el máximo de compras; pasarlo solo avisa. `estado_partidas(proyecto)` calcula por partida lo ejecutado (valor de entradas y compras urgentes confirmadas, menos reversiones) y lo comprometido (pendiente de requisiciones compradas por su precio, más compras urgentes pendientes), con una fila «Sin partida». Las requisiciones y compras urgentes llevan `partida_id`; las entradas sin requisición se asignan en `movimiento_partida`, porque los movimientos no se editan. `asignar_partida` la cambia (admin, gerente o Compras). Con una sola partida, lo nuevo queda en ella. `presupuestos.monto_usd` es la suma de materiales, para que los reportes de antes sigan igual. Mano de obra e indirectos: por ahora solo el monto presupuestado (migración 17).
 - **Respaldos:** semanales y cifrados, con GitHub Actions (`12-respaldos.md`). Incluyen el esquema y todos los datos, también los usuarios de Auth; no incluyen las fotos de Storage.
 - **Niveles y frentes (Fase 4):** `frentes` guarda el nombre, tipo, orden y estado por proyecto. `requisicion_lineas.frente_id` y `movimientos.frente_id` son opcionales y solo aceptan el frente del mismo proyecto. Los frentes inactivos conservan su historial. `estado_frentes(proyecto)` suma el pedido de requisiciones aprobadas, compradas o recibidas y calcula las salidas netas de devoluciones y reversiones. El pendiente es pedido menos salido. Las solicitudes y movimientos históricos sin frente conservan la referencia vacía (migración 18).
+
+- **Presupuesto por nivel o frente (Fase 4):** `frente_montos` guarda una asignación opcional de materiales en USD, junto con quién la actualizó y cuándo. Valida que el frente pertenezca al proyecto, audita cambios y se publica en tiempo real. El monto permanece al desactivar el frente. `estado_presupuesto_frentes(proyecto)` agrupa las entradas y sus reversiones por la línea de requisición, las compras pendientes según el estado de sus líneas y el consumo neto por el frente del movimiento. Las entradas sin línea de requisición y las compras urgentes se incluyen en «Sin frente». El saldo por frente resta al monto asignado lo ejecutado, lo comprometido y lo que falta comprar (migración 19).

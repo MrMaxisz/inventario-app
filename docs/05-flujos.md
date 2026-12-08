@@ -144,6 +144,14 @@ Una requisición rechazada no se reabre: se crea una nueva. Así queda la histor
 3. Cuando Compras aprueba la requisición, el material empieza a contar como pedido. Al despachar, bodega elige el frente y puede agregar el local, circuito u otro detalle en **Ubicación en obra**.
 4. El equipo consulta pedido, salido neto y pendiente en unidades base. El frente aparece en los detalles, el kardex y el reporte de movimientos, incluida la exportación a Excel. Desactivar un frente lo retira de las nuevas selecciones y conserva su historial.
 
+### Presupuesto de materiales por nivel o frente
+
+1. En **Presupuesto → Por nivel o frente**, el gerente con «ver costos» o el administrador selecciona **Asignado** e ingresa un monto. Las partidas y los frentes son cortes independientes. La pantalla compara los totales de materiales de ambos.
+2. Una línea aprobada suma en **Por comprar** con su precio o, si aún no lo tiene, con el costo promedio actual del material en el proyecto (se cuenta como estimada). Al registrarse la orden, el valor pendiente de recibirse pasa a **Comprometido**. Una línea comprada sin precio, o aprobada sin precio ni costo promedio, incrementa el aviso.
+3. Cuando bodega registra una entrada parcial, el valor de lo recibido pasa a **Ejecutado** según el frente de la línea. Revertir la entrada descuenta su valor ejecutado y repone el pendiente de recibir. Las entradas sin línea de requisición y las compras urgentes quedan en **Sin frente**.
+4. Las salidas con frente aumentan **Consumido** y las devoluciones con frente lo reducen. Las reversiones compensan el movimiento original. El **Saldo proyectado** resta de lo asignado el ejecutado, el comprometido y lo que falta comprar. Un saldo negativo se muestra como «Se pasa por $X».
+5. La tabla conserva lo asignado y el historial de los frentes inactivos. Quien tiene acceso a los montos y permiso «exportar» puede descargarla en Excel.
+
 ---
 
 ## 5. Préstamo y devolución de herramienta

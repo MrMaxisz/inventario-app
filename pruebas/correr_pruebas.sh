@@ -25,6 +25,9 @@ psqlc -q < pruebas/10_pruebas_flujos.sql | tail -8
 echo "== Niveles y frentes"
 psqlc -q < pruebas/20_pruebas_frentes.sql | tail -8
 
+echo "== Presupuesto por nivel o frente"
+psqlc -q < pruebas/30_pruebas_presupuesto_frentes.sql | tail -8
+
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null
 select pruebas.usuario('bodeguero'); set role authenticated;

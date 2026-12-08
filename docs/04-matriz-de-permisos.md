@@ -41,12 +41,16 @@ Los frentes activos se pueden seleccionar según el permiso de cada flujo. El au
 | Crear, editar, activar y desactivar frentes del proyecto activo | ✅ | — | ✅ | — | ✅ | — | — |
 | Ver presupuesto por partidas (montos, ejecutado, comprometido) | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
 | Definir el presupuesto: partidas con materiales, mano de obra e indirectos | ✅ | — | 🔑 ver costos | — | — | — | — |
+| Ver presupuesto por nivel o frente | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | 🔑 ver costos | 🔑 ver costos |
+| Asignar el monto de materiales por nivel o frente en un proyecto activo | ✅ | — | 🔑 ver costos | — | — | — | — |
 | Ver los nombres de las partidas y elegir la de una requisición | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cambiar la partida de una requisición, compra urgente o entrada | ✅ | ✅ | ✅ | — | — | — | — |
 
 El monto de materiales de cada partida es el máximo que Compras puede gastar en ella. Pasarlo **solo avisa**: al registrar la orden de compra y en el presupuesto, donde la partida queda como «Excedida». Si el proyecto tiene una sola partida, todo lo nuevo queda en ella.
 | Archivar proyecto | ✅ | — | ✅ | — | — | — | — |
 | Reabrir proyecto archivado (con motivo) | ✅ | — | — | — | — | — | — |
+
+El presupuesto por frente requiere «ver costos». Residente y Bodeguero conservan su consulta de consumo en unidades base en **Niveles y frentes**. Exportar los montos requiere además el permiso «exportar».
 | Ver la lista de verificación de cierre | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Invitar, desactivar o restablecer contraseña | ✅ | — | — | — | — | — | — |
 | Editar su propio nombre y teléfono | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

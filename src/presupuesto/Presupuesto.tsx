@@ -14,6 +14,7 @@ import {
   type EstadoPartida,
 } from './api';
 import { PillPartida } from './Partidas';
+import { PresupuestoFrentes } from './PresupuestoFrentes';
 
 export function Presupuesto() {
   const proyecto = useProyecto();
@@ -21,6 +22,7 @@ export function Presupuesto() {
   const partidas = usePartidas(proyecto.id);
   useCambiosEnVivo(proyecto.id, ['movimientos', 'requisiciones', 'compras_urgentes'], [['presupuesto', proyecto.id]]);
   const edita = puedeEditarPresupuesto(proyecto);
+  const veFrentes = proyecto.permisos.esAdmin || !['residente', 'bodeguero'].includes(proyecto.permisos.rol ?? '');
   const [editando, setEditando] = useState<string | 'nueva' | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -102,6 +104,7 @@ export function Presupuesto() {
           )}
           {!conPartida.length && sinPartida && <TablaPartidas filas={[]} sinPartida={sinPartida} edita={false} editando={null} setEditando={() => undefined} proyecto={proyecto} listo={listo} />}
 
+          {veFrentes && <PresupuestoFrentes key={proyecto.id} proyecto={proyecto} materialesPartidas={tot.materiales} />}
           {edita && <ImportarPartidas proyecto={proyecto} existentes={partidas.data ?? []} listo={listo} />}
         </>
       )}
@@ -128,7 +131,7 @@ function TablaPartidas({ filas, sinPartida, edita, editando, setEditando, proyec
       <ul className="grid gap-2 md:hidden">
         {[...filas, ...(sinPartida ? [sinPartida] : [])].map((f) => (
           <li key={f.partida_id ?? 'sin'} className="tarjeta grid gap-1 p-3">
-            {editando === f.partida_id ? <FormPartida proyecto={proyecto} fila={f} listo={listo} /> : (
+            {f.partida_id && editando === f.partida_id ? <FormPartida proyecto={proyecto} fila={f} listo={listo} /> : (
               <>
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-semibold">{f.partida_id ? etiquetaPartida(f) : 'Sin partida'}</span>
