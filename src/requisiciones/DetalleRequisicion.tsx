@@ -69,6 +69,7 @@ export function DetalleRequisicion() {
             proveedor:proveedores(nombre),
             lineas:requisicion_lineas(id, cantidad, unidad, factor, cantidad_base, cantidad_comprada_base, notas,
               material:materiales(id, codigo, descripcion, unidad_base),
+              frente:frentes(nombre),
               precio:requisicion_precios(precio_unitario_base),
               recibido:movimiento_lineas(delta_base))`)
           .eq('id', requisicionId!)
@@ -137,6 +138,7 @@ export function DetalleRequisicion() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['requisiciones', proyecto.id] }),
       queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
+      queryClient.invalidateQueries({ queryKey: ['frentes', proyecto.id, 'estado'] }),
     ]);
     mensajeOk?.();
   }
@@ -351,6 +353,7 @@ export function DetalleRequisicion() {
                           <div className="min-w-0">
                             <p className="font-semibold leading-tight">{l.material?.descripcion}</p>
                             <p className="text-xs text-tenue"><span className="font-mono">{l.material?.codigo}</span> · se pidieron {fmtCantidad(Number(l.cantidad), l.unidad)}</p>
+                            {l.frente && <p className="text-xs text-tenue">Frente: {l.frente.nombre}</p>}
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[10rem_12rem]">
@@ -400,6 +403,7 @@ export function DetalleRequisicion() {
                         <span>
                           <span className="font-mono">{l.material?.codigo}</span>
                           {l.unidad !== l.material?.unidad_base && <> · = {fmtCantidad(Number(l.cantidad_base), l.material?.unidad_base ?? '')}</>}
+                          {l.frente && <> · Frente: {l.frente.nombre}</>}
                         </span>
                         {seCompro && (
                           <span className="num">

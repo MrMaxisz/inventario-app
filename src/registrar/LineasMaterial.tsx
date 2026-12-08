@@ -13,6 +13,8 @@ export type Linea = {
   costo: string;
   /** Línea de la orden de compra que se está recibiendo. */
   reqLinea?: { id: string; pendienteBase: number };
+  /** Nivel o frente al que se destina una línea de requisición. */
+  frenteId?: string;
   /** Solo en ajustes: 1 suma (sobrante), -1 resta (faltante o merma). */
   signo?: 1 | -1;
 };

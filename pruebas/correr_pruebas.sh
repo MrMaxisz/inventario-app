@@ -17,10 +17,13 @@ psqlc() { docker exec -i "$CONT" psql -U postgres -d inv -v ON_ERROR_STOP=1 "$@"
 
 echo "== Base limpia + migraciones"
 docker exec "$CONT" psql -U postgres -qc "drop database if exists inv with (force)" -c "create database inv"
-cat pruebas/00_stub_supabase.sql supabase/migrations/*.sql | psqlc -q 2>&1 | grep -v -e wal_level -e 'logical' || true
+cat pruebas/00_stub_supabase.sql supabase/migrations/*.sql | psqlc -q
 
 echo "== Permisos y flujos"
 psqlc -q < pruebas/10_pruebas_flujos.sql | tail -8
+
+echo "== Niveles y frentes"
+psqlc -q < pruebas/20_pruebas_frentes.sql | tail -8
 
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null

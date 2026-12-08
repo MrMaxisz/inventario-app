@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SelectorPartida } from '../presupuesto/Partidas';
+import { useFrentes } from '../frentes/api';
+import { SelectorFrente } from '../frentes/SelectorFrente';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, type Tablas } from '../lib/supabase';
@@ -21,10 +23,12 @@ const nuevaClave = () => `n${++contador}`;
  * Proyecto, factor y cantidad base los completa un trigger en la base (y la app
  * no tiene permiso de escribirlos), pero los tipos generados los piden.
  */
-const nuevaLinea = (requisicion_id: string, datos: { material_id: string; cantidad: number; unidad: string }) =>
+type DatosLinea = { material_id: string; cantidad: number; unidad: string; frente_id: string | null };
+
+const nuevaLinea = (requisicion_id: string, datos: DatosLinea) =>
   ({ requisicion_id, ...datos }) as Tablas['requisicion_lineas']['Insert'];
 
-type Original = { id: string; numero: number; lineas: Map<string, { material_id: string; cantidad: number; unidad: string }> };
+type Original = { id: string; numero: number; lineas: Map<string, DatosLinea> };
 
 /**
  * Crea una requisición nueva o edita un borrador propio. Se guarda como
@@ -39,6 +43,7 @@ export function EditarRequisicion() {
   const enLinea = useEnLinea();
   const materiales = useMateriales();
   const existencias = useExistencias(proyecto.id);
+  const frentes = useFrentes(proyecto.id);
   const raiz = `/p/${proyecto.id}`;
   // «Crear una nueva a partir de esta» (desde una requisición rechazada).
   const estadoNav = useLocation().state as { copia?: string } | null;
@@ -52,7 +57,7 @@ export function EditarRequisicion() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('requisiciones')
-        .select('id, numero, estado, titulo, necesaria_para, notas, partida_id, creado_por, motivo_rechazo, lineas:requisicion_lineas(id, material_id, cantidad, unidad)')
+        .select('id, numero, estado, titulo, necesaria_para, notas, partida_id, creado_por, motivo_rechazo, lineas:requisicion_lineas(id, material_id, cantidad, unidad, frente_id)')
         .eq('id', fuente!)
         .eq('proyecto_id', proyecto.id)
         .maybeSingle();
@@ -74,7 +79,7 @@ export function EditarRequisicion() {
   const cargado = useRef(false);
 
   useEffect(() => {
-    if (cargado.current || !borrador.data || !materiales.data) return;
+    if (cargado.current || !borrador.data || !materiales.data || (copia && frentes.isPending)) return;
     cargado.current = true;
     const r = borrador.data;
     const porId = new Map(materiales.data.map((m) => [m.id, m]));
@@ -86,15 +91,22 @@ export function EditarRequisicion() {
     setLineas(
       r.lineas
         .filter((l) => porId.has(l.material_id))
-        .map((l) => ({ clave: requisicionId ? l.id : nuevaClave(), material: porId.get(l.material_id)!, cantidad: String(Number(l.cantidad)), unidad: l.unidad, costo: '' })),
+        .map((l) => ({
+          clave: requisicionId ? l.id : nuevaClave(),
+          material: porId.get(l.material_id)!,
+          cantidad: String(Number(l.cantidad)),
+          unidad: l.unidad,
+          costo: '',
+          frenteId: requisicionId || frentes.data?.some((f) => f.id === l.frente_id && f.activo) ? l.frente_id ?? '' : '',
+        })),
     );
     if (!requisicionId) return; // copia: se guardará como requisición nueva
     original.current = {
       id: r.id,
       numero: r.numero,
-      lineas: new Map(r.lineas.map((l) => [l.id, { material_id: l.material_id, cantidad: Number(l.cantidad), unidad: l.unidad }])),
+      lineas: new Map(r.lineas.map((l) => [l.id, { material_id: l.material_id, cantidad: Number(l.cantidad), unidad: l.unidad, frente_id: l.frente_id }])),
     };
-  }, [borrador.data, materiales.data]);
+  }, [borrador.data, copia, frentes.data, frentes.isPending, materiales.data, requisicionId]);
 
   const ocupado = paso !== 'editando';
   const hoy = hoySV();
@@ -133,10 +145,11 @@ export function EditarRequisicion() {
       quitar.forEach((k) => antes.delete(k));
     }
     for (const l of lineas) {
-      const datos = { material_id: l.material.id, cantidad: leerNumero(l.cantidad)!, unidad: l.unidad };
+      const datos: DatosLinea = { material_id: l.material.id, cantidad: leerNumero(l.cantidad)!, unidad: l.unidad, frente_id: l.frenteId || null };
       const previa = antes.get(l.clave);
       if (previa) {
-        if (previa.material_id === datos.material_id && previa.cantidad === datos.cantidad && previa.unidad === datos.unidad) continue;
+        if (previa.material_id === datos.material_id && previa.cantidad === datos.cantidad && previa.unidad === datos.unidad
+          && previa.frente_id === datos.frente_id) continue;
         const { error: e } = await supabase.from('requisicion_lineas').update(datos).eq('id', l.clave);
         if (e) throw e;
         antes.set(l.clave, datos);
@@ -191,7 +204,7 @@ export function EditarRequisicion() {
       </div>
     );
   }
-  if (materiales.isPending || (fuente && borrador.isPending)) return <Cargando />;
+  if (materiales.isPending || (fuente && borrador.isPending) || (copia && frentes.isPending)) return <Cargando />;
   if (materiales.isError) return <ErrorDeCarga error={materiales.error} reintentar={() => void materiales.refetch()} />;
   if (borrador.isError) return <ErrorDeCarga error={borrador.error} reintentar={() => void borrador.refetch()} />;
   if (requisicionId && (!borrador.data || borrador.data.estado !== 'borrador' || borrador.data.creado_por !== perfil?.id)) {
@@ -243,11 +256,17 @@ export function EditarRequisicion() {
               <h2 className="font-semibold">Materiales que se piden</h2>
               {lineas.length > 0 && <span className="text-sm text-tenue">{lineas.length} {lineas.length === 1 ? 'material' : 'materiales'}</span>}
             </div>
+            {frentes.isError && <ErrorDeCarga error={frentes.error} reintentar={() => void frentes.refetch()} />}
             <LineasMaterial
               lineas={lineas}
               cambiar={setLineas}
               mostrarCosto={false}
               deshabilitado={ocupado}
+              extra={(l) => (
+                <SelectorFrente frentes={frentes.data ?? []} valor={l.frenteId ?? ''}
+                  cambiar={(frenteId) => setLineas((ls) => ls.map((actual) => actual.clave === l.clave ? { ...actual, frenteId } : actual))}
+                  deshabilitado={ocupado || frentes.isPending || frentes.isError} />
+              )}
               info={(l) => {
                 const hay = existencias.data?.get(l.material.id);
                 return hay != null ? <>hay {fmtCantidad(hay, l.material.unidad_base)}</> : null;
@@ -255,7 +274,7 @@ export function EditarRequisicion() {
             />
             <SelectorMaterial
               materiales={materiales.data!}
-              excluir={new Set(lineas.map((l) => l.material.id))}
+              excluir={new Set(frentes.data?.some((f) => f.activo) ? [] : lineas.map((l) => l.material.id))}
               existencias={existencias.data}
               alElegir={agregarMaterial}
             />

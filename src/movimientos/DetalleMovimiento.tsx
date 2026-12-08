@@ -125,6 +125,7 @@ export function DetalleMovimiento() {
             persona:perfiles!movimientos_persona_usuario_id_fkey(nombre),
             requisicion:requisiciones(id, numero, titulo),
             compra:compras_urgentes(id, numero),
+            frente:frentes(nombre),
             asignacion:movimiento_partida(partida_id),
             revision:revisiones_entrada(comentario, revisado_en, revisor:perfiles!revisiones_entrada_revisado_por_fkey(nombre))`)
           .eq('id', movimientoId!)
@@ -275,6 +276,7 @@ export function DetalleMovimiento() {
             {mov.tipo === 'compra_urgente' && !mov.proveedor && mov.notas && <Dato etiqueta="Proveedor">{mov.notas}</Dato>}
             {persona && <Dato etiqueta={mov.tipo === 'devolucion' ? 'Devolvió' : mov.tipo === 'compra_urgente' ? 'Compró' : 'Retiró'}>{persona}</Dato>}
             {mov.destino && <Dato etiqueta={mov.tipo === 'devolucion' ? 'De dónde regresa' : mov.tipo === 'traslado' ? 'A dónde va' : 'Para qué'}>{mov.destino}</Dato>}
+            {mov.frente && <Dato etiqueta="Nivel o frente">{mov.frente.nombre}</Dato>}
             {mov.ubicacion_obra && <Dato etiqueta="Ubicación en obra">{mov.ubicacion_obra}</Dato>}
             {mov.motivo && <Dato etiqueta="Motivo">{mov.motivo}</Dato>}
             {original && <Dato etiqueta="Revierte a"><Link className="font-medium underline" to={`${raiz}/movimientos/${original.id}`}>{nombreTipoMovimiento(original.tipo)} {numeroMovimiento(original.numero)}</Link></Dato>}
@@ -331,6 +333,7 @@ export function DetalleMovimiento() {
                           queryClient.invalidateQueries({ queryKey: ['movimientos', proyecto.id] }),
                           queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
                           queryClient.invalidateQueries({ queryKey: ['inicio', proyecto.id] }),
+                          queryClient.invalidateQueries({ queryKey: ['frentes', proyecto.id, 'estado'] }),
                         ]);
                       }} />
                     )}

@@ -30,11 +30,15 @@ En todas las filas el usuario debe estar activo, y para registrar algo el proyec
 
 ### Proyectos y usuarios
 
+Los frentes activos se pueden seleccionar según el permiso de cada flujo. El autor puede elegir un frente por línea de su borrador de requisición. Quien puede registrar salidas y devoluciones puede elegir un frente para el movimiento. Los frentes desactivados siguen disponibles en consultas históricas.
+
 | Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
 |---|---|---|---|---|---|---|---|
 | Ver el proyecto, su equipo y sus encargados de bodega | ✅ todos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Crear y editar proyectos | ✅ | — | — | — | — | — | — |
 | Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — |
+| Consultar niveles, frentes y su consumo en unidades base | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Crear, editar, activar y desactivar frentes del proyecto activo | ✅ | — | ✅ | — | ✅ | — | — |
 | Ver presupuesto por partidas (montos, ejecutado, comprometido) | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
 | Definir el presupuesto: partidas con materiales, mano de obra e indirectos | ✅ | — | 🔑 ver costos | — | — | — | — |
 | Ver los nombres de las partidas y elegir la de una requisición | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

@@ -31,6 +31,7 @@ type LineaReq = {
   unidad: string;
   factor: number;
   pendienteBase: number;
+  frente: string | null;
 };
 
 type RequisicionComprada = {
@@ -55,7 +56,7 @@ function useRequisicionesCompradas(proyectoId: string) {
         .from('requisiciones')
         .select(`id, numero, titulo, numero_oc, proveedor_id, proveedor:proveedores(nombre),
           lineas:requisicion_lineas(id, material_id, cantidad, unidad, factor, cantidad_base, cantidad_comprada_base,
-            recibido:movimiento_lineas(delta_base))`)
+            frente:frentes(nombre), recibido:movimiento_lineas(delta_base))`)
         .eq('proyecto_id', proyectoId)
         .eq('estado', 'comprada')
         .order('numero', { ascending: false });
@@ -77,6 +78,7 @@ function useRequisicionesCompradas(proyectoId: string) {
             unidad: l.unidad,
             factor: Number(l.factor),
             pendienteBase: Math.round((pedido - recibido) * 10_000) / 10_000,
+            frente: l.frente?.nombre ?? null,
           };
         }),
       }));
@@ -146,7 +148,7 @@ export function NuevaEntrada() {
 
   function agregarMaterial(m: MaterialCatalogo) {
     // Si el material está en la OC y aún no se agregó, se liga a su línea.
-    const deOC = requisicion?.lineas.find((l) => l.material_id === m.id && l.pendienteBase > 0);
+    const deOC = pendientesDeAgregar.find((l) => l.material_id === m.id);
     setLineas((ls) => [
       ...ls,
       {
@@ -169,6 +171,10 @@ export function NuevaEntrada() {
   }
 
   const lineasReq = new Map(requisicion?.lineas.map((l) => [l.id, l]) ?? []);
+  const asignadas = new Set(lineas.map((l) => l.reqLinea?.id));
+  const pendientesDeAgregar = requisicion?.lineas.filter((l) => l.pendienteBase > 0 && !asignadas.has(l.id)) ?? [];
+  const excluir = new Set(lineas.map((l) => l.material.id));
+  pendientesDeAgregar.forEach((l) => excluir.delete(l.material_id));
   const hayDiferencias = !!requisicion && lineas.some(difiere);
   const necesitaNumero = !requisicion?.numero_oc;
 
@@ -300,7 +306,10 @@ export function NuevaEntrada() {
               deshabilitado={ocupado}
               info={(l) => {
                 const rl = l.reqLinea ? lineasReq.get(l.reqLinea.id) : null;
-                if (rl) return <>pendiente <b className="num text-tinta">{fmtCantidad(Math.round((rl.pendienteBase / rl.factor) * 10_000) / 10_000, rl.unidad)}</b></>;
+                if (rl) return <>
+                  {rl.frente && <span className="block">Frente: {rl.frente}</span>}
+                  pendiente <b className="num text-tinta">{fmtCantidad(Math.round((rl.pendienteBase / rl.factor) * 10_000) / 10_000, rl.unidad)}</b>
+                </>;
                 const hay = existencias.data?.get(l.material.id);
                 return hay != null ? <>hay {fmtCantidad(hay, l.material.unidad_base)}</> : null;
               }}
@@ -315,10 +324,10 @@ export function NuevaEntrada() {
             />
             <SelectorMaterial
               materiales={materiales.data!}
-              excluir={new Set(lineas.map((l) => l.material.id))}
+              excluir={excluir}
               existencias={existencias.data}
               alElegir={agregarMaterial}
-              etiqueta={requisicion ? 'Agregar material fuera de la OC' : 'Agregar material'}
+              etiqueta={requisicion && pendientesDeAgregar.length === 0 ? 'Agregar material fuera de la OC' : 'Agregar material'}
             />
           </section>
 

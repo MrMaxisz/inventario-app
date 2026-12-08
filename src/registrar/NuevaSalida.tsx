@@ -7,6 +7,8 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad, nombreRol } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+import { useFrentes } from '../frentes/api';
+import { SelectorFrente } from '../frentes/SelectorFrente';
 import { useProyecto, type ProyectoActual } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Vacio } from '../ui/Estados';
 import { LineasMaterial, cantidadBase, leerNumero, type Linea } from './LineasMaterial';
@@ -83,6 +85,8 @@ export function NuevaSalida() {
   const existencias = useExistencias(proyecto.id);
   const equipo = useEquipo(proyecto.id);
   const otros = useOtrosProyectos(proyecto.id);
+  const usaFrente = tipo === 'salida' || tipo === 'devolucion';
+  const frentes = useFrentes(proyecto.id, usaFrente);
   // Lo disponible se actualiza al instante si alguien más despacha a la vez.
   useCambiosEnVivo(proyecto.id, ['saldos'], [['inventario', proyecto.id]]);
 
@@ -90,6 +94,7 @@ export function NuevaSalida() {
   const [personaNombre, setPersonaNombre] = useState('');
   const [destino, setDestino] = useState('');
   const [ubicacion, setUbicacion] = useState('');
+  const [frente, setFrente] = useState('');
   const [motivo, setMotivo] = useState('');
   const [notas, setNotas] = useState('');
   const [lineas, setLineas] = useState<Linea[]>([]);
@@ -110,6 +115,7 @@ export function NuevaSalida() {
 
   function cambiarTipo(t: TipoSalida) {
     setParams({ tipo: t }, { replace: true });
+    if (t !== tipo) setFrente('');
     setError(null);
     setIntento(false);
     // Las líneas se conservan; en ajuste empiezan restando (lo más común: faltante o merma).
@@ -161,13 +167,14 @@ export function NuevaSalida() {
         : { p_persona_usuario: persona }
       : {};
     const p_notas = notas.trim() || undefined;
+    const p_frente = frente || undefined;
     setGuardando(true);
     try {
       const respuesta =
         tipo === 'salida'
-          ? await supabase.rpc('registrar_salida', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_ubicacion_obra: ubicacion.trim() || undefined, p_notas })
+          ? await supabase.rpc('registrar_salida', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_ubicacion_obra: ubicacion.trim() || undefined, p_notas, p_frente })
           : tipo === 'devolucion'
-            ? await supabase.rpc('registrar_devolucion', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_notas })
+            ? await supabase.rpc('registrar_devolucion', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_notas, p_frente })
             : tipo === 'traslado'
               ? await supabase.rpc('registrar_traslado', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), p_motivo: motivo.trim(), p_notas })
               : await supabase.rpc('registrar_ajuste', { p_proyecto: proyecto.id, p_lineas, p_motivo: motivo.trim(), p_notas });
@@ -175,6 +182,7 @@ export function NuevaSalida() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
         queryClient.invalidateQueries({ queryKey: ['movimientos', proyecto.id] }),
+        queryClient.invalidateQueries({ queryKey: ['frentes', proyecto.id, 'estado'] }),
       ]);
       navigate(`/p/${proyecto.id}/movimientos/${respuesta.data}`, { state: { recien: true } });
     } catch (err) {
@@ -276,6 +284,14 @@ export function NuevaSalida() {
                   </datalist>
                 )}
               </label>
+            )}
+
+            {usaFrente && (
+              <>
+                <SelectorFrente frentes={frentes.data ?? []} valor={frente} cambiar={setFrente}
+                  deshabilitado={guardando || frentes.isPending || frentes.isError} />
+                {frentes.isError && <ErrorDeCarga error={frentes.error} reintentar={() => void frentes.refetch()} />}
+              </>
             )}
 
             {tipo === 'salida' && (

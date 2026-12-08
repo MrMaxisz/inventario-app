@@ -163,6 +163,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"frentes": {
+                  Row: {
+                    "activo": boolean,"creado_en": string,"creado_por": string | null,"id": string,"nombre": string,"orden": number,"proyecto_id": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"nombre": string,"orden"?: number,"proyecto_id": string,"tipo"?: string
+                  }
+                  Update: {
+                    "activo"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"nombre"?: string,"orden"?: number,"proyecto_id"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "frentes_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "frentes_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "frentes_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
                 },"herramienta_cambios": {
                   Row: {
                     "a_estado": Database["public"]['Enums']["estado_herramienta"],"a_proyecto_id": string | null,"de_estado": Database["public"]['Enums']["estado_herramienta"],"de_proyecto_id": string | null,"herramienta_id": string,"id": string,"motivo": string,"registrado_en": string,"registrado_por": string
@@ -499,14 +531,14 @@ isOneToOne: false
                   ]
                 },"movimientos": {
                   Row: {
-                    "compra_urgente_id": string | null,"comprobante_ruta": string | null,"destino": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"] | null,"fecha": string,"id": string,"motivo": string | null,"movimiento_revertido_id": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"persona_nombre": string | null,"persona_usuario_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision": boolean,"requisicion_id": string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra": string | null
+                    "compra_urgente_id": string | null,"comprobante_ruta": string | null,"destino": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"] | null,"fecha": string,"frente_id": string | null,"id": string,"motivo": string | null,"movimiento_revertido_id": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"persona_nombre": string | null,"persona_usuario_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision": boolean,"requisicion_id": string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
+                    "compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
                   }
                   Update: {
-                    "compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"registrado_por"?: string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
+                    "compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"registrado_por"?: string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
                   }
                   Relationships: [
                     {
@@ -514,6 +546,12 @@ isOneToOne: false
       columns: ["compra_urgente_id"]
 isOneToOne: true
       referencedRelation: "compras_urgentes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimientos_frente_id_fkey"
+      columns: ["frente_id"]
+isOneToOne: false
+      referencedRelation: "frentes"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "movimientos_movimiento_revertido_id_fkey"
@@ -805,17 +843,23 @@ isOneToOne: false
                   ]
                 },"requisicion_lineas": {
                   Row: {
-                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base": number | null,"factor": number,"id": string,"material_id": string,"notas": string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
+                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base": number | null,"factor": number,"frente_id": string | null,"id": string,"material_id": string,"notas": string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base"?: number | null,"factor": number,"id"?: string,"material_id": string,"notas"?: string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
+                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base"?: number | null,"factor": number,"frente_id"?: string | null,"id"?: string,"material_id": string,"notas"?: string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
                   }
                   Update: {
-                    "cantidad"?: number,"cantidad_base"?: number,"cantidad_comprada_base"?: number | null,"factor"?: number,"id"?: string,"material_id"?: string,"notas"?: string | null,"proyecto_id"?: string,"requisicion_id"?: string,"unidad"?: string
+                    "cantidad"?: number,"cantidad_base"?: number,"cantidad_comprada_base"?: number | null,"factor"?: number,"frente_id"?: string | null,"id"?: string,"material_id"?: string,"notas"?: string | null,"proyecto_id"?: string,"requisicion_id"?: string,"unidad"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "requisicion_lineas_frente_id_fkey"
+      columns: ["frente_id"]
+isOneToOne: false
+      referencedRelation: "frentes"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "requisicion_lineas_material_id_fkey"
       columns: ["material_id"]
 isOneToOne: false
@@ -1376,7 +1420,7 @@ isOneToOne: false
                   ]
                 },"v_kardex": {
                   Row: {
-                    "cantidad": number,"codigo": string,"comprobante_ruta": string | null,"concepto": Database["public"]['Enums']["tipo_movimiento"] | null,"delta_base": number,"descripcion": string,"destino": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"] | null,"fecha": string,"linea_id": string,"material_id": string,"motivo": string | null,"movimiento_id": string,"movimiento_revertido_id": string | null,"numero": number,"numero_oc": string | null,"persona": string | null,"proveedor": string | null,"proyecto_id": string,"registrado_por": string,"registrado_por_nombre": string | null,"requiere_revision": boolean,"saldo_base": number | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra": string | null,"unidad": string,"unidad_base": string
+                    "cantidad": number,"codigo": string,"comprobante_ruta": string | null,"concepto": Database["public"]['Enums']["tipo_movimiento"] | null,"delta_base": number,"descripcion": string,"destino": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"] | null,"fecha": string,"frente": string | null,"linea_id": string,"material_id": string,"motivo": string | null,"movimiento_id": string,"movimiento_revertido_id": string | null,"numero": number,"numero_oc": string | null,"persona": string | null,"proveedor": string | null,"proyecto_id": string,"registrado_por": string,"registrado_por_nombre": string | null,"requiere_revision": boolean,"saldo_base": number | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra": string | null,"unidad": string,"unidad_base": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1635,6 +1679,11 @@ isOneToOne: false
 "enviar_requisicion":
 { Args: { "p_requisicion": string }; Returns: undefined
                            },
+"estado_frentes":
+{ Args: { "p_proyecto": string }; Returns: {
+              "activo": boolean,"codigo": string,"descripcion": string,"frente": string,"frente_id": string,"material_id": string,"orden": number,"pedido_base": number,"pendiente_base": number,"salido_base": number,"tipo": string,"unidad_base": string
+            }[]
+                           },
 "estado_partidas":
 { Args: { "p_proyecto": string }; Returns: {
               "codigo": string,"comprometido_usd": number,"ejecutado_usd": number,"indirectos_usd": number,"lineas_sin_precio": number,"mano_obra_usd": number,"materiales_usd": number,"nombre": string,"partida_id": string
@@ -1668,13 +1717,13 @@ isOneToOne: false
 { Args: { "p_comprobante_ruta": string,"p_documento_numero"?: string,"p_documento_tipo"?: Database["public"]['Enums']["tipo_documento"],"p_fecha_compra"?: string,"p_lineas": Json,"p_motivo": string,"p_proveedor"?: string,"p_proveedor_texto"?: string,"p_proyecto": string,"p_total_usd": number }; Returns: string
                            },
 "registrar_devolucion":
-{ Args: { "p_destino": string,"p_lineas": Json,"p_notas"?: string,"p_persona_nombre"?: string,"p_persona_usuario"?: string,"p_proyecto": string }; Returns: string
+{ Args: { "p_destino": string,"p_frente"?: string,"p_lineas": Json,"p_notas"?: string,"p_persona_nombre"?: string,"p_persona_usuario"?: string,"p_proyecto": string }; Returns: string
                            },
 "registrar_entrada":
 { Args: { "p_comprobante_ruta": string,"p_documento_numero": string,"p_documento_tipo": Database["public"]['Enums']["tipo_documento"],"p_lineas": Json,"p_notas"?: string,"p_numero_oc"?: string,"p_proveedor": string,"p_proyecto": string,"p_requisicion"?: string }; Returns: string
                            },
 "registrar_salida":
-{ Args: { "p_destino": string,"p_lineas": Json,"p_notas"?: string,"p_persona_nombre"?: string,"p_persona_usuario"?: string,"p_proyecto": string,"p_ubicacion_obra"?: string }; Returns: string
+{ Args: { "p_destino": string,"p_frente"?: string,"p_lineas": Json,"p_notas"?: string,"p_persona_nombre"?: string,"p_persona_usuario"?: string,"p_proyecto": string,"p_ubicacion_obra"?: string }; Returns: string
                            },
 "registrar_traslado":
 { Args: { "p_destino": string,"p_lineas": Json,"p_motivo": string,"p_notas"?: string,"p_proyecto": string }; Returns: string

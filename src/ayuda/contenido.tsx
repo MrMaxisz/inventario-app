@@ -38,7 +38,7 @@ export const TAREAS: Tarea[] = [
     pasos: [
       <>Toca <b>＋ Registrar</b> y elige <b>Salida a obra</b>, <b>Devolución de obra</b> o <b>Traslado de sobrante</b>.</>,
       'Agrega los materiales: la pantalla muestra lo disponible en ese momento.',
-      'En una salida, indica quién retira (un usuario o el nombre de la persona) y para qué; si quieres, el nivel, local o circuito.',
+      'En una salida, indica quién retira y para qué. Si aplica, elige el nivel o frente y anota la ubicación en obra, como el local o circuito.',
       'Guarda. El saldo se actualiza al instante en todas las pantallas.',
     ],
     nota: 'Si no alcanza el material, la app no deja guardar y te dice cuánto hay.',
@@ -50,11 +50,22 @@ export const TAREAS: Tarea[] = [
     roles: ['residente', 'gerente', 'bodeguero'],
     pasos: [
       <>Toca <b>＋ Registrar → Requisición a Compras</b>.</>,
-      'Escribe un título, la fecha en que se necesita y agrega los materiales con cantidad y unidad.',
+      'Escribe un título y la fecha en que se necesita. Agrega los materiales con cantidad, unidad y, si aplica, un frente por línea.',
       <>Mientras sea borrador puedes editarla. Cuando esté lista, toca <b>Enviar a Compras</b>.</>,
       <>En <b>Requisiciones</b> ves si Compras la aprobó, la rechazó (con el motivo) o ya registró la compra.</>,
     ],
     nota: 'Cuando llegue el material, bodega lo recibe con una entrada ligada a la requisición.',
+  },
+  {
+    id: 'frentes',
+    titulo: 'Niveles y frentes',
+    quien: 'Todo el equipo consulta. El administrador, el gerente y el residente administran.',
+    roles: ['compras', 'gerente', 'bodeguero', 'residente', 'tecnico', 'lectura'],
+    pasos: [
+      <>En el menú del proyecto, abre <b>Niveles y frentes</b>. Para crear uno, toca <b>Agregar frente</b>, escribe su nombre y elige el tipo y el orden.</>,
+      'Al pedir material puedes asignar un frente a cada línea. Al registrar una salida o devolución, elige el frente al que va el material o del que regresa.',
+      'Consulta cuánto se pidió, cuánto salió y cuánto queda pendiente por material. Si un frente ya no se usa, desactívalo para conservar su historial.',
+    ],
   },
   {
     id: 'aprobar',

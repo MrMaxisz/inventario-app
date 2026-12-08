@@ -22,6 +22,9 @@ erDiagram
 
   proyectos ||--o{ requisiciones : ""
   requisiciones ||--|{ requisicion_lineas : ""
+  proyectos ||--o{ frentes : ""
+  frentes |o--o{ requisicion_lineas : "destino del pedido"
+  frentes |o--o{ movimientos : "destino en obra"
   requisicion_lineas ||--o| requisicion_precios : "precio negociado"
   proveedores |o--o{ requisiciones : "orden de compra"
 
@@ -262,6 +265,7 @@ erDiagram
 | `solicitar_herramienta`, `cancelar_solicitud_herramienta` | Todos menos solo lectura; cancela solo quien pidió |
 | `despachar_solicitud_herramienta`, `rechazar_solicitud_herramienta` | Bodeguero, residente o admin |
 | `mi_verificacion` | Cualquier usuario con sesión (solo sobre sí mismo) |
+| `estado_frentes` | Equipo del proyecto y administrador. Devuelve cantidades en unidad base. |
 | `estado_partidas` | Quien tiene «ver costos» en el proyecto |
 | `asignar_partida` | Admin, gerente o Compras del proyecto |
 | `registrar_salida`, `registrar_devolucion`, `registrar_traslado` | Bodeguero o residente |
@@ -319,3 +323,4 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 - **Mi cuenta (Fase 2):** cada persona cambia su nombre y teléfono (la base los limpia), su contraseña y su verificación en dos pasos. La contraseña y el 2FA los maneja Supabase Auth: la base nunca ve contraseñas ni secretos. Antes de cambiar la contraseña, la app comprueba la actual con un cliente aparte que no toca la sesión abierta. `mi_verificacion()` dice si la persona tiene 2FA activo y si la sesión está verificada (migración 16).
 - **Presupuesto por partidas (Fase 3):** `partidas` (nombres, las ve el equipo) y `partida_montos` (materiales, mano de obra e indirectos; solo con «ver costos»). El monto de materiales de una partida es el máximo de compras; pasarlo solo avisa. `estado_partidas(proyecto)` calcula por partida lo ejecutado (valor de entradas y compras urgentes confirmadas, menos reversiones) y lo comprometido (pendiente de requisiciones compradas por su precio, más compras urgentes pendientes), con una fila «Sin partida». Las requisiciones y compras urgentes llevan `partida_id`; las entradas sin requisición se asignan en `movimiento_partida`, porque los movimientos no se editan. `asignar_partida` la cambia (admin, gerente o Compras). Con una sola partida, lo nuevo queda en ella. `presupuestos.monto_usd` es la suma de materiales, para que los reportes de antes sigan igual. Mano de obra e indirectos: por ahora solo el monto presupuestado (migración 17).
 - **Respaldos:** semanales y cifrados, con GitHub Actions (`12-respaldos.md`). Incluyen el esquema y todos los datos, también los usuarios de Auth; no incluyen las fotos de Storage.
+- **Niveles y frentes (Fase 4):** `frentes` guarda el nombre, tipo, orden y estado por proyecto. `requisicion_lineas.frente_id` y `movimientos.frente_id` son opcionales y solo aceptan el frente del mismo proyecto. Los frentes inactivos conservan su historial. `estado_frentes(proyecto)` suma el pedido de requisiciones aprobadas, compradas o recibidas y calcula las salidas netas de devoluciones y reversiones. El pendiente es pedido menos salido. Las solicitudes y movimientos históricos sin frente conservan la referencia vacía (migración 18).

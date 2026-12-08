@@ -91,7 +91,7 @@ flowchart TD
   A([Un técnico pide material en bodega]) --> B[Bodeguero o residente abre «Nueva salida»]
   B --> C[Agrega materiales: la pantalla<br/>muestra lo disponible en tiempo real]
   C --> D[Indica quién retira: un usuario<br/>o el nombre si no tiene cuenta]
-  D --> E[Indica para qué y, si quiere,<br/>nivel, local o circuito]
+  D --> E[Indica para qué y, si aplica,<br/>elige un frente y detalla la ubicación en obra]
   E --> F[[registrar_salida]]
   F --> G[Bloquea el saldo de cada material]
   G --> H{¿Alcanza el stock?}
@@ -103,7 +103,7 @@ flowchart TD
 **Dos salidas al mismo tiempo:** la segunda espera a que termine la primera y entonces ve el saldo real. Si ya no alcanza, se rechaza. Está probado con dos sesiones simultáneas: 200 m + 200 m sobre 270 m dejan la segunda rechazada y el saldo en 70 m.
 
 **Flujos hermanos** (misma pantalla, otra opción):
-- **Devolución de obra:** material que regresa a bodega. Suma al stock y descuenta del consumo.
+- **Devolución de obra:** el material que regresa a bodega suma al stock y descuenta del consumo. Si se elige un frente, el descuento se refleja en su consumo.
 - **Traslado de sobrante:** material que sale del proyecto (a la bodega de la empresa o a otro proyecto). Resta, exige motivo y **no** cuenta como consumo.
 - **Ajuste:** corrección por conteo o merma. Suma o resta, exige motivo y requiere el permiso de ajustes.
 
@@ -129,13 +129,20 @@ stateDiagram-v2
 
 | Paso | Quién | Qué se guarda |
 |---|---|---|
-| Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades y unidad. |
+| Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades, unidad y frente opcional por línea. |
 | Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
 | Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
 | Comprar | Compras | Número de OC, proveedor, cantidad comprada y precio negociado por línea (los precios solo los ve quien ve costos). |
 | Recibir | Bodeguero o residente, con una entrada ligada a la requisición | El estado pasa solo a «recibida» cuando no falta nada. |
 
 Una requisición rechazada no se reabre: se crea una nueva. Así queda la historia completa.
+
+### Seguimiento por nivel o frente
+
+1. En un proyecto activo, el administrador, el gerente o el residente agrega el frente con nombre, tipo y orden en **Niveles y frentes**.
+2. El autor elige un frente activo para cada línea que corresponda. Si pide el mismo material para dos niveles, agrega una línea por nivel.
+3. Cuando Compras aprueba la requisición, el material empieza a contar como pedido. Al despachar, bodega elige el frente y puede agregar el local, circuito u otro detalle en **Ubicación en obra**.
+4. El equipo consulta pedido, salido neto y pendiente en unidades base. El frente aparece en los detalles, el kardex y el reporte de movimientos, incluida la exportación a Excel. Desactivar un frente lo retira de las nuevas selecciones y conserva su historial.
 
 ---
 
