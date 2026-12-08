@@ -113,6 +113,94 @@ isOneToOne: false
       referencedColumns: ["proyecto_id"]
     }
                   ]
+                },"cotizacion_lineas": {
+                  Row: {
+                    "cotizacion_id": string,"linea_id": string,"notas": string | null,"precio_unitario": number,"proyecto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cotizacion_id": string,"linea_id": string,"notas"?: string | null,"precio_unitario": number,"proyecto_id": string
+                  }
+                  Update: {
+                    "cotizacion_id"?: string,"linea_id"?: string,"notas"?: string | null,"precio_unitario"?: number,"proyecto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cotizacion_lineas_cotizacion_id_fkey"
+      columns: ["cotizacion_id"]
+isOneToOne: false
+      referencedRelation: "cotizaciones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizacion_lineas_linea_id_fkey"
+      columns: ["linea_id"]
+isOneToOne: false
+      referencedRelation: "requisicion_lineas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizacion_lineas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizacion_lineas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
+                },"cotizaciones": {
+                  Row: {
+                    "costo_transporte_usd": number,"creado_en": string,"creado_por": string,"credito_dias": number,"elegida": boolean,"elegida_en": string | null,"elegida_por": string | null,"entrega_dias": number,"fecha": string,"id": string,"motivo_eleccion": string | null,"notas": string | null,"proveedor_id": string,"proyecto_id": string,"referencia": string | null,"requisicion_id": string,"transporte": string,"valida_hasta": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "costo_transporte_usd"?: number,"creado_en"?: string,"creado_por"?: string,"credito_dias"?: number,"elegida"?: boolean,"elegida_en"?: string | null,"elegida_por"?: string | null,"entrega_dias"?: number,"fecha"?: string,"id"?: string,"motivo_eleccion"?: string | null,"notas"?: string | null,"proveedor_id": string,"proyecto_id": string,"referencia"?: string | null,"requisicion_id": string,"transporte": string,"valida_hasta"?: string | null
+                  }
+                  Update: {
+                    "costo_transporte_usd"?: number,"creado_en"?: string,"creado_por"?: string,"credito_dias"?: number,"elegida"?: boolean,"elegida_en"?: string | null,"elegida_por"?: string | null,"entrega_dias"?: number,"fecha"?: string,"id"?: string,"motivo_eleccion"?: string | null,"notas"?: string | null,"proveedor_id"?: string,"proyecto_id"?: string,"referencia"?: string | null,"requisicion_id"?: string,"transporte"?: string,"valida_hasta"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cotizaciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizaciones_elegida_por_fkey"
+      columns: ["elegida_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizaciones_proveedor_id_fkey"
+      columns: ["proveedor_id"]
+isOneToOne: false
+      referencedRelation: "proveedores"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizaciones_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizaciones_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "cotizaciones_requisicion_id_fkey"
+      columns: ["requisicion_id"]
+isOneToOne: false
+      referencedRelation: "requisiciones"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"devoluciones": {
                   Row: {
                     "condicion": Database["public"]['Enums']["condicion_herramienta"],"devuelto_en": string,"id": string,"notas": string | null,"prestamo_id": string,"proyecto_id": string,"recibido_por": string
@@ -963,14 +1051,14 @@ isOneToOne: false
                   ]
                 },"requisiciones": {
                   Row: {
-                    "comprada_en": string | null,"comprada_por": string | null,"creado_en": string,"creado_por": string,"decidido_en": string | null,"decidido_por": string | null,"enviada_en": string | null,"estado": Database["public"]['Enums']["estado_requisicion"],"id": string,"motivo_rechazo": string | null,"necesaria_para": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"partida_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"recibida_en": string | null,"titulo": string
+                    "comprada_en": string | null,"comprada_por": string | null,"cotizacion_id": string | null,"creado_en": string,"creado_por": string,"decidido_en": string | null,"decidido_por": string | null,"enviada_en": string | null,"estado": Database["public"]['Enums']["estado_requisicion"],"id": string,"motivo_rechazo": string | null,"necesaria_para": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"partida_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"recibida_en": string | null,"titulo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "comprada_en"?: string | null,"comprada_por"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"partida_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"recibida_en"?: string | null,"titulo": string
+                    "comprada_en"?: string | null,"comprada_por"?: string | null,"cotizacion_id"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"partida_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"recibida_en"?: string | null,"titulo": string
                   }
                   Update: {
-                    "comprada_en"?: string | null,"comprada_por"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"partida_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"recibida_en"?: string | null,"titulo"?: string
+                    "comprada_en"?: string | null,"comprada_por"?: string | null,"cotizacion_id"?: string | null,"creado_en"?: string,"creado_por"?: string,"decidido_en"?: string | null,"decidido_por"?: string | null,"enviada_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_requisicion"],"id"?: string,"motivo_rechazo"?: string | null,"necesaria_para"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"partida_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"recibida_en"?: string | null,"titulo"?: string
                   }
                   Relationships: [
                     {
@@ -978,6 +1066,12 @@ isOneToOne: false
       columns: ["comprada_por"]
 isOneToOne: false
       referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisiciones_cotizacion_id_fkey"
+      columns: ["cotizacion_id"]
+isOneToOne: false
+      referencedRelation: "cotizaciones"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "requisiciones_creado_por_fkey"
@@ -1702,6 +1796,11 @@ isOneToOne: false
 "cargar_inventario_inicial":
 { Args: { "p_lineas": Json,"p_notas"?: string,"p_nuevos": Json,"p_proyecto": string }; Returns: string
                            },
+"comparativo_cotizaciones":
+{ Args: { "p_requisicion": string }; Returns: {
+              "completa": boolean,"cotizacion_id": string,"credito_dias": number,"elegida": boolean,"entrega_dias": number,"fecha": string,"lineas_cotizadas": number,"lineas_totales": number,"mas_barata": boolean,"motivo_eleccion": string,"proveedor": string,"referencia": string,"subtotal_usd": number,"total_usd": number,"transporte": string,"transporte_usd": number,"valida_hasta": string,"vencida": boolean
+            }[]
+                           },
 "decidir_compra_urgente":
 { Args: { "p_aceptar": boolean,"p_compra": string,"p_nota"?: string }; Returns: string
                            },
@@ -1713,6 +1812,9 @@ isOneToOne: false
                            },
 "devolver_herramienta":
 { Args: { "p_condicion": Database["public"]['Enums']["condicion_herramienta"],"p_herramienta": string,"p_notas"?: string }; Returns: string
+                           },
+"elegir_cotizacion":
+{ Args: { "p_cotizacion": string,"p_motivo"?: string }; Returns: undefined
                            },
 "enviar_requisicion":
 { Args: { "p_requisicion": string }; Returns: undefined
@@ -1731,6 +1833,9 @@ isOneToOne: false
 { Args: { "p_proyecto": string }; Returns: {
               "activo": boolean,"asignado_usd": number,"comprometido_usd": number,"consumido_usd": number,"ejecutado_usd": number,"frente": string,"frente_id": string,"lineas_estimadas": number,"lineas_sin_precio": number,"orden": number,"por_comprar_usd": number,"saldo_proyectado_usd": number,"tipo": string
             }[]
+                           },
+"guardar_cotizacion":
+{ Args: { "p_cotizacion"?: string,"p_datos": Json,"p_lineas": Json,"p_requisicion": string }; Returns: string
                            },
 "latido":
 { Args: Record<PropertyKey, never>; Returns: boolean

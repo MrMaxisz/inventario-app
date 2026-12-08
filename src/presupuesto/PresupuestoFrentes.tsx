@@ -25,11 +25,11 @@ const columnas = [
 type ColumnaMonto = typeof columnas[number]['clave'];
 type MontosFrente = Pick<EstadoPresupuestoFrente, ColumnaMonto | 'lineas_sin_precio' | 'lineas_estimadas'>;
 
-const ayuda = 'Asignado es el monto de materiales del frente. Ejecutado es el valor recibido, descontando reversiones. Comprometido es lo comprado que falta recibir. Por comprar es el valor de las líneas aprobadas que aún no se compran; si todavía no tienen precio, se estima con el costo promedio actual del material en el proyecto. Saldo proyectado es lo asignado menos lo ejecutado, lo comprometido y lo que falta comprar. Consumido es el valor de las salidas del frente, descontando devoluciones y reversiones.';
+const ayuda = 'Asignado es el monto de materiales del frente. Ejecutado es el valor recibido, descontando reversiones. Comprometido es lo comprado que falta recibir. Por comprar es el valor de las líneas aprobadas que aún no se compran; usa el precio registrado o el de la cotización elegida. Si no hay ninguno, se estima con el costo promedio actual del material en el proyecto. Saldo proyectado es lo asignado menos lo ejecutado, lo comprometido y lo que falta comprar. Consumido es el valor de las salidas del frente, descontando devoluciones y reversiones.';
 
 export function PresupuestoFrentes({ proyecto, materialesPartidas }: { proyecto: ProyectoActual; materialesPartidas: number }) {
   const estado = useEstadoPresupuestoFrentes(proyecto.id);
-  useCambiosEnVivo(proyecto.id, ['frentes', 'frente_montos'], [['presupuesto', proyecto.id, 'frentes']]);
+  useCambiosEnVivo(proyecto.id, ['frentes', 'frente_montos', 'requisiciones', 'cotizaciones', 'cotizacion_lineas'], [['presupuesto', proyecto.id, 'frentes']]);
 
   const filas = estado.data ?? [];
   const edita = puedeEditarPresupuesto(proyecto);

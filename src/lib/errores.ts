@@ -57,7 +57,12 @@ export function mensajeDeError(error: unknown): string {
     const nombre = Object.keys(RESTRICCIONES).find((r) => texto.includes(r));
     return nombre ? RESTRICCIONES[nombre]! : 'Algún dato no cumple las reglas. Revísalos.';
   }
-  if (e.code === '23505') return 'Ya existe un registro con ese código o número.';
+  if (e.code === '23505') {
+    if (texto.includes('cotizaciones_proveedor_unico')) {
+      return 'Ya hay una cotización de este proveedor para la requisición. Edita la que ya guardaste.';
+    }
+    return 'Ya existe un registro con ese código o número.';
+  }
   if (e.code === 'PGRST301' || texto.includes('JWT expired')) return 'Tu sesión venció. Vuelve a ingresar.';
   const auth = MENSAJES_AUTH.find(([clave]) => texto.includes(clave));
   if (auth) return auth[1];

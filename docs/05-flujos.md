@@ -119,7 +119,8 @@ stateDiagram-v2
   Borrador --> Enviada: enviar_requisicion
   Enviada --> Aprobada: Compras aprueba
   Enviada --> Rechazada: Compras rechaza con motivo
-  Aprobada --> Comprada: Compras registra OC, proveedor, cantidades y precios
+  Aprobada --> Aprobada: Compras registra, compara y elige cotizaciones
+  Aprobada --> Comprada: Compras registra la OC y vincula la cotización elegida si existe
   Comprada --> Comprada: entrada parcial
   Comprada --> Recibida: entrada que completa la OC
   Recibida --> Comprada: se revierte una entrada
@@ -132,10 +133,18 @@ stateDiagram-v2
 | Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades, unidad y frente opcional por línea. |
 | Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
 | Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
-| Comprar | Compras | Número de OC, proveedor, cantidad comprada y precio negociado por línea (los precios solo los ve quien ve costos). |
+| Cotizar y elegir | Compras | Una oferta por proveedor, con precios en la unidad solicitada y sus condiciones. Guarda quién elige, cuándo y el motivo cuando corresponde. |
+| Comprar | Compras | Número de OC, proveedor, cantidades y precios definitivos. Vincula la cotización elegida si existe y actualiza el historial de precios por material y proveedor. |
 | Recibir | Bodeguero o residente, con una entrada ligada a la requisición | El estado pasa solo a «recibida» cuando no falta nada. |
 
 Una requisición rechazada no se reabre: se crea una nueva. Así queda la historia completa.
+
+### Cotizaciones y comparativo
+
+1. En una requisición aprobada, Compras puede registrar varias ofertas. Marca las líneas que el proveedor dejó fuera y captura el crédito, la entrega, la validez y el transporte.
+2. Compara el precio por línea y el total de cada proveedor. El total suma el flete cobrado o el costo estimado de recoger el material cuando aplique. La marca «Más barata» compara solo las ofertas completas.
+3. Elige una oferta. Indica por qué si eliges una que no tiene la marca «Más barata». Puedes cambiar la elección mientras siga aprobada.
+4. En **Registrar orden de compra** ya aparece el proveedor de la cotización elegida y sus precios. Ajusta las cantidades y precios definitivos. Si vas a comprar a otro proveedor, cambia la elección primero. El flujo también permite comprar sin cotización.
 
 ### Seguimiento por nivel o frente
 
@@ -147,7 +156,7 @@ Una requisición rechazada no se reabre: se crea una nueva. Así queda la histor
 ### Presupuesto de materiales por nivel o frente
 
 1. En **Presupuesto → Por nivel o frente**, el gerente con «ver costos» o el administrador selecciona **Asignado** e ingresa un monto. Las partidas y los frentes son cortes independientes. La pantalla compara los totales de materiales de ambos.
-2. Una línea aprobada suma en **Por comprar** con su precio o, si aún no lo tiene, con el costo promedio actual del material en el proyecto (se cuenta como estimada). Al registrarse la orden, el valor pendiente de recibirse pasa a **Comprometido**. Una línea comprada sin precio, o aprobada sin precio ni costo promedio, incrementa el aviso.
+2. Una línea aprobada suma en **Por comprar** con el precio registrado, el de la cotización elegida convertido a la unidad base o el costo promedio actual del material en el proyecto, en ese orden. Solo el costo promedio cuenta como estimado. Al registrarse la orden, el valor pendiente de recibirse pasa a **Comprometido**. Una línea comprada sin precio, o aprobada sin precio registrado, precio de cotización elegida ni costo promedio, incrementa el aviso.
 3. Cuando bodega registra una entrada parcial, el valor de lo recibido pasa a **Ejecutado** según el frente de la línea. Revertir la entrada descuenta su valor ejecutado y repone el pendiente de recibir. Las entradas sin línea de requisición y las compras urgentes quedan en **Sin frente**.
 4. Las salidas con frente aumentan **Consumido** y las devoluciones con frente lo reducen. Las reversiones compensan el movimiento original. El **Saldo proyectado** resta de lo asignado el ejecutado, el comprometido y lo que falta comprar. Un saldo negativo se muestra como «Se pasa por $X».
 5. La tabla conserva lo asignado y el historial de los frentes inactivos. Quien tiene acceso a los montos y permiso «exportar» puede descargarla en Excel.

@@ -28,6 +28,10 @@ erDiagram
   frentes |o--o{ requisicion_lineas : "destino del pedido"
   frentes |o--o{ movimientos : "destino en obra"
   requisicion_lineas ||--o| requisicion_precios : "precio negociado"
+  requisiciones ||--o{ cotizaciones : "recibe ofertas"
+  proveedores ||--o{ cotizaciones : "envían ofertas"
+  cotizaciones ||--o{ cotizacion_lineas : "precios ofrecidos"
+  requisicion_lineas ||--o{ cotizacion_lineas : "unidad solicitada"
   proveedores |o--o{ requisiciones : "orden de compra"
 
   proyectos ||--o{ compras_urgentes : ""
@@ -121,6 +125,7 @@ erDiagram
     estado_requisicion estado
     text numero_oc
     uuid proveedor_id FK
+    uuid cotizacion_id FK
   }
   requisicion_lineas {
     uuid id PK
@@ -129,6 +134,23 @@ erDiagram
     text unidad
     numeric cantidad_base
     numeric cantidad_comprada_base
+  }
+  cotizaciones {
+    uuid id PK
+    uuid requisicion_id FK
+    uuid proyecto_id FK
+    uuid proveedor_id FK
+    date fecha
+    date valida_hasta
+    text transporte
+    decimal costo_transporte_usd
+    boolean elegida
+  }
+  cotizacion_lineas {
+    uuid cotizacion_id PK,FK
+    uuid linea_id PK,FK
+    uuid proyecto_id FK
+    decimal precio_unitario
   }
   requisicion_precios {
     uuid linea_id PK
@@ -275,7 +297,10 @@ erDiagram
 | `mi_verificacion` | Cualquier usuario con sesión (solo sobre sí mismo) |
 | `estado_frentes` | Equipo del proyecto y administrador. Devuelve cantidades en unidad base. |
 | `estado_partidas` | Quien tiene «ver costos» en el proyecto |
-| `estado_presupuesto_frentes` | Administrador y equipo con «ver costos», excepto Residente y Bodeguero. Devuelve montos en USD y el conteo de líneas sin precio. |
+| `estado_presupuesto_frentes` | Administrador y equipo con «ver costos», excepto Residente y Bodeguero. Devuelve montos en USD y los conteos de líneas sin precio y estimadas. Para calcular «Por comprar» usa, en orden, el precio registrado, el de la cotización elegida cuando quien consulta puede verla y el costo promedio. |
+| `comparativo_cotizaciones` | Compras, administrador y equipo autorizado con «ver costos». Devuelve el total, el transporte, la cobertura y las condiciones de cada oferta, más la elección y su motivo. |
+| `guardar_cotizacion` y `elegir_cotizacion` | Compras de un proyecto activo, para requisiciones aprobadas. Guarda encabezado y precios en una transacción y registra la elección con usuario, fecha y motivo si corresponde. |
+| `marcar_requisicion_comprada` | Compras. Vincula la OC a la cotización elegida si existe, completa precios faltantes con la oferta y actualiza el precio de referencia por material y proveedor. |
 | `asignar_partida` | Admin, gerente o Compras del proyecto |
 | `registrar_salida`, `registrar_devolucion`, `registrar_traslado` | Bodeguero o residente |
 | `registrar_ajuste`, `revertir_movimiento` | Quien tenga el permiso "ajustes" |
@@ -313,6 +338,8 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 `bash pruebas/correr_pruebas.sh` crea un PostgreSQL 17 desechable con Docker, simula lo mínimo de Supabase (`pruebas/00_stub_supabase.sql`), aplica todas las migraciones y corre:
 
 - **203 pruebas de permisos y flujos:** visibilidad por proyecto, costos ocultos, requisición completa, quién crea requisiciones (residente, gerente, bodeguero y admin; compras y lectura no), catálogo (quién crea y edita, unidad base protegida, desactivar con existencia, unidades, SKU), carga inicial desde Excel (materiales nuevos, código sin mayúsculas, unidad alterna, errores con la fila, todo o nada, quién puede), herramientas (ficha, código sugerido, daño, mantenimiento, traslado a la bodega de la empresa, quién ve y quién presta), cierre de proyecto (resumen, bloqueo por existencia y por herramientas, quién archiva y reabre, nota en la bitácora), solicitudes de herramientas (pedir, no repetir, entregar a nombre de quien pidió, rechazar con motivo, cancelar, quién puede), mi cuenta (nombre y teléfono limpios, nadie cambia los datos de otro ni su correo, estado del 2FA), presupuesto por partidas (quién edita y ve montos, suma al presupuesto, comprometido y ejecutado con requisición y entrada parcial, compra urgente sin partida y su asignación, partida única por defecto, no borrar partidas en uso), compra urgente, reversión, costos que cuadran, herramientas, archivar y reabrir, usuario desactivado, 2FA, fotos, usuarios y equipos (solo el admin lista y asigna, encargado de bodega), y preguntas y sugerencias (cada quien ve las suyas, solo el admin responde, nadie borra).
+- **17 pruebas de niveles y frentes** y **31 pruebas de presupuesto por frente**.
+- **51 pruebas de cotizaciones:** permisos y bitácora, estados, edición atómica, cálculos y cobertura, elección, presupuesto por frente, vínculo de la OC e historial de precios.
 - **Dos salidas simultáneas de 200 m sobre 270 m:** la segunda esperó, vio 70 m y fue rechazada.
 
 **Pendiente:** probar contra un proyecto real de Supabase (Auth, Storage y Realtime de verdad) en la etapa 8.
@@ -334,4 +361,5 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 - **Respaldos:** semanales y cifrados, con GitHub Actions (`12-respaldos.md`). Incluyen el esquema y todos los datos, también los usuarios de Auth; no incluyen las fotos de Storage.
 - **Niveles y frentes (Fase 4):** `frentes` guarda el nombre, tipo, orden y estado por proyecto. `requisicion_lineas.frente_id` y `movimientos.frente_id` son opcionales y solo aceptan el frente del mismo proyecto. Los frentes inactivos conservan su historial. `estado_frentes(proyecto)` suma el pedido de requisiciones aprobadas, compradas o recibidas y calcula las salidas netas de devoluciones y reversiones. El pendiente es pedido menos salido. Las solicitudes y movimientos históricos sin frente conservan la referencia vacía (migración 18).
 
+- **Cotizaciones (Fase 4):** `cotizaciones` guarda una oferta por proveedor y requisición, con referencia, plazos, transporte y notas. Un índice parcial permite una sola elegida. `cotizacion_lineas` guarda el precio en la unidad solicitada, junto con el proyecto para auditoría y Realtime. Las líneas que el proveedor dejó fuera quedan sin fila. `requisiciones.cotizacion_id` se asigna al registrar la OC. El precio definitivo actualiza `material_proveedores` con `sku` nulo, conservando las referencias que sí tienen SKU (migración 20).
 - **Presupuesto por nivel o frente (Fase 4):** `frente_montos` guarda una asignación opcional de materiales en USD, junto con quién la actualizó y cuándo. Valida que el frente pertenezca al proyecto, audita cambios y se publica en tiempo real. El monto permanece al desactivar el frente. `estado_presupuesto_frentes(proyecto)` agrupa las entradas y sus reversiones por la línea de requisición, las compras pendientes según el estado de sus líneas y el consumo neto por el frente del movimiento. Las entradas sin línea de requisición y las compras urgentes se incluyen en «Sin frente». El saldo por frente resta al monto asignado lo ejecutado, lo comprometido y lo que falta comprar (migración 19).

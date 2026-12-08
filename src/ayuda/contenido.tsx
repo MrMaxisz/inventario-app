@@ -75,7 +75,21 @@ export const TAREAS: Tarea[] = [
     pasos: [
       <>Abre <b>Requisiciones</b>: el número junto a la sección indica las que esperan tu decisión.</>,
       'Revisa lo que se pide y apruébala, o recházala con un motivo.',
-      <>Cuando hagas la orden de compra, toca <b>Registrar compra</b>: número de OC, proveedor, cantidades y precio de cada línea.</>,
+      <>Cuando hagas el pedido, toca <b>Registrar orden de compra</b> y confirma el número de OC, el proveedor, las cantidades y los precios.</>,
+    ],
+  },
+  {
+    id: 'cotizar',
+    titulo: 'Cotizar y comparar una requisición',
+    quien: 'Compras',
+    roles: ['compras'],
+    pasos: [
+      <>Abre una requisición aprobada y toca <b>Agregar cotización</b> en la sección <b>Cotizaciones</b>.</>,
+      'Elige el proveedor y escribe la referencia, las fechas, el crédito, la entrega y el transporte. Si debes recoger el material, puedes poner el costo estimado del viaje.',
+      'Escribe el precio en la unidad de cada línea. Marca «No lo cotizó» en las líneas que el proveedor dejó fuera. Guarda y agrega las demás ofertas.',
+      'Compara los precios por línea y los totales. Revisa qué cubre cada oferta, la validez y las condiciones. Si tienes el permiso «exportar», puedes descargar el comparativo en Excel.',
+      <>Toca <b>Elegir</b> en la oferta que te convenga y explica el motivo si no es la más barata entre las completas.</>,
+      <>Toca <b>Registrar orden de compra</b>. Confirma el proveedor y ajusta las cantidades o los precios que vienen de la cotización elegida.</>,
     ],
   },
   {
@@ -201,7 +215,7 @@ export const TAREAS: Tarea[] = [
       <>En <b>Por nivel o frente</b>, selecciona el monto de <b>Asignado</b> para editar el presupuesto de materiales de ese frente.</>,
       <>Al pedir material, la requisición lleva su partida. Compras ve cuánto le queda a la partida y un aviso si la compra la pasa.</>,
     ],
-    nota: 'El monto de materiales es el máximo de compras de la partida. En el corte por frente, Asignado es el presupuesto de materiales. Ejecutado es el valor de lo recibido neto de reversiones. Comprometido es la compra pendiente de recibir y Por comprar es lo aprobado que aún no se compra; si no tiene precio, se estima con el costo promedio del material. Para calcular el Saldo proyectado, resta esos tres montos al asignado. Consumido muestra el valor de las salidas netas de devoluciones y reversiones.',
+    nota: 'El monto de materiales es el máximo de compras de la partida. En el corte por frente, Asignado es el presupuesto de materiales. Ejecutado es el valor de lo recibido neto de reversiones. Comprometido es la compra pendiente de recibir y Por comprar es lo aprobado que aún no se compra; si no hay un precio registrado, usa el precio de la cotización elegida. Si aún no hay precio, se estima con el costo promedio del material. Para calcular el Saldo proyectado, resta esos tres montos al asignado. Consumido muestra el valor de las salidas netas de devoluciones y reversiones.',
   },
   {
     id: 'reportes',

@@ -13,3 +13,4 @@ Thumbs.db
 
 # Respaldos de la base: cifrados o abiertos, nunca al repositorio.
 respaldo-inventario-*
+.wrangler/

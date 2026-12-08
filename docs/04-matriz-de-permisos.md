@@ -113,8 +113,14 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 | Crear, editar en borrador y enviar | ✅ (solo las suyas) | — | ✅ (solo las suyas) | ✅ (solo las suyas) | ✅ (solo las suyas) | — | — |
 | Aprobar o rechazar | — | 🔑 aprobar req. | — | — | — | — | — |
 | Registrar la compra (OC, proveedor, cantidades, precios) | — | ✅ | — | — | — | — | — |
-| Ver precios negociados | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
+| Ver precios negociados de una OC sin cotización | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
+| Ver precios negociados de una OC con cotización | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | — | 🔑 ver costos |
+| Ver cotizaciones, sus precios y el comparativo | ✅ | ✅ | 🔑 ver costos | — | — | — | 🔑 ver costos |
+| Agregar, editar, borrar y elegir cotizaciones | — | ✅ | — | — | — | — | — |
+| Exportar el comparativo de cotizaciones a Excel | ✅ | 🔑 exportar | 🔑 ver costos y exportar | — | — | — | 🔑 ver costos y exportar |
 | Recibir (se marca sola con la entrada) | ✅ | — | — | ✅ | ✅ | — | — |
+
+Compras gestiona las cotizaciones de requisiciones aprobadas en proyectos activos. Para borrar la elegida, primero elige otra. Tras registrar la OC, las cotizaciones quedan de consulta.
 
 ### Herramientas
 
@@ -150,7 +156,7 @@ Una herramienta prestada no cambia de estado ni se traslada hasta registrar la d
 
 ## Notas importantes
 
-1. **Exportar a Excel lo controla la app, no la base.** El archivo se arma en el navegador con datos que la persona ya puede ver. Quitar el permiso evita la descarga, pero no impide que alguien copie lo que tiene en pantalla. Los costos sí están protegidos en la base: sin "ver costos" no salen ni en pantalla ni en el Excel.
+1. **Exportar a Excel lo controla la app, no la base.** El archivo se arma en el navegador con datos que la persona ya puede ver. Quitar el permiso evita la descarga, pero no impide que alguien copie lo que tiene en pantalla. La base protege los costos y las cotizaciones con sus permisos de lectura. Compras puede consultar las cotizaciones de su proyecto por su rol.
 2. **El gerente no registra entradas ni salidas.** Si en un proyecto también hace de bodeguero, se le asigna el rol Bodeguero o Residente en ese proyecto (un rol por proyecto).
 3. **El administrador puede pedir material (crear requisiciones), pero no las aprueba** ni registra compras, para cumplir "solo Compras". Puede asignarse el rol Compras en un proyecto si hace falta.
 4. **Encargados de bodega:** son todos los bodegueros y residentes del proyecto; no se eligen aparte. Ambos registran entradas, salidas y préstamos con los mismos permisos. Para cambiar quién es encargado, se cambia su rol en *Equipo*.
