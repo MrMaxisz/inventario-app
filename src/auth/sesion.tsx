@@ -11,6 +11,8 @@ type EstadoSesion = {
   cargando: boolean;
   /** Llegó desde un enlace de invitación o de restablecer contraseña. */
   recuperando: boolean;
+  /** La persona activó la verificación en dos pasos y esta sesión todavía no pasó el código. */
+  faltaCodigo: boolean;
   salir: () => Promise<void>;
   /** true si la persona cerró sesión con «Salir» (no se recuerda la página para el siguiente usuario). */
   cerroSesion: boolean;
@@ -24,6 +26,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const [recuperando, setRecuperando] = useState(false);
   const [cerroSesion, setCerroSesion] = useState(false);
   const queryClient = useQueryClient();
+  // Nivel de verificación de la sesión actual (se calcula por token, para no usar el de una sesión anterior).
+  const [nivel, setNivel] = useState<{ token: string; faltaCodigo: boolean } | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -38,6 +42,19 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     });
     return () => data.subscription.unsubscribe();
   }, [queryClient]);
+
+  const token = sesion?.access_token;
+  useEffect(() => {
+    if (!token) return;
+    let vigente = true;
+    void supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
+      if (!vigente) return;
+      // Si no se puede leer el nivel, se deja pasar: la base igual exige el código para las acciones de admin.
+      setNivel({ token, faltaCodigo: !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2' });
+    });
+    return () => { vigente = false; };
+  }, [token]);
+  const nivelListo = !token || nivel?.token === token;
 
   const usuarioId = sesion?.user.id;
   // Se vuelve a leer seguido (y en cada cambio de pantalla, ver RequiereSesion):
@@ -58,7 +75,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const valor: EstadoSesion = {
     sesion,
     perfil: perfil.data ?? null,
-    cargando: iniciando || (!!usuarioId && perfil.isPending),
+    cargando: iniciando || !nivelListo || (!!usuarioId && perfil.isPending),
+    faltaCodigo: nivelListo && !!token && !!nivel?.faltaCodigo,
     recuperando,
     cerroSesion,
     salir: async () => {

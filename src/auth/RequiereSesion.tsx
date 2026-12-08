@@ -3,10 +3,11 @@ import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSesion } from './sesion';
 import { Cargando } from '../ui/Estados';
+import { VerificarDosPasos } from './VerificarDosPasos';
 
 /** Protege las rutas internas: sin sesión manda a ingresar; usuario desactivado no entra. */
 export function RequiereSesion() {
-  const { sesion, perfil, cargando, recuperando, salir, cerroSesion } = useSesion();
+  const { sesion, perfil, cargando, recuperando, faltaCodigo, salir, cerroSesion } = useSesion();
   const ubicacion = useLocation();
   const queryClient = useQueryClient();
   // En cada cambio de pantalla se confirma que el usuario sigue activo.
@@ -18,6 +19,8 @@ export function RequiereSesion() {
   // Si la sesión venció, al volver a ingresar regresa a la misma página; si cerró con «Salir», no.
   if (!sesion) return <Navigate to="/ingresar" replace state={cerroSesion ? undefined : { desde: ubicacion.pathname }} />;
   if (recuperando) return <Navigate to="/restablecer" replace />;
+  // Con la verificación en dos pasos activa, no se entra sin el código (aunque la sesión ya exista).
+  if (faltaCodigo) return <VerificarDosPasos />;
 
   if (!perfil || !perfil.activo) {
     return (

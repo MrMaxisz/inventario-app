@@ -7,7 +7,7 @@ import { urlRestablecer } from '../escritorio/escritorio';
 import { Aviso } from '../ui/Estados';
 import { Logo } from '../ui/Logo';
 
-type Paso = 'credenciales' | 'codigo' | 'olvido';
+type Paso = 'credenciales' | 'olvido';
 
 export function IniciarSesion() {
   const { sesion, cargando } = useSesion();
@@ -18,12 +18,11 @@ export function IniciarSesion() {
   const [paso, setPaso] = useState<Paso>('credenciales');
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
-  const [codigo, setCodigo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  if (!cargando && sesion && paso === 'credenciales') return <Navigate to={destino} replace />;
+  if (!cargando && sesion) return <Navigate to={destino} replace />;
 
   async function ingresar(e: FormEvent) {
     e.preventDefault();
@@ -35,33 +34,8 @@ export function IniciarSesion() {
       setError(mensajeDeError(err));
       return;
     }
-    // Si la persona activó la verificación en dos pasos, se pide el código.
-    const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    // Si la persona activó la verificación en dos pasos, RequiereSesion pide el código antes de entrar.
     setEnviando(false);
-    if (nivel && nivel.nextLevel === 'aal2' && nivel.currentLevel !== 'aal2') {
-      setPaso('codigo');
-      return;
-    }
-    navegar(destino, { replace: true });
-  }
-
-  async function verificarCodigo(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setEnviando(true);
-    const { data: factores, error: errF } = await supabase.auth.mfa.listFactors();
-    const totp = factores?.totp.find((f) => f.status === 'verified');
-    if (errF || !totp) {
-      setEnviando(false);
-      setError('No se encontró tu app autenticadora. Comunícate con el administrador.');
-      return;
-    }
-    const { error: err } = await supabase.auth.mfa.challengeAndVerify({ factorId: totp.id, code: codigo.trim() });
-    setEnviando(false);
-    if (err) {
-      setError('El código no es válido o ya venció. Escribe el código actual de tu app.');
-      return;
-    }
     navegar(destino, { replace: true });
   }
 
@@ -87,7 +61,7 @@ export function IniciarSesion() {
           <Logo className="h-14 w-14" />
           <h1 className="text-xl font-bold">Inventario por proyecto</h1>
           <p className="text-sm text-tenue">
-            {paso === 'codigo' ? 'Verificación en dos pasos' : paso === 'olvido' ? 'Restablecer contraseña' : 'Ingresa con tu cuenta'}
+            {paso === 'olvido' ? 'Restablecer contraseña' : 'Ingresa con tu cuenta'}
           </p>
         </div>
 
@@ -106,17 +80,6 @@ export function IniciarSesion() {
             <button type="button" className="text-sm text-tenue underline-offset-2 hover:underline" onClick={() => { setPaso('olvido'); setError(null); }}>
               ¿Olvidaste tu contraseña?
             </button>
-          </form>
-        )}
-
-        {paso === 'codigo' && (
-          <form className="tarjeta grid gap-4 p-5" onSubmit={verificarCodigo}>
-            <label className="grid gap-1">
-              <span className="etiqueta">Código de 6 dígitos de tu app autenticadora</span>
-              <input id="codigo" className="campo num tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={codigo} onChange={(e) => setCodigo(e.target.value)} />
-            </label>
-            {error && <Aviso tipo="error">{error}</Aviso>}
-            <button className="boton-principal" type="submit" disabled={enviando}>{enviando ? 'Verificando…' : 'Verificar'}</button>
           </form>
         )}
 

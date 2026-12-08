@@ -19,6 +19,10 @@
 
 En el flujo actual, el precio se registra al crear la orden de compra. Por eso «Por comprar» se estima con el costo promedio del material (líneas estimadas) y avisa cuando una línea no tiene precio. Pedir el precio al aprobar es una función nueva y queda como pregunta para la validación del sábado: ¿quien aprueba conoce el precio en ese momento?
 
-## Pendiente
+## Reverificación de los puntos bloqueados (Claude, en el navegador)
 
-- Repetir los puntos 4, 5 (vista del gerente), 8, 9, 11 y 12 del brief 04 ya sin la falla 1. Se pueden revisar a mano o con otra pasada corta de Antigravity.
+- **Punto 8:** al bajar «Nivel 1» a $150.00 aparece «Se pasa por $50.00» (150 − 100 − 100) y no bloquea nada.
+- **Punto 11:** «Exportar frentes a Excel» genera `presupuesto-frentes-DEMO-A-2026-12-08.xlsx` (3.6 KB, tipo xlsx), sin errores en la consola.
+- **Punto 12:** se probó con el teclado: el foco en el monto, luego `Enter`, abre el campo «Monto asignado a Nivel 1 en dólares», y `Enter` guarda. Vista a 375 px revisada.
+- **Puntos 4 y 5:** la estimación de «Por comprar» y el paso de una línea a «Comprometido» los cubren las pruebas SQL (234 pasan). En pantalla, «Nivel 1» muestra Comprometido $100.00 después de la OC.
+- **Punto 9:** DEMO-A no tiene partidas, así que no se mostró la línea que compara con el total de materiales de las partidas. Queda para la próxima verificación con partidas cargadas.

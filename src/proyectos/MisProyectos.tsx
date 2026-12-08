@@ -8,6 +8,7 @@ import { Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
 import { BarraSuperior } from '../layout/BarraSuperior';
 import { AyudaInstalar } from '../pwa/AyudaInstalar';
 import { SELECT_BODEGA, encargadosBodega, textoBodega } from './proyecto';
+import { NuevoProyecto } from './NuevoProyecto';
 
 type Filtro = 'activo' | 'archivado';
 
@@ -15,6 +16,8 @@ export function MisProyectos() {
   const { perfil } = useSesion();
   const [filtro, setFiltro] = useState<Filtro>('activo');
   const [buscar, setBuscar] = useState('');
+  const [creando, setCreando] = useState(false);
+  const esAdmin = !!perfil?.es_admin;
 
   // RLS devuelve solo los proyectos donde la persona está asignada (el admin ve todos).
   const proyectos = useQuery({
@@ -48,10 +51,15 @@ export function MisProyectos() {
     <div className="min-h-dvh">
       <BarraSuperior />
       <main className="mx-auto grid max-w-5xl gap-4 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Mis proyectos</h1>
-          <p className="text-tenue">Hola, {perfil?.nombre}. Elige un proyecto para ver su inventario.</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="grid gap-1">
+            <h1 className="text-2xl font-bold">Mis proyectos</h1>
+            <p className="text-tenue">Hola, {perfil?.nombre}. Elige un proyecto para ver su inventario.</p>
+          </div>
+          {esAdmin && !creando && <button type="button" className="boton-principal" onClick={() => setCreando(true)}>＋ Proyecto</button>}
         </div>
+
+        {esAdmin && creando && <NuevoProyecto cerrar={() => setCreando(false)} />}
 
         <AyudaInstalar />
 
@@ -75,7 +83,7 @@ export function MisProyectos() {
           <ErrorDeCarga error={proyectos.error} reintentar={() => void proyectos.refetch()} />
         ) : visibles.length === 0 ? (
           <Vacio titulo={filtro === 'activo' ? 'No tienes proyectos activos' : 'No hay proyectos archivados'}>
-            Si deberías ver un proyecto, pídele al administrador que te asigne.
+            {esAdmin ? 'Crea uno con «＋ Proyecto».' : 'Si deberías ver un proyecto, pídele al administrador que te asigne.'}
           </Vacio>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
