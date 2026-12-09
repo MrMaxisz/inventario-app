@@ -7,7 +7,7 @@ import { useEnLinea } from '../lib/useEnLinea';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
-import { puedeEditarFrentes, TIPOS_FRENTE, useEstadoFrentes, type EstadoFrente, type Frente } from './api';
+import { puedeEditarFrentes, TIPOS_FRENTE, useEstadoFrentes, useFrentesCompletos, type EstadoFrente, type Frente } from './api';
 
 function AvanceConsumo({ pedido, salido }: { pedido: number; salido: number }) {
   if (pedido <= 0) return <span className="text-xs text-tenue">Sin pedido</span>;
@@ -69,6 +69,7 @@ export function Frentes() {
   const qc = useQueryClient();
   const puedeEditar = puedeEditarFrentes(proyecto);
   const consulta = useEstadoFrentes(proyecto.id);
+  const completos = useFrentesCompletos(proyecto.id);
   useCambiosEnVivo(proyecto.id, ['requisiciones', 'movimientos'], [['frentes', proyecto.id, 'estado']]);
   const [edicion, setEdicion] = useState<Edicion | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -119,6 +120,7 @@ export function Frentes() {
   if (consulta.isPending) return <Cargando />;
   if (consulta.isError) return <ErrorDeCarga error={consulta.error} reintentar={() => void consulta.refetch()} />;
 
+  const idsCompletos = new Set(completos.data?.map((f) => f.frente_id));
   const porFrente = new Map<string, { frente: Frente; filas: EstadoFrente[] }>();
   for (const fila of consulta.data ?? []) {
     const grupo = porFrente.get(fila.frente_id);
@@ -140,6 +142,7 @@ export function Frentes() {
       </div>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
+      {completos.isError && <ErrorDeCarga error={completos.error} reintentar={() => void completos.refetch()} />}
       {puedeEditar && !enLinea && <Aviso>Vuelve a conectarte para guardar cambios.</Aviso>}
       {puedeEditar && edicion && (
         <form className="tarjeta grid gap-3 p-4" onSubmit={guardar}>
@@ -177,13 +180,14 @@ export function Frentes() {
         </Vacio>
       )}
       {[...porFrente.values()].map(({ frente, filas }) => (
-        <section key={frente.id} className="tarjeta min-w-0">
+        <section key={frente.id} id={'frente-' + frente.id} className="tarjeta min-w-0 scroll-mt-4">
           <div className="flex flex-wrap items-start justify-between gap-3 p-4">
             <div className="min-w-0">
               <h2 className="wrap-break-word font-semibold">{frente.nombre}</h2>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-tenue">
                 <span>{TIPOS_FRENTE.find((t) => t.valor === frente.tipo)?.nombre} · Orden {frente.orden}</span>
                 <Pill tipo={frente.activo ? 'ok' : 'neutro'}>{frente.activo ? 'Activo' : 'Inactivo'}</Pill>
+                {frente.activo && idsCompletos.has(frente.id) && <Pill tipo="ok">Material completo</Pill>}
               </div>
             </div>
             {puedeEditar && (

@@ -80,6 +80,30 @@ export const TAREAS: Tarea[] = [
       'Al pedir material puedes asignar un frente a cada línea. Al registrar una salida o devolución, elige el frente al que va el material o del que regresa.',
       'Consulta cuánto se pidió, cuánto salió y cuánto queda pendiente por material. Si un frente ya no se usa, desactívalo para conservar su historial.',
     ],
+    nota: <>La regla de <b>Material completo</b> es provisional. El frente está activo, tiene al menos una línea comprada y ninguna aprobada o comprada pendiente de recibir. En Inicio puedes ver los frentes completados en los últimos 14 días si eres residente, gerente, bodeguero o de Compras.</>,
+  },
+  {
+    id: 'expediente',
+    titulo: 'Subir y descargar una planilla',
+    quien: 'Residente, gerente, Compras y administrador pueden subir documentos.',
+    roles: ['residente', 'gerente', 'compras', 'bodeguero', 'tecnico', 'lectura'],
+    pasos: [
+      <>Entra a <b>Expediente</b> en el menú del proyecto. En el celular está en <b>Más</b>.</>,
+      <>Toca <b>Subir documento</b>, elige el archivo y deja seleccionado <b>Planilla</b>. Revisa el nombre. Puedes agregar el período, nivel o frente y notas.</>,
+      <>Toca <b>Guardar documento</b>. Para buscarlo, filtra por tipo o escribe parte del nombre. Toca <b>Descargar</b> para obtener el original.</>,
+    ],
+    nota: 'El archivo puede ser PDF, Excel, CSV, DOCX, JPG, PNG o WEBP de hasta 10 MB. En un proyecto archivado puedes consultar y descargar.',
+  },
+  {
+    id: 'imprevistos',
+    titulo: 'Registrar un imprevisto y leer la proyección al cierre',
+    quien: 'Quien tenga «ver costos» puede consultar la proyección.',
+    roles: ['residente', 'gerente', 'compras', 'bodeguero', 'tecnico', 'lectura'],
+    pasos: [
+      <>Un imprevisto es un gasto que esperas hacer. Si eres residente o gerente con acceso a costos, abre <b>Presupuesto → Imprevistos</b> y registra su monto estimado. También puede hacerlo el administrador.</>,
+      'Cuando el gasto ya figure en las compras, el gerente con costos o el administrador lo marca resuelto. Si se canceló, lo descarta. En ambos casos escribe una nota de cierre.',
+      <>En <b>Proyección al cierre</b> ves lo ejecutado, lo comprometido, lo que falta comprar y los imprevistos abiertos. El saldo frente al presupuesto indica ahorro o sobrecosto. Si faltan precios, la proyección queda incompleta.</>,
+    ],
   },
   {
     id: 'aprobar',

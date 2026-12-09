@@ -232,3 +232,19 @@ flowchart TD
 | **Bloquea el archivado** | Existencia mayor que 0, herramientas asignadas o compras urgentes pendientes. Lo exige la base, no solo la pantalla. |
 | **Reporte del proyecto archivado** | Por material: recibido, consumido (salidas − devoluciones), trasladado, ajustes y su costo, contra el presupuesto. Se exporta a Excel. |
 | **Recomendación** | Valorizar las líneas con costo estimado antes de archivar, para que el reporte final use costos reales. Hoy es un aviso que no bloquea; si quieres que bloquee, es un cambio pequeño. |
+
+## Expediente y precios pagados
+
+1. En **Expediente**, residente, gerente, Compras o admin toca **Subir documento**. Elige el archivo, revisa el nombre sugerido, elige el tipo y completa el período, frente o notas si aplican. La app admite PDF, Excel, CSV, DOCX, JPG, PNG y WEBP hasta 10 MB.
+2. El equipo con acceso puede filtrar por tipo, buscar por nombre y descargar el original con un enlace firmado. Quien lo subió, el gerente o el admin puede tocar **Quitar** y confirmar con motivo mientras el proyecto esté activo. El sistema conserva el archivo y la auditoría.
+3. Con el proyecto archivado puedes consultar el expediente. En **Catálogo → Ficha del material → Precios pagados** siguen disponibles las entradas con costo que puedes consultar en ese proyecto. La sección identifica las estimadas y muestra el promedio por cantidad de los últimos 12 meses.
+
+## Imprevistos y proyección al cierre
+
+1. Si surge un gasto que todavía esperas hacer, abre **Presupuesto → Imprevistos**. Con el rol de residente o gerente y permiso de costos, o como admin, registra el monto estimado y, si aplica, el frente o partida.
+2. Si el gasto ya figura en compras, el gerente con costos o el admin lo marca **Resuelto**. Si se canceló, lo marca **Descartado**. En ambos casos escribe la nota.
+3. **Proyección al cierre** suma ejecutado, comprometido, por comprar e imprevistos abiertos. El saldo frente al presupuesto de materiales indica ahorro o sobrecosto. Si faltan precios, la app lo indica. El reporte final muestra el saldo y los totales por estado de los imprevistos.
+
+## Aviso de material recibido
+
+Un frente activo muestra **Material completo** si tiene al menos una línea comprada y todas sus líneas aprobadas o compradas quedaron sin pendiente de recibir. La regla es provisional. Una requisición nueva aprobada con pendiente retira el aviso. En Inicio, residente, gerente, bodega y Compras ven los frentes completos cuya última entrada fue en los últimos 14 días.

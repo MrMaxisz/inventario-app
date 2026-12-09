@@ -12,6 +12,9 @@ import { lineasPorValorizar, puedeValorizar } from './costos';
 import { revertidos } from '../movimientos/usePorRevisar';
 import { numeroCompra, puedeDecidirCompras } from '../urgentes/ComprasUrgentes';
 import { LlegoMaterial } from './LlegoMaterial';
+import { UltimosDocumentos } from '../expediente/UltimosDocumentos';
+import { NivelesCompletos } from '../frentes/NivelesCompletos';
+import { puedeVerExpediente } from '../usuarios/permisos';
 import { puedeRevisarEntrada, soloTransporte, usePorRecoger } from '../recepcion/api';
 import { numeroRequisicion, puedeComprarRequisicion, puedeCrearRequisicion, puedeDecidirRequisicion } from '../requisiciones/comun';
 
@@ -211,6 +214,10 @@ function InicioProyecto() {
       </div>
 
       {proyecto.permisos.rol === 'residente' && <LlegoMaterial />}
+      {['residente', 'gerente', 'compras'].includes(proyecto.permisos.rol ?? '') && puedeVerExpediente(proyecto.permisos) &&
+        <UltimosDocumentos proyecto={proyecto.id} />}
+      {['residente', 'gerente', 'bodeguero', 'compras'].includes(proyecto.permisos.rol ?? '') &&
+        <NivelesCompletos proyecto={proyecto.id} />}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {verCostos && c ? (

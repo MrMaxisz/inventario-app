@@ -6,6 +6,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtFechaHora, fmtUsd } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+import { SaldoFinal } from './SaldoFinal';
 import { useProyecto } from './proyecto';
 import { puedeArchivar } from './cierre';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill } from '../ui/Estados';
@@ -73,6 +74,8 @@ export function CerrarProyecto() {
   const resumen = useResumen(proyecto.id);
   const costos = useCostos(proyecto.id, proyecto.permisos.verCostos);
   const archivo = useArchivo(proyecto.id, archivado);
+  useCambiosEnVivo(!archivado && proyecto.permisos.verCostos ? proyecto.id : undefined,
+    ['imprevistos', 'movimientos', 'requisiciones', 'compras_urgentes', 'cotizaciones', 'cotizacion_lineas'], [['presupuesto', proyecto.id]]);
   useCambiosEnVivo(archivado ? undefined : proyecto.id, ['saldos', 'herramientas', 'compras_urgentes', 'movimientos'], [['proyecto', proyecto.id, 'cierre']]);
 
   const [ocupado, setOcupado] = useState<string | null>(null);
@@ -251,6 +254,7 @@ export function CerrarProyecto() {
             <Cifra nombre="Presupuesto" valor={c.presupuesto_usd} />
           </dl>
           {c.consumido_pct_presupuesto != null && <p className="text-sm text-tenue">Consumido: {Number(c.consumido_pct_presupuesto).toFixed(1)} % del presupuesto.</p>}
+          <SaldoFinal proyecto={proyecto.id} archivado={archivado} />
         </section>
       )}
 

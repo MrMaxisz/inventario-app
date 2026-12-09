@@ -41,6 +41,12 @@ Los frentes activos se pueden seleccionar según el permiso de cada flujo. El au
 | Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — | — |
 | Consultar niveles, frentes y su consumo en unidades base | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Crear, editar, activar y desactivar frentes del proyecto activo | ✅ | — | ✅ | — | ✅ | — | — | — |
+| Ver y descargar documentos del expediente (activo o archivado) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Subir documentos a un proyecto activo | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
+| Quitar documentos de un proyecto activo | ✅ | Solo propios | ✅ | Solo propios | Solo propios | Solo propios | Solo propios | — |
+| Ver imprevistos y proyección al cierre | ✅ | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Registrar y editar imprevistos abiertos en un proyecto activo | ✅ | — | 🔑 | — | 🔑 | — | — | — |
+| Resolver o descartar un imprevisto con nota en un proyecto activo | ✅ | — | 🔑 | — | — | — | — | — |
 | Ver presupuesto por partidas (montos, ejecutado, comprometido) | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Definir el presupuesto: partidas con materiales, mano de obra e indirectos | ✅ | — | 🔑 ver costos | — | — | — | — | — |
 | Ver presupuesto por nivel o frente | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | 🔑 ver costos | 🔑 ver costos | — |
@@ -67,6 +73,7 @@ El presupuesto por frente requiere «ver costos». Residente y Bodeguero conserv
 | Crear material, sus unidades alternas o proveedor | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Editar o desactivar material o proveedor | ✅ | ✅ | — | — | — | — | — | — |
 | Ver SKU y precios de lista de proveedores | ✅ | ✅ | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Ver precios pagados, incluso de proyectos archivados | ✅ | 🔑 por proyecto | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Editar SKU y precios de lista | ✅ | ✅ | — | — | — | — | — | — |
 | Ver y editar la descripción del proveedor en la ficha de material | ✅ | ✅ | — | — | — | — | — | — |
 | Administrar la lista de unidades (m, rollo, caja) | ✅ | — | — | — | — | — | — | — |

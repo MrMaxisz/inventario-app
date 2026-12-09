@@ -19,17 +19,18 @@ const columnas = [
   { clave: 'ejecutado_usd', titulo: 'Ejecutado' },
   { clave: 'comprometido_usd', titulo: 'Comprometido' },
   { clave: 'por_comprar_usd', titulo: 'Por comprar' },
+  { clave: 'imprevistos_abiertos_usd', titulo: 'Imprevistos abiertos' },
   { clave: 'saldo_proyectado_usd', titulo: 'Saldo proyectado' },
   { clave: 'consumido_usd', titulo: 'Consumido' },
 ] as const;
 type ColumnaMonto = typeof columnas[number]['clave'];
 type MontosFrente = Pick<EstadoPresupuestoFrente, ColumnaMonto | 'lineas_sin_precio' | 'lineas_estimadas'>;
 
-const ayuda = 'Asignado es el monto de materiales del frente. Ejecutado es el valor recibido, descontando reversiones. Comprometido es lo comprado que falta recibir. Por comprar es el valor de las líneas aprobadas que aún no se compran; usa el precio registrado o el de la cotización elegida. Si no hay ninguno, se estima con el costo promedio actual del material en el proyecto. Saldo proyectado es lo asignado menos lo ejecutado, lo comprometido y lo que falta comprar. Consumido es el valor de las salidas del frente, descontando devoluciones y reversiones.';
+const ayuda = 'Asignado es el monto de materiales del frente. Ejecutado es el valor recibido, descontando reversiones. Comprometido es lo comprado que falta recibir. Por comprar es el valor de las líneas aprobadas que aún no se compran; usa el precio registrado o el de la cotización elegida. Si no hay ninguno, se estima con el costo promedio actual del material en el proyecto. Saldo proyectado es lo asignado menos lo ejecutado, lo comprometido, lo que falta comprar y los imprevistos abiertos. Consumido es el valor de las salidas del frente, descontando devoluciones y reversiones.';
 
 export function PresupuestoFrentes({ proyecto, materialesPartidas }: { proyecto: ProyectoActual; materialesPartidas: number }) {
   const estado = useEstadoPresupuestoFrentes(proyecto.id);
-  useCambiosEnVivo(proyecto.id, ['frentes', 'frente_montos', 'requisiciones', 'cotizaciones', 'cotizacion_lineas'], [['presupuesto', proyecto.id, 'frentes']]);
+  useCambiosEnVivo(proyecto.id, ['frentes', 'frente_montos'], [['presupuesto', proyecto.id, 'frentes']]);
 
   const filas = estado.data ?? [];
   const edita = puedeEditarPresupuesto(proyecto);
@@ -40,6 +41,7 @@ export function PresupuestoFrentes({ proyecto, materialesPartidas }: { proyecto:
     ejecutado_usd: sumar('ejecutado_usd'),
     comprometido_usd: sumar('comprometido_usd'),
     por_comprar_usd: sumar('por_comprar_usd'),
+    imprevistos_abiertos_usd: sumar('imprevistos_abiertos_usd'),
     saldo_proyectado_usd: sumar('saldo_proyectado_usd'),
     consumido_usd: sumar('consumido_usd'),
     lineas_sin_precio: filas.reduce((suma, fila) => suma + fila.lineas_sin_precio, 0),

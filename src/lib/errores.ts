@@ -29,7 +29,7 @@ const MENSAJES_AUTH: [string, string][] = [
 
 // Mensajes de Supabase Storage (fotos de comprobantes).
 const MENSAJES_STORAGE: [string, string][] = [
-  ['Object not found', 'la foto no se encontró en el almacenamiento.'],
+  ['Object not found', 'el archivo no se encontró en el almacenamiento.'],
   ['The resource already exists', 'ya existe una foto con ese nombre. Inténtalo de nuevo.'],
   ['Payload too large', 'la foto pesa demasiado (máximo 1 MB).'],
   ['exceeded the maximum allowed size', 'la foto pesa demasiado (máximo 1 MB).'],

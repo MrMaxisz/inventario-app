@@ -7,6 +7,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad, fmtCostoUnitario, fmtFecha, hoySV } from '../lib/formato';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
 import { PaginaCatalogo } from './Catalogo';
+import { PreciosPagados } from './PreciosPagados';
 import { leerNumero, refrescarCatalogo, useMaterialesCatalogo, usePermisosCatalogo, usePreciosMaterial, useUnidades, type Material } from './api';
 
 type FilaAlterna = { clave: string; unidad: string; factor: string };
@@ -41,6 +42,7 @@ export function FichaMaterial() {
         <VistaMaterial material={material!} />
       )}
       {material && permisos.verPrecios && <PreciosMaterial material={material} puedeEditar={permisos.editar} />}
+      {material && permisos.verPreciosPagados && <PreciosPagados key={material.id} material={material} />}
     </PaginaCatalogo>
   );
 }

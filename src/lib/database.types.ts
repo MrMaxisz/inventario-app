@@ -251,6 +251,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"documentos_proyecto": {
+                  Row: {
+                    "archivo_nombre": string,"eliminado_en": string | null,"eliminado_por": string | null,"frente_id": string | null,"id": string,"mime": string,"motivo_eliminacion": string | null,"nombre": string,"notas": string | null,"periodo": string | null,"proyecto_id": string,"ruta": string,"subido_en": string,"subido_por": string,"tamano_bytes": number,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archivo_nombre": string,"eliminado_en"?: string | null,"eliminado_por"?: string | null,"frente_id"?: string | null,"id"?: string,"mime": string,"motivo_eliminacion"?: string | null,"nombre": string,"notas"?: string | null,"periodo"?: string | null,"proyecto_id": string,"ruta": string,"subido_en"?: string,"subido_por"?: string,"tamano_bytes": number,"tipo": string
+                  }
+                  Update: {
+                    "archivo_nombre"?: string,"eliminado_en"?: string | null,"eliminado_por"?: string | null,"frente_id"?: string | null,"id"?: string,"mime"?: string,"motivo_eliminacion"?: string | null,"nombre"?: string,"notas"?: string | null,"periodo"?: string | null,"proyecto_id"?: string,"ruta"?: string,"subido_en"?: string,"subido_por"?: string,"tamano_bytes"?: number,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documentos_proyecto_eliminado_por_fkey"
+      columns: ["eliminado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documentos_proyecto_frente_id_fkey"
+      columns: ["frente_id"]
+isOneToOne: false
+      referencedRelation: "frentes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documentos_proyecto_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documentos_proyecto_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "documentos_proyecto_subido_por_fkey"
+      columns: ["subido_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"entrada_diferencias": {
                   Row: {
                     "cantidad_pedida_base": number,"cantidad_recibida_base": number,"creado_en": string,"creado_por": string,"descripcion_hoja": string | null,"id": string,"material_id": string,"movimiento_id": string,"nota": string | null,"proyecto_id": string,"requisicion_linea_id": string | null,"tipo": string
@@ -469,6 +513,56 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "v_costos_proyecto"
       referencedColumns: ["proyecto_id"]
+    }
+                  ]
+                },"imprevistos": {
+                  Row: {
+                    "cerrado_en": string | null,"cerrado_por": string | null,"descripcion": string,"estado": string,"fecha": string,"frente_id": string | null,"id": string,"monto_estimado_usd": number,"nota_cierre": string | null,"partida_id": string | null,"proyecto_id": string,"registrado_en": string,"registrado_por": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cerrado_en"?: string | null,"cerrado_por"?: string | null,"descripcion": string,"estado"?: string,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"monto_estimado_usd": number,"nota_cierre"?: string | null,"partida_id"?: string | null,"proyecto_id": string,"registrado_en"?: string,"registrado_por"?: string
+                  }
+                  Update: {
+                    "cerrado_en"?: string | null,"cerrado_por"?: string | null,"descripcion"?: string,"estado"?: string,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"monto_estimado_usd"?: number,"nota_cierre"?: string | null,"partida_id"?: string | null,"proyecto_id"?: string,"registrado_en"?: string,"registrado_por"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "imprevistos_cerrado_por_fkey"
+      columns: ["cerrado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "imprevistos_frente_id_fkey"
+      columns: ["frente_id"]
+isOneToOne: false
+      referencedRelation: "frentes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "imprevistos_partida_id_fkey"
+      columns: ["partida_id"]
+isOneToOne: false
+      referencedRelation: "partidas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "imprevistos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "imprevistos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "imprevistos_registrado_por_fkey"
+      columns: ["registrado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"material_proveedores": {
@@ -1896,6 +1990,9 @@ isOneToOne: false
 "cargar_inventario_inicial":
 { Args: { "p_lineas": Json,"p_notas"?: string,"p_nuevos": Json,"p_proyecto": string }; Returns: string
                            },
+"cerrar_imprevisto":
+{ Args: { "p_estado": string,"p_id": string,"p_nota": string }; Returns: undefined
+                           },
 "comparativo_cotizaciones":
 { Args: { "p_requisicion": string }; Returns: {
               "completa": boolean,"cotizacion_id": string,"credito_dias": number,"elegida": boolean,"entrega_dias": number,"fecha": string,"lineas_cotizadas": number,"lineas_totales": number,"mas_barata": boolean,"motivo_eleccion": string,"proveedor": string,"referencia": string,"subtotal_usd": number,"total_usd": number,"transporte": string,"transporte_usd": number,"valida_hasta": string,"vencida": boolean
@@ -1921,6 +2018,9 @@ isOneToOne: false
 "elegir_cotizacion":
 { Args: { "p_cotizacion": string,"p_motivo"?: string }; Returns: undefined
                            },
+"eliminar_documento":
+{ Args: { "p_documento": string,"p_motivo": string }; Returns: undefined
+                           },
 "enviar_requisicion":
 { Args: { "p_requisicion": string }; Returns: undefined
                            },
@@ -1936,11 +2036,19 @@ isOneToOne: false
                            },
 "estado_presupuesto_frentes":
 { Args: { "p_proyecto": string }; Returns: {
-              "activo": boolean,"asignado_usd": number,"comprometido_usd": number,"consumido_usd": number,"ejecutado_usd": number,"frente": string,"frente_id": string,"lineas_estimadas": number,"lineas_sin_precio": number,"orden": number,"por_comprar_usd": number,"saldo_proyectado_usd": number,"tipo": string
+              "activo": boolean,"asignado_usd": number,"comprometido_usd": number,"consumido_usd": number,"ejecutado_usd": number,"frente": string,"frente_id": string,"imprevistos_abiertos_usd": number,"lineas_estimadas": number,"lineas_sin_precio": number,"orden": number,"por_comprar_usd": number,"saldo_proyectado_usd": number,"tipo": string
+            }[]
+                           },
+"frentes_completos":
+{ Args: { "p_proyecto": string }; Returns: {
+              "completo_desde": string,"frente": string,"frente_id": string,"total_lineas": number
             }[]
                            },
 "guardar_cotizacion":
 { Args: { "p_cotizacion"?: string,"p_datos": Json,"p_lineas": Json,"p_requisicion": string }; Returns: string
+                           },
+"guardar_imprevisto":
+{ Args: { "p_descripcion"?: string,"p_fecha"?: string,"p_frente"?: string,"p_id"?: string,"p_monto"?: number,"p_partida"?: string,"p_proyecto"?: string }; Returns: string
                            },
 "latido":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1961,8 +2069,18 @@ isOneToOne: false
               "cantidad_pendiente": number,"cantidad_pendiente_base": number,"descripcion_proveedor": string,"frente": string,"material_codigo": string,"material_descripcion": string,"necesaria_para": string,"numero": number,"numero_oc": string,"proveedor": string,"proveedor_contacto": string,"proveedor_telefono": string,"recogido_sin_recibir": boolean,"requisicion_id": string,"titulo": string,"transporte": string,"ultima_recoleccion_en": string,"ultima_recoleccion_por": string,"unidad": string,"unidad_base": string
             }[]
                            },
+"precios_pagados":
+{ Args: { "p_material": string }; Returns: {
+              "cantidad_base": number,"costo_estimado": boolean,"costo_unitario_base": number,"fecha": string,"numero_oc": string,"numero_requisicion": number,"proveedor": string,"proyecto_codigo": string,"proyecto_estado": Database["public"]['Enums']["estado_proyecto"],"proyecto_nombre": string
+            }[]
+                           },
 "prestar_herramienta":
 { Args: { "p_devolver_antes_de"?: string,"p_herramienta": string,"p_notas"?: string,"p_responsable_nombre"?: string,"p_responsable_usuario"?: string }; Returns: string
+                           },
+"proyeccion_cierre":
+{ Args: { "p_proyecto": string }; Returns: {
+              "asignado_usd": number,"comprometido_usd": number,"ejecutado_usd": number,"imprevistos_abiertos_usd": number,"lineas_sin_precio": number,"por_comprar_usd": number,"proyectado_usd": number,"saldo_proyectado_usd": number
+            }[]
                            },
 "reabrir_proyecto":
 { Args: { "p_motivo": string,"p_proyecto": string }; Returns: undefined
@@ -1982,6 +2100,9 @@ isOneToOne: false
 "registrar_devolucion":
 { Args: { "p_destino": string,"p_frente"?: string,"p_lineas": Json,"p_notas"?: string,"p_persona_nombre"?: string,"p_persona_usuario"?: string,"p_proyecto": string }; Returns: string
                            },
+"registrar_documento":
+{ Args: { "p_archivo_nombre": string,"p_frente"?: string,"p_mime": string,"p_nombre": string,"p_notas"?: string,"p_periodo"?: string,"p_proyecto": string,"p_ruta": string,"p_tamano": number,"p_tipo": string }; Returns: string
+                           },
 "registrar_entrada":
 { Args: { "p_comprobante_ruta": string,"p_documento_numero": string,"p_documento_tipo": Database["public"]['Enums']["tipo_documento"],"p_lineas": Json,"p_notas"?: string,"p_numero_oc"?: string,"p_proveedor": string,"p_proyecto": string,"p_requisicion"?: string }; Returns: string
                            },
@@ -1996,6 +2117,11 @@ isOneToOne: false
                            },
 "resumen_cierre":
 { Args: { "p_proyecto": string }; Returns: Json
+                           },
+"resumen_precios_pagados":
+{ Args: { "p_material": string }; Returns: {
+              "cantidad_compras": number,"maximo": number,"minimo": number,"promedio_ponderado": number,"ultima_fecha": string,"ultimo_estimado": boolean,"ultimo_precio": number,"ultimo_proveedor": string
+            }[]
                            },
 "revertir_movimiento":
 { Args: { "p_motivo": string,"p_movimiento": string }; Returns: string

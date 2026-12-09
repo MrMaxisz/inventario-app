@@ -15,12 +15,15 @@ import {
 } from './api';
 import { PillPartida } from './Partidas';
 import { PresupuestoFrentes } from './PresupuestoFrentes';
+import { Imprevistos } from './Imprevistos';
+import { ProyeccionCierre } from './ProyeccionCierre';
 
 export function Presupuesto() {
   const proyecto = useProyecto();
   const estado = useEstadoPartidas(proyecto.id, proyecto.permisos.verCostos);
   const partidas = usePartidas(proyecto.id);
-  useCambiosEnVivo(proyecto.id, ['movimientos', 'requisiciones', 'compras_urgentes'], [['presupuesto', proyecto.id]]);
+  useCambiosEnVivo(proyecto.permisos.verCostos ? proyecto.id : undefined,
+    ['movimientos', 'requisiciones', 'compras_urgentes', 'cotizaciones', 'cotizacion_lineas', 'imprevistos'], [['presupuesto', proyecto.id]]);
   const edita = puedeEditarPresupuesto(proyecto);
   const veFrentes = proyecto.permisos.esAdmin || !['residente', 'bodeguero'].includes(proyecto.permisos.rol ?? '');
   const [editando, setEditando] = useState<string | 'nueva' | null>(null);
@@ -92,6 +95,8 @@ export function Presupuesto() {
             </section>
           )}
 
+          <ProyeccionCierre proyecto={proyecto.id} />
+
           {aviso && <Aviso tipo="ok">{aviso}</Aviso>}
           {editando === 'nueva' && <FormPartida proyecto={proyecto} listo={listo} />}
 
@@ -104,6 +109,7 @@ export function Presupuesto() {
           )}
           {!conPartida.length && sinPartida && <TablaPartidas filas={[]} sinPartida={sinPartida} edita={false} editando={null} setEditando={() => undefined} proyecto={proyecto} listo={listo} />}
 
+          <Imprevistos key={proyecto.id} proyecto={proyecto} />
           {veFrentes && <PresupuestoFrentes key={proyecto.id} proyecto={proyecto} materialesPartidas={tot.materiales} />}
           {edita && <ImportarPartidas proyecto={proyecto} existentes={partidas.data ?? []} listo={listo} />}
         </>

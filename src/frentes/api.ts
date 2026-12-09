@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { supabase, type Tablas } from '../lib/supabase';
 import type { ProyectoActual } from '../proyectos/proyecto';
 import { traerTodo } from '../reportes/comun';
@@ -37,3 +38,13 @@ export function useEstadoFrentes(proyectoId: string) {
 }
 
 export type EstadoFrente = NonNullable<ReturnType<typeof useEstadoFrentes>['data']>[number];
+
+export function useFrentesCompletos(proyectoId: string) {
+  const clave = ['frentes', proyectoId, 'completos'];
+  useCambiosEnVivo(proyectoId, ['requisiciones', 'movimientos'], [clave]);
+  return useQuery({
+    queryKey: clave,
+    queryFn: () => traerTodo((desde, hasta) => supabase.rpc('frentes_completos', { p_proyecto: proyectoId })
+      .order('completo_desde', { ascending: false, nullsFirst: false }).order('frente_id').range(desde, hasta)),
+  });
+}

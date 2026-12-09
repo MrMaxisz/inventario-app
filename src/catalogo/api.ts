@@ -2,6 +2,7 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { supabase, type Enums, type RolProyecto, type Tablas } from '../lib/supabase';
 import { useSesion } from '../auth/sesion';
+import { puedeVerPreciosPagados } from '../usuarios/permisos';
 
 export type Material = Tablas['materiales']['Row'] & { alternas: { unidad: string; factor: number }[] };
 export type Proveedor = Tablas['proveedores']['Row'];
@@ -53,6 +54,7 @@ export function usePermisosCatalogo() {
     crear: esAdmin || tiene(['compras', 'gerente', 'bodeguero', 'residente']),
     editar: esAdmin || tiene(['compras']),
     verPrecios: esAdmin || (miembros.data ?? []).some((m) => m.ver_costos || m.rol === 'compras'),
+    verPreciosPagados: puedeVerPreciosPagados(esAdmin, miembros.data ?? []),
     unidades: esAdmin,
   };
 }

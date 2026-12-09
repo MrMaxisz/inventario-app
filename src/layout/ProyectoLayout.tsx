@@ -13,6 +13,7 @@ import { useRequisicionesPorAtender } from '../requisiciones/comun';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { usePendientes, useVencidas } from '../herramientas/api';
 import { veCierre } from '../proyectos/cierre';
+import { puedeVerExpediente } from '../usuarios/permisos';
 import { puedeRevisarEntrada, puedeVerPorRecoger, soloTransporte } from '../recepcion/api';
 
 // Solo se muestran las secciones ya construidas: nada de enlaces a pantallas vacías.
@@ -26,6 +27,7 @@ const SECCIONES = [
   { ruta: 'herramientas', nombre: 'Herramientas', icono: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z' },
   { ruta: 'frentes', nombre: 'Niveles y frentes', icono: 'M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4' },
   { ruta: 'presupuesto', nombre: 'Presupuesto', icono: 'M4 5h16v14H4zM4 10h16M9 10v9M15 10v9', soloCostos: true },
+  { ruta: 'expediente', nombre: 'Expediente', icono: 'M3 7h7l2 2h9v11H3zM3 9V5h7l2 2h7v2' },
   { ruta: 'reportes', nombre: 'Reportes', icono: 'M4 20h16M7 16v-5M12 16V6M17 16v-8' },
   { ruta: 'equipo', nombre: 'Equipo', icono: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6' },
 ] as { ruta: string; nombre: string; icono: string; soloCostos?: boolean }[];
@@ -39,9 +41,9 @@ const ICONO_AYUDA = 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 114 2c-.9
 const EN_BARRA = ['inicio', 'inventario', 'movimientos'];
 
 /** Menú «Más» de la barra inferior (celular): secciones restantes, cambiar de proyecto y salir. */
-function MenuMas({ contadores, salir, esAdmin, cierre, verCostos, veRecoleccion }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; cierre: string | null; verCostos: boolean; veRecoleccion: boolean }) {
+function MenuMas({ contadores, salir, esAdmin, cierre, verCostos, veRecoleccion, veExpediente }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; cierre: string | null; verCostos: boolean; veRecoleccion: boolean; veExpediente: boolean }) {
   const { abierto, setAbierto, caja } = useMenu<HTMLDivElement>();
-  const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta) && (!s.soloCostos || verCostos) && (s.ruta !== 'recoger' || veRecoleccion));
+  const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta) && (!s.soloCostos || verCostos) && (s.ruta !== 'recoger' || veRecoleccion) && (s.ruta !== 'expediente' || veExpediente));
   const total = resto.reduce((n, s) => n + (contadores[s.ruta] ?? 0), 0);
   // «Más» se resalta si estás en una de sus secciones.
   const { pathname } = useLocation();
@@ -144,8 +146,9 @@ export function ProyectoLayout() {
   const p = consulta.data;
   const rol = p.permisos.rol ? nombreRol(p.permisos.rol) : p.permisos.esAdmin ? 'Administrador' : '';
   const etiquetaCierre = p.estado === 'archivado' ? 'Ver cierre del proyecto' : veCierre(p) ? 'Cerrar proyecto' : null;
+  const veExpediente = puedeVerExpediente(p.permisos);
   const secciones = SECCIONES.filter((s) => transporte ? s.ruta === 'inicio' || s.ruta === 'recoger' :
-    (!s.soloCostos || p.permisos.verCostos) && (s.ruta !== 'recoger' || veRecoleccion));
+    (!s.soloCostos || p.permisos.verCostos) && (s.ruta !== 'recoger' || veRecoleccion) && (s.ruta !== 'expediente' || veExpediente));
 
   return (
     <ProyectoProvider proyecto={p}>
@@ -220,7 +223,7 @@ export function ProyectoLayout() {
             ))}
             {transporte ? (
               <EnlaceAyuda className="!grid justify-items-center gap-0.5 py-2 text-xs text-tenue"><Icono d={ICONO_AYUDA} />Ayuda</EnlaceAyuda>
-            ) : <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} cierre={etiquetaCierre} verCostos={p.permisos.verCostos} veRecoleccion={veRecoleccion} />}
+            ) : <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} cierre={etiquetaCierre} verCostos={p.permisos.verCostos} veRecoleccion={veRecoleccion} veExpediente={veExpediente} />}
           </nav>
         </div>
       </div>

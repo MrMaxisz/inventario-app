@@ -74,6 +74,7 @@ const router = createBrowserRouter([
           { path: 'herramientas/:herramientaId', lazy: () => import('./herramientas/FichaHerramienta').then((m) => ({ Component: m.FichaHerramienta })) },
           { path: 'frentes', lazy: () => import('./frentes/Frentes').then((m) => ({ Component: m.Frentes })) },
           { path: 'presupuesto', lazy: () => import('./presupuesto/Presupuesto').then((m) => ({ Component: m.Presupuesto })) },
+          { path: 'expediente', lazy: () => import('./expediente/Expediente').then((m) => ({ Component: m.Expediente })) },
           { path: 'cerrar', lazy: () => import('./proyectos/CerrarProyecto').then((m) => ({ Component: m.CerrarProyecto })) },
           { path: 'reportes', lazy: () => import('./reportes/Reportes').then((m) => ({ Component: m.Reportes })) },
           { path: 'equipo', lazy: () => import('./usuarios/Equipo').then((m) => ({ Component: m.Equipo })) },
