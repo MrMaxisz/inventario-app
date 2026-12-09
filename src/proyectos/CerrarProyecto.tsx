@@ -216,7 +216,7 @@ export function CerrarProyecto() {
               {r.compras_pendientes > 0 && <Link to={`${raiz}/compras-urgentes`} className="boton">Ver compras urgentes</Link>}
             </Punto>
             {r.entradas_sin_revisar > 0 && (
-              <Punto titulo={`${r.entradas_sin_revisar} ${r.entradas_sin_revisar === 1 ? 'entrada' : 'entradas'} sin revisar`} detalle="No coincidieron con la OC y el gerente aún no las revisa. No impide archivar.">
+              <Punto titulo={`${r.entradas_sin_revisar} ${r.entradas_sin_revisar === 1 ? 'entrada' : 'entradas'} sin revisar`} detalle="Tienen diferencias pendientes de revisión. Puedes archivar aunque queden pendientes.">
                 <Link to={`${raiz}/movimientos`} className="boton">Ver movimientos</Link>
               </Punto>
             )}

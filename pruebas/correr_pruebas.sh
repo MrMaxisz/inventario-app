@@ -31,6 +31,9 @@ psqlc -q < pruebas/30_pruebas_presupuesto_frentes.sql | tail -8
 echo "== Cotizaciones y comparativo"
 psqlc -q < pruebas/40_pruebas_cotizaciones.sql | tail -8
 
+echo "== Transporte, recepción y diferencias"
+psqlc -q < pruebas/50_pruebas_recepcion.sql | tail -8
+
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null
 select pruebas.usuario('bodeguero'); set role authenticated;

@@ -9,8 +9,8 @@ export const TAREAS: Tarea[] = [
   {
     id: 'consultar',
     titulo: 'Consultar existencias',
-    quien: 'Todos',
-    roles: [],
+    quien: 'Equipo con acceso a Inventario',
+    roles: ['compras', 'gerente', 'bodeguero', 'residente', 'tecnico', 'lectura'],
     pasos: [
       <>Abre el proyecto y toca <b>Inventario</b>.</>,
       'Busca el material por código o descripción. Los que están bajo el mínimo aparecen marcados.',
@@ -18,17 +18,31 @@ export const TAREAS: Tarea[] = [
     ],
   },
   {
+    id: 'recoger',
+    titulo: 'Ver qué recoger y marcarlo',
+    quien: 'Transporte, bodeguero y residente',
+    roles: ['transporte', 'bodeguero', 'residente'],
+    pasos: [
+      <>Abre <b>Por recoger</b> en el proyecto.</>,
+      'Busca el número de la orden de compra, el proveedor y su teléfono. Revisa si hay que recoger o si el proveedor lo entrega.',
+      'Ubica cada material por su código, descripción y cantidad pendiente. Si aparece el nombre del proveedor, úsalo para cotejar su hoja de entrega.',
+      <>Toca <b>Marcar recogido</b> en la requisición. Puedes agregar una nota o una foto de la hoja de entrega.</>,
+    ],
+    nota: 'Si la entrega es parcial, puedes registrar otra recolección. Bodega actualiza el pendiente cuando registra la entrada.',
+  },
+  {
     id: 'entrada',
-    titulo: 'Registrar una entrada de material',
+    titulo: 'Recibir material y anotar diferencias',
     quien: 'Bodeguero y residente',
     roles: ['bodeguero', 'residente'],
     pasos: [
       <>Toca <b>＋ Registrar → Entrada de material</b>.</>,
       'Si viene de una requisición ya comprada, elígela: se cargan la orden de compra, el proveedor y lo pendiente. Si no, elige el proveedor y escribe el número de factura, CCF u OC.',
-      'Confirma las cantidades recibidas y la unidad (rollo, caja, metro…).',
+      'Coteja cada línea con la hoja de entrega. Usa el nombre del proveedor si aparece y escribe la cantidad que recibiste y su unidad.',
+      <>Si la cantidad cambia, indica el tipo de diferencia. También puedes tocar <b>Hay una diferencia</b> para registrar daños, otro material u otra observación. Puedes copiar el texto de la hoja y agregar una nota.</>,
       'Toma la foto de la factura y guarda.',
     ],
-    nota: <>Si una cantidad no coincide con la orden de compra, igual puedes guardar: la entrada queda <b>«Por revisar»</b> y el gerente la revisa.</>,
+    nota: <>La entrada con diferencias queda <b>«Por revisar»</b> para el gerente y Compras. El residente ve el material de sus requisiciones en <b>Llegó material</b>, en Inicio.</>,
   },
   {
     id: 'salida',
@@ -108,11 +122,11 @@ export const TAREAS: Tarea[] = [
   {
     id: 'revisar',
     titulo: 'Revisar entradas con diferencias',
-    quien: 'Gerente',
-    roles: ['gerente'],
+    quien: 'Gerente, Compras o administrador',
+    roles: ['gerente', 'compras'],
     pasos: [
       <>En <b>Movimientos</b>, el número junto a la sección indica las entradas por revisar.</>,
-      <>Abre la entrada, mira la diferencia y toca <b>Revisar</b> para dejar un comentario.</>,
+      <>Abre la entrada, consulta <b>Diferencias con la orden de compra</b>, escribe un comentario y toca <b>Marcar revisada</b>.</>,
     ],
   },
   {
@@ -267,7 +281,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: '¿Por qué mi entrada dice «Por revisar»?',
-    respuesta: 'Porque alguna cantidad no coincide con la orden de compra, o llegó un material que no venía en ella. La entrada ya sumó al inventario; el gerente solo la revisa y deja un comentario.',
+    respuesta: 'Porque Bodega detectó una diferencia con la orden de compra, como un faltante, un sobrante o material dañado. La entrada ya sumó al inventario. El gerente o Compras revisa las diferencias y deja un comentario.',
   },
   {
     pregunta: '¿Por qué no puedo confirmar mi propia compra urgente?',

@@ -16,6 +16,7 @@ begin
       ('00000000-0000-4000-8000-000000000004'::uuid, 'bodega@demo.test',    'Bodeguero Demo'),
       ('00000000-0000-4000-8000-000000000005'::uuid, 'residente@demo.test', 'Residente Demo'),
       ('00000000-0000-4000-8000-000000000006'::uuid, 'tecnico@demo.test',   'Técnico Demo'),
+      ('00000000-0000-4000-8000-000000000008'::uuid, 'transporte@demo.test', 'Transporte Demo'),
       ('00000000-0000-4000-8000-000000000007'::uuid, 'lectura@demo.test',   'Consulta Demo')
     ) as t(id, correo, nombre)
   loop

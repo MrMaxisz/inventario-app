@@ -42,7 +42,11 @@ erDiagram
   movimiento_lineas ||--|| movimiento_lineas_costo : "costo"
   movimiento_lineas ||--o| valorizaciones : "costo real posterior"
   movimientos |o--o| movimientos : "revierte a"
-  movimientos ||--o| revisiones_entrada : "revisión del gerente"
+  movimientos ||--o| revisiones_entrada : "revisión"
+  movimientos ||--o{ entrada_diferencias : "diferencias de recepción"
+  requisicion_lineas |o--o{ entrada_diferencias : "línea de la OC"
+  materiales ||--o{ entrada_diferencias : "material recibido"
+  requisiciones ||--o{ recolecciones : "retiros parciales"
   requisiciones |o--o{ movimientos : "se recibe en"
   compras_urgentes |o--o| movimientos : "genera"
   requisicion_lineas |o--o{ movimiento_lineas : "recibida en"
@@ -117,6 +121,7 @@ erDiagram
     uuid material_id FK
     uuid proveedor_id FK
     text sku
+    text descripcion_proveedor
     numeric precio_lista "solo referencia"
   }
   requisiciones {
@@ -203,6 +208,29 @@ erDiagram
     numeric costo_nuevo
     numeric delta_valor
     text aplicado_a "existencia | consumo"
+  }
+  recolecciones {
+    uuid id PK
+    uuid requisicion_id FK
+    uuid proyecto_id FK
+    uuid recogido_por FK
+    timestamptz recogido_en
+    text notas
+    text foto_ruta
+  }
+  entrada_diferencias {
+    uuid id PK
+    uuid movimiento_id FK
+    uuid proyecto_id FK
+    uuid requisicion_linea_id FK
+    uuid material_id FK
+    text tipo
+    numeric cantidad_pedida_base
+    numeric cantidad_recibida_base
+    text descripcion_hoja
+    text nota
+    uuid creado_por FK
+    timestamptz creado_en
   }
   revisiones_entrada {
     uuid movimiento_id PK
@@ -304,7 +332,11 @@ erDiagram
 | `asignar_partida` | Admin, gerente o Compras del proyecto |
 | `registrar_salida`, `registrar_devolucion`, `registrar_traslado` | Bodeguero o residente |
 | `registrar_ajuste`, `revertir_movimiento` | Quien tenga el permiso "ajustes" |
-| `revisar_entrada` | Gerente del proyecto |
+| `por_recoger` | Transporte, Bodega, Residente, Compras, Gerente y Admin. Proyecta líneas pendientes de requisiciones compradas, con datos del proveedor y sin montos. |
+| `registrar_recoleccion` | Transporte, Bodega, Residente y Admin. Admite varias visitas para una requisición comprada en un proyecto activo. |
+| `descripciones_proveedor_oc` | Bodega, Residente y Admin, para una OC comprada. Devuelve los nombres del proveedor que corresponden a los materiales de la entrada. |
+| `material_recibido_reciente` | Residente. Devuelve entradas vigentes de los últimos siete días ligadas a sus requisiciones. |
+| `revisar_entrada` | Gerente del proyecto, Compras o Admin. Guarda quién revisó y su comentario. |
 | `valorizar_linea` | Compras con permiso "ver costos" |
 | `registrar_compra_urgente` | Quien tenga el permiso "compras urgentes" |
 | `decidir_compra_urgente` | Bodeguero o residente (confirma) o gerente (aprueba); nunca quien compró |
@@ -321,7 +353,7 @@ erDiagram
 
 Los **encargados de bodega** que muestra la app son todos los bodegueros y residentes activos del proyecto (sale de `proyecto_miembros.rol`). La columna `proyectos.encargado_bodega_id`, sus validaciones y el trigger `liberar_encargado` siguen en la base, pero la app ya no los usa (cambio del 03/12/2026).
 
-Todas revisan que el usuario esté activo y que el proyecto esté activo; un proyecto archivado solo se consulta.
+Las consultas exigen un usuario activo y acceso según su rol. El registro de entradas y recolecciones exige un proyecto activo.
 
 ## Seguridad (resumen)
 
@@ -348,13 +380,16 @@ Todas revisan que el usuario esté activo y que el proyecto esté activo; un pro
 
 - **Herramientas:** el valor de referencia es visible para todo el proyecto (no es costo de material).
 - **Compras urgentes:** el detalle con costos lo ven quien compró, bodega, gerencia y Compras (el monto ya aparece en la foto del recibo).
-- **Diferencias con la OC:** cualquier diferencia contra lo pendiente de la orden de compra marca la entrada para revisión. Una entrega parcial también se marca; el gerente la revisa con un comentario.
+- **Recolección (Fase 4):** `recolecciones` toma el proyecto de la requisición. Cada registro guarda autor, fecha y, opcionalmente, nota y foto en `comprobantes`. La recolección no cambia el pendiente de recibir. Las tablas operativas y las fotos ordinarias están fuera del acceso de Transporte.
+- **Diferencias con la OC (Fase 4):** `registrar_entrada` guarda el pendiente al recibir, la cantidad recibida en unidad base y el tipo de cada diferencia. Aplica el faltante o sobrante automáticamente si Bodega no indica un tipo. También guarda lo reportado de forma manual y los materiales fuera de la OC. La diferencia queda ligada al movimiento y, cuando corresponde, a la línea de la requisición. Gerente, Compras o Admin dejan una revisión.
+- **Descripción del proveedor:** `material_proveedores.descripcion_proveedor` guarda cómo nombra el material cada proveedor. Para la OC se usa su fila más reciente por fecha de precio. Las consultas de recepción y recolección devuelven el nombre sin incluir el precio.
+- **Auditoría y tiempo real:** `recolecciones` y `entrada_diferencias` se auditan, aplican RLS y se publican en Realtime. Los eventos de revisión también se publican para actualizar las pantallas de Compras y Gerencia.
 - **Valorizaciones:** si al registrar el costo real todavía hay existencia, la diferencia ajusta su valor; si ya no hay, se suma al consumo. Es una aproximación aceptable para la demo.
 - **Sugerencias:** las envía cualquier usuario activo desde «Ayuda» (migración 9); quién y cuándo lo pone la base. Máximo 20 por persona al día para evitar abusos. No se borran, y la recarga de datos de demo las conserva.
 - **Catálogo (Fase 2):** se edita en la app (`/catalogo`). La unidad base no cambia si el material ya tiene movimientos, pedidos o saldo; un material no se desactiva con existencia, requisiciones abiertas o compras urgentes pendientes; una presentación de compra no puede ser la unidad base; el código de una unidad no se cambia. Lo exige la base (migración 11), no solo la pantalla.
 - **Carga inicial desde Excel (Fase 2):** la app lee la plantilla en el navegador y muestra la vista previa con los errores por fila. Al confirmar llama a `cargar_inventario_inicial`, que en una sola transacción crea los materiales que no están en el catálogo y registra un único movimiento `carga_inicial` (hasta 1000 líneas). Si una fila falla, no queda nada guardado y el mensaje dice la fila del Excel. El costo solo se toma con «ver costos» (migración 12).
 - **Herramientas (Fase 2):** la ficha guarda el código en mayúsculas y sin espacios, y no admite dos códigos que solo cambien en mayúsculas (el código identifica la herramienta y no se edita). `siguiente_codigo_herramienta()` sugiere el próximo HER-0000 mirando todas las herramientas. `v_herramienta_cambios` muestra los cambios de estado y traslados con los nombres (migración 13).
-- **Cerrar proyecto (Fase 2):** `resumen_cierre(proyecto)` devuelve los números de la lista de verificación (materiales con existencia, herramientas asignadas y prestadas, compras urgentes pendientes, entradas sin revisar, requisiciones abiertas, líneas con costo estimado), contados con las mismas reglas que usa `archivar_proyecto`. Solo da cantidades y la puede pedir cualquier miembro del proyecto (migración 14).
+- **Cerrar proyecto (Fase 2):** `resumen_cierre(proyecto)` devuelve los números de la lista de verificación (materiales con existencia, herramientas asignadas y prestadas, compras urgentes pendientes, entradas sin revisar, requisiciones abiertas, líneas con costo estimado), contados con las mismas reglas que usa `archivar_proyecto`. Devuelve cantidades para los miembros del proyecto con acceso a la consulta de cierre (migraciones 14 y 22).
 - **Solicitudes de herramientas (Fase 2):** quien trabaja en la obra pide una herramienta disponible (`solicitar_herramienta`); el bodeguero o el residente la entrega (`despachar_solicitud_herramienta`, que registra el préstamo a nombre de quien pidió) o la rechaza con motivo; quien pidió puede cancelarla mientras esté pendiente. La tabla `solicitudes_herramienta` no se edita a mano; `v_solicitudes_herramienta` la muestra con nombres. La asignación directa sigue siendo `prestar_herramienta`. Se quitó el QR: no hacía falta para este flujo (migración 15).
 - **Mi cuenta (Fase 2):** cada persona cambia su nombre y teléfono (la base los limpia), su contraseña y su verificación en dos pasos. La contraseña y el 2FA los maneja Supabase Auth: la base nunca ve contraseñas ni secretos. Antes de cambiar la contraseña, la app comprueba la actual con un cliente aparte que no toca la sesión abierta. `mi_verificacion()` dice si la persona tiene 2FA activo y si la sesión está verificada (migración 16).
 - **Presupuesto por partidas (Fase 3):** `partidas` (nombres, las ve el equipo) y `partida_montos` (materiales, mano de obra e indirectos; solo con «ver costos»). El monto de materiales de una partida es el máximo de compras; pasarlo solo avisa. `estado_partidas(proyecto)` calcula por partida lo ejecutado (valor de entradas y compras urgentes confirmadas, menos reversiones) y lo comprometido (pendiente de requisiciones compradas por su precio, más compras urgentes pendientes), con una fila «Sin partida». Las requisiciones y compras urgentes llevan `partida_id`; las entradas sin requisición se asignan en `movimiento_partida`, porque los movimientos no se editan. `asignar_partida` la cambia (admin, gerente o Compras). Con una sola partida, lo nuevo queda en ella. `presupuestos.monto_usd` es la suma de materiales, para que los reportes de antes sigan igual. Mano de obra e indirectos: por ahora solo el monto presupuestado (migración 17).

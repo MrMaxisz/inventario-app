@@ -251,6 +251,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"entrada_diferencias": {
+                  Row: {
+                    "cantidad_pedida_base": number,"cantidad_recibida_base": number,"creado_en": string,"creado_por": string,"descripcion_hoja": string | null,"id": string,"material_id": string,"movimiento_id": string,"nota": string | null,"proyecto_id": string,"requisicion_linea_id": string | null,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad_pedida_base": number,"cantidad_recibida_base": number,"creado_en"?: string,"creado_por"?: string,"descripcion_hoja"?: string | null,"id"?: string,"material_id": string,"movimiento_id": string,"nota"?: string | null,"proyecto_id": string,"requisicion_linea_id"?: string | null,"tipo": string
+                  }
+                  Update: {
+                    "cantidad_pedida_base"?: number,"cantidad_recibida_base"?: number,"creado_en"?: string,"creado_por"?: string,"descripcion_hoja"?: string | null,"id"?: string,"material_id"?: string,"movimiento_id"?: string,"nota"?: string | null,"proyecto_id"?: string,"requisicion_linea_id"?: string | null,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "entrada_diferencias_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "entrada_diferencias_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "entrada_diferencias_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: false
+      referencedRelation: "movimientos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "entrada_diferencias_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: false
+      referencedRelation: "v_kardex"
+      referencedColumns: ["movimiento_id"]
+    },{
+      foreignKeyName: "entrada_diferencias_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: false
+      referencedRelation: "v_lineas_movimiento"
+      referencedColumns: ["movimiento_id"]
+    },{
+      foreignKeyName: "entrada_diferencias_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "entrada_diferencias_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "entrada_diferencias_requisicion_linea_id_fkey"
+      columns: ["requisicion_linea_id"]
+isOneToOne: false
+      referencedRelation: "requisicion_lineas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"frente_montos": {
                   Row: {
                     "actualizado_en": string,"actualizado_por": string | null,"frente_id": string,"materiales_usd": number,"proyecto_id": string
@@ -411,14 +473,14 @@ isOneToOne: false
                   ]
                 },"material_proveedores": {
                   Row: {
-                    "fecha_precio": string | null,"id": string,"material_id": string,"notas": string | null,"precio_lista": number | null,"proveedor_id": string,"sku": string | null,"unidad": string | null
+                    "descripcion_proveedor": string | null,"fecha_precio": string | null,"id": string,"material_id": string,"notas": string | null,"precio_lista": number | null,"proveedor_id": string,"sku": string | null,"unidad": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "fecha_precio"?: string | null,"id"?: string,"material_id": string,"notas"?: string | null,"precio_lista"?: number | null,"proveedor_id": string,"sku"?: string | null,"unidad"?: string | null
+                    "descripcion_proveedor"?: string | null,"fecha_precio"?: string | null,"id"?: string,"material_id": string,"notas"?: string | null,"precio_lista"?: number | null,"proveedor_id": string,"sku"?: string | null,"unidad"?: string | null
                   }
                   Update: {
-                    "fecha_precio"?: string | null,"id"?: string,"material_id"?: string,"notas"?: string | null,"precio_lista"?: number | null,"proveedor_id"?: string,"sku"?: string | null,"unidad"?: string | null
+                    "descripcion_proveedor"?: string | null,"fecha_precio"?: string | null,"id"?: string,"material_id"?: string,"notas"?: string | null,"precio_lista"?: number | null,"proveedor_id"?: string,"sku"?: string | null,"unidad"?: string | null
                   }
                   Relationships: [
                     {
@@ -964,6 +1026,44 @@ isOneToOne: false
       columns: ["encargado_bodega_id"]
 isOneToOne: false
       referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recolecciones": {
+                  Row: {
+                    "foto_ruta": string | null,"id": string,"notas": string | null,"proyecto_id": string,"recogido_en": string,"recogido_por": string,"requisicion_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "foto_ruta"?: string | null,"id"?: string,"notas"?: string | null,"proyecto_id": string,"recogido_en"?: string,"recogido_por"?: string,"requisicion_id": string
+                  }
+                  Update: {
+                    "foto_ruta"?: string | null,"id"?: string,"notas"?: string | null,"proyecto_id"?: string,"recogido_en"?: string,"recogido_por"?: string,"requisicion_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recolecciones_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recolecciones_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "recolecciones_recogido_por_fkey"
+      columns: ["recogido_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recolecciones_requisicion_id_fkey"
+      columns: ["requisicion_id"]
+isOneToOne: false
+      referencedRelation: "requisiciones"
       referencedColumns: ["id"]
     }
                   ]
@@ -1807,6 +1907,11 @@ isOneToOne: false
 "decidir_requisicion":
 { Args: { "p_aprobar": boolean,"p_motivo"?: string,"p_requisicion": string }; Returns: undefined
                            },
+"descripciones_proveedor_oc":
+{ Args: { "p_materiales": (string)[],"p_proveedor"?: string,"p_requisicion": string }; Returns: {
+              "descripcion_proveedor": string,"material_id": string
+            }[]
+                           },
 "despachar_solicitud_herramienta":
 { Args: { "p_devolver_antes_de"?: string,"p_notas"?: string,"p_solicitud": string }; Returns: string
                            },
@@ -1843,8 +1948,18 @@ isOneToOne: false
 "marcar_requisicion_comprada":
 { Args: { "p_lineas"?: Json,"p_numero_oc": string,"p_proveedor": string,"p_requisicion": string }; Returns: undefined
                            },
+"material_recibido_reciente":
+{ Args: { "p_proyecto": string }; Returns: {
+              "cantidad_pendiente_base": number,"cantidad_recibida": number,"frente": string,"linea_id": string,"material_codigo": string,"material_descripcion": string,"movimiento_id": string,"numero": number,"recibido_en": string,"requisicion_id": string,"unidad": string,"unidad_base": string
+            }[]
+                           },
 "mi_verificacion":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"por_recoger":
+{ Args: { "p_proyecto": string }; Returns: {
+              "cantidad_pendiente": number,"cantidad_pendiente_base": number,"descripcion_proveedor": string,"frente": string,"material_codigo": string,"material_descripcion": string,"necesaria_para": string,"numero": number,"numero_oc": string,"proveedor": string,"proveedor_contacto": string,"proveedor_telefono": string,"recogido_sin_recibir": boolean,"requisicion_id": string,"titulo": string,"transporte": string,"ultima_recoleccion_en": string,"ultima_recoleccion_por": string,"unidad": string,"unidad_base": string
+            }[]
                            },
 "prestar_herramienta":
 { Args: { "p_devolver_antes_de"?: string,"p_herramienta": string,"p_notas"?: string,"p_responsable_nombre"?: string,"p_responsable_usuario"?: string }; Returns: string
@@ -1869,6 +1984,9 @@ isOneToOne: false
                            },
 "registrar_entrada":
 { Args: { "p_comprobante_ruta": string,"p_documento_numero": string,"p_documento_tipo": Database["public"]['Enums']["tipo_documento"],"p_lineas": Json,"p_notas"?: string,"p_numero_oc"?: string,"p_proveedor": string,"p_proyecto": string,"p_requisicion"?: string }; Returns: string
+                           },
+"registrar_recoleccion":
+{ Args: { "p_foto_ruta"?: string,"p_notas"?: string,"p_requisicion": string }; Returns: string
                            },
 "registrar_salida":
 { Args: { "p_destino": string,"p_frente"?: string,"p_lineas": Json,"p_notas"?: string,"p_persona_nombre"?: string,"p_persona_usuario"?: string,"p_proyecto": string,"p_ubicacion_obra"?: string }; Returns: string
@@ -1899,7 +2017,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","estado_solicitud_herramienta": "pendiente"|"despachada"|"rechazada"|"cancelada","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_sugerencia": "pregunta"|"sugerencia"|"problema","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
+            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","estado_solicitud_herramienta": "pendiente"|"despachada"|"rechazada"|"cancelada","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura"|"transporte","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_sugerencia": "pregunta"|"sugerencia"|"problema","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2015,7 +2133,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"estado_solicitud_herramienta": ["pendiente", "despachada", "rechazada", "cancelada"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_sugerencia": ["pregunta", "sugerencia", "problema"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
+            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"estado_solicitud_herramienta": ["pendiente", "despachada", "rechazada", "cancelada"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura", "transporte"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_sugerencia": ["pregunta", "sugerencia", "problema"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
           }
         }
 } as const

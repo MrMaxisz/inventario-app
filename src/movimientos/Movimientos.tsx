@@ -39,7 +39,7 @@ export function Movimientos() {
   const [hasta, setHasta] = useState('');
 
   const base = ['movimientos', proyecto.id];
-  useCambiosEnVivo(proyecto.id, ['movimientos'], [base]);
+  useCambiosEnVivo(proyecto.id, ['movimientos', 'revisiones_entrada'], [base]);
 
   const consulta = useInfiniteQuery({
     queryKey: [...base, 'lista', filtro, desde, hasta],
@@ -122,7 +122,7 @@ export function Movimientos() {
         <ErrorDeCarga error={consulta.error} reintentar={() => void consulta.refetch()} />
       ) : filas.length === 0 ? (
         <Vacio titulo={filtro === 'por-revisar' ? 'No hay entradas por revisar' : 'No hay movimientos con estos filtros'}>
-          {filtro === 'por-revisar' ? 'Todas las entradas coinciden con su orden de compra o ya fueron revisadas.' : 'Prueba con otro tipo o rango de fechas.'}
+          {filtro === 'por-revisar' ? 'Todas las entradas con diferencias ya fueron revisadas o revertidas.' : 'Prueba con otro tipo o rango de fechas.'}
         </Vacio>
       ) : (
         <>

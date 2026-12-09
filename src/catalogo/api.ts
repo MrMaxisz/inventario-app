@@ -87,7 +87,7 @@ export function usePreciosMaterial(materialId: string | undefined, habilitado: b
     queryFn: async () => {
       const { data, error } = await supabase
         .from('material_proveedores')
-        .select('id, sku, precio_lista, unidad, fecha_precio, notas, proveedor:proveedores!material_proveedores_proveedor_id_fkey(id, nombre)')
+        .select('id, sku, precio_lista, unidad, fecha_precio, notas, descripcion_proveedor, proveedor:proveedores!material_proveedores_proveedor_id_fkey(id, nombre)')
         .eq('material_id', materialId!)
         .order('fecha_precio', { ascending: false, nullsFirst: false });
       if (error) throw error;

@@ -5,8 +5,9 @@ export const ROLES: { valor: RolProyecto; nombre: string; detalle: string }[] = 
   { valor: 'residente', nombre: 'Residente', detalle: 'Registra entradas y salidas y pide material a Compras' },
   { valor: 'bodeguero', nombre: 'Bodeguero', detalle: 'Registra entradas, salidas y préstamos y pide material a Compras' },
   { valor: 'gerente', nombre: 'Gerente', detalle: 'Revisa entradas con diferencias, aprueba compras urgentes y pide material a Compras' },
-  { valor: 'compras', nombre: 'Compras', detalle: 'Aprueba requisiciones y registra la compra' },
+  { valor: 'compras', nombre: 'Compras', detalle: 'Aprueba requisiciones, registra la compra y revisa entradas con diferencias' },
   { valor: 'tecnico', nombre: 'Técnico', detalle: 'Consulta existencias; puede registrar compras urgentes' },
+  { valor: 'transporte', nombre: 'Transporte', detalle: 'Ve qué hay que recoger y marca la recolección' },
   { valor: 'lectura', nombre: 'Solo lectura', detalle: 'Solo consulta' },
 ];
 
@@ -28,7 +29,7 @@ export type Asignacion = { rol: RolProyecto } & Record<ClavePermiso, boolean>;
 
 export const permitido = (clave: ClavePermiso, rol: RolProyecto) => {
   const p = PERMISOS.find((x) => x.clave === clave)!;
-  return !p.roles || p.roles.includes(rol);
+  return rol !== 'transporte' && (!p.roles || p.roles.includes(rol));
 };
 
 /** Permisos que la app propone para un rol. */

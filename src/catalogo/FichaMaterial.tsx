@@ -269,6 +269,8 @@ function PreciosMaterial({ material, puedeEditar }: { material: Material; puedeE
   const [abierto, setAbierto] = useState(false);
   const [proveedorId, setProveedorId] = useState('');
   const [sku, setSku] = useState('');
+  const [descripcion, setDescripcion] = useState('');
+  const [editandoDescripcion, setEditandoDescripcion] = useState<{ id: string; texto: string } | null>(null);
   const [precio, setPrecio] = useState('');
   const [unidad, setUnidad] = useState(material.unidad_base);
   const [fecha, setFecha] = useState(hoySV());
@@ -282,17 +284,36 @@ function PreciosMaterial({ material, puedeEditar }: { material: Material; puedeE
     if (!proveedorId) return setError('Elige el proveedor.');
     const p = precio.trim() ? leerNumero(precio) : null;
     if (precio.trim() && (p == null || p < 0)) return setError('El precio debe ser un número igual o mayor que 0.');
-    if (!sku.trim() && p == null) return setError('Escribe el SKU, el precio o ambos.');
+    if (!sku.trim() && p == null && !descripcion.trim()) return setError('Escribe la descripción del proveedor, el SKU o el precio.');
     setError(null);
     setGuardando(true);
     const { error: err } = await supabase.from('material_proveedores').insert({
       material_id: material.id, proveedor_id: proveedorId, sku: sku.trim() || null, precio_lista: p, unidad, fecha_precio: fecha || null,
+      descripcion_proveedor: descripcion.trim() || null,
     });
     setGuardando(false);
     if (err) return setError(mensajeDeError(err));
     setAbierto(false);
-    setProveedorId(''); setSku(''); setPrecio('');
+    setProveedorId(''); setSku(''); setPrecio(''); setDescripcion('');
     await qc.invalidateQueries({ queryKey: ['catalogo', 'precios', material.id] });
+  }
+
+  async function guardarDescripcion(e: FormEvent) {
+    e.preventDefault();
+    if (!editandoDescripcion) return;
+    setGuardando(true);
+    setError(null);
+    const { error: err } = await supabase.from('material_proveedores')
+      .update({ descripcion_proveedor: editandoDescripcion.texto.trim() || null })
+      .eq('id', editandoDescripcion.id);
+    setGuardando(false);
+    if (err) return setError(mensajeDeError(err));
+    setEditandoDescripcion(null);
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ['catalogo', 'precios', material.id] }),
+      qc.invalidateQueries({ queryKey: ['descripciones-proveedor-oc'] }),
+      qc.invalidateQueries({ queryKey: ['por-recoger'] }),
+    ]);
   }
 
   async function borrar(id: string) {
@@ -307,7 +328,7 @@ function PreciosMaterial({ material, puedeEditar }: { material: Material; puedeE
     <section className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Proveedores, SKU y precio de lista <Llave /></h2>
-        {puedeEditar && !abierto && <button className="boton" onClick={() => setAbierto(true)}>＋ Agregar</button>}
+        {puedeEditar && !abierto && !editandoDescripcion && <button className="boton" onClick={() => setAbierto(true)}>＋ Agregar</button>}
       </div>
       <p className="text-xs text-tenue">Solo como referencia para comprar. El costo del inventario sale de las entradas y compras registradas.</p>
       {abierto && (
@@ -325,6 +346,10 @@ function PreciosMaterial({ material, puedeEditar }: { material: Material; puedeE
               <input id="precio-sku" className="campo font-mono" autoComplete="off" value={sku} onChange={(e) => setSku(e.target.value)} />
             </label>
           </div>
+          <label className="grid gap-1">
+            <span className="etiqueta">Descripción del proveedor (opcional)</span>
+            <input className="campo" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
+          </label>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1">
               <span className="etiqueta">Precio de lista (USD)</span>
@@ -350,18 +375,26 @@ function PreciosMaterial({ material, puedeEditar }: { material: Material; puedeE
       )}
       {!abierto && error && <Aviso tipo="error">{error}</Aviso>}
       {precios.isPending ? <Cargando /> : precios.isError ? <ErrorDeCarga error={precios.error} reintentar={() => void precios.refetch()} /> : precios.data.length === 0 ? (
-        <Vacio titulo="Sin precios de referencia">{puedeEditar ? 'Agrega el SKU o el precio de lista de cada proveedor.' : 'Compras todavía no ha registrado ninguno.'}</Vacio>
+        <Vacio titulo="Sin precios de referencia">{puedeEditar ? 'Agrega la descripción, el SKU o el precio de lista de cada proveedor.' : 'Compras todavía no ha registrado ninguno.'}</Vacio>
       ) : (
         <ul className="tarjeta divide-y divide-linea">
           {precios.data.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2.5">
               <span className="grid min-w-0">
                 <span className="font-semibold">{p.proveedor?.nombre}</span>
+                {puedeEditar && p.descripcion_proveedor && <span className="break-words text-sm">El proveedor lo llama: {p.descripcion_proveedor}</span>}
                 <span className="text-sm text-tenue">{p.sku ? <span className="font-mono">{p.sku}</span> : 'Sin SKU'}{p.fecha_precio && ` · ${fmtFecha(p.fecha_precio)}`}</span>
               </span>
               <span className="flex items-center gap-3">
                 <span className="num">{p.precio_lista != null ? `${fmtCostoUnitario(Number(p.precio_lista))} / ${p.unidad ?? material.unidad_base}` : '—'}</span>
-                {puedeEditar && (borrando === p.id ? (
+                {puedeEditar && !abierto && !editandoDescripcion && (
+                  <button className="text-sm underline" onClick={() => {
+                    setBorrando(null);
+                    setError(null);
+                    setEditandoDescripcion({ id: p.id, texto: p.descripcion_proveedor ?? '' });
+                  }}>Editar descripción</button>
+                )}
+                {puedeEditar && !abierto && !editandoDescripcion && (borrando === p.id ? (
                   <span className="flex items-center gap-2 text-sm">
                     <button className="font-semibold text-error underline" onClick={() => void borrar(p.id)}>Sí, quitar</button>
                     <button className="text-tenue underline" onClick={() => setBorrando(null)}>No</button>
@@ -370,6 +403,20 @@ function PreciosMaterial({ material, puedeEditar }: { material: Material; puedeE
                   <button className="text-sm text-tenue underline hover:text-error" onClick={() => setBorrando(p.id)}>Quitar</button>
                 ))}
               </span>
+              {editandoDescripcion?.id === p.id && (
+                <form className="grid w-full gap-2" onSubmit={(e) => void guardarDescripcion(e)}>
+                  <label className="grid gap-1">
+                    <span className="etiqueta">Descripción del proveedor</span>
+                    <input className="campo" autoFocus value={editandoDescripcion.texto} disabled={guardando}
+                      onChange={(e) => setEditandoDescripcion({ id: p.id, texto: e.target.value })} />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="submit" className="boton-principal" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar descripción'}</button>
+                    <button type="button" className="boton" disabled={guardando}
+                      onClick={() => { setEditandoDescripcion(null); setError(null); }}>Cancelar</button>
+                  </div>
+                </form>
+              )}
             </li>
           ))}
         </ul>

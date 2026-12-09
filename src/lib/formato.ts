@@ -1,6 +1,7 @@
 // Formatos de número, moneda, fecha y unidades para El Salvador (USD).
 
 const numero = new Intl.NumberFormat('es-SV', { maximumFractionDigits: 2 });
+const cantidadExacta = new Intl.NumberFormat('es-SV', { maximumFractionDigits: 4 });
 const moneda = new Intl.NumberFormat('es-SV', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
 const costoUnitario = new Intl.NumberFormat('es-SV', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const fechaCorta = new Intl.DateTimeFormat('es-SV', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/El_Salvador' });
@@ -28,10 +29,11 @@ export const fmtFechaHora = (iso: string | null | undefined) => (iso ? fechaHora
 const ABREVIADAS = new Set(['m', 'u', 'kg', 'gal']);
 
 /** "3 rollos", "1 caja", "12 m" */
-export function fmtCantidad(n: number | null | undefined, unidad: string): string {
+export function fmtCantidad(n: number | null | undefined, unidad: string, exacta = false): string {
   if (n == null) return '—';
-  if (ABREVIADAS.has(unidad)) return `${numero.format(n)} ${unidad}`;
-  return `${numero.format(n)} ${n === 1 ? unidad : `${unidad}s`}`;
+  const texto = (exacta ? cantidadExacta : numero).format(n);
+  if (ABREVIADAS.has(unidad)) return `${texto} ${unidad}`;
+  return `${texto} ${n === 1 ? unidad : `${unidad}s`}`;
 }
 
 export type UnidadAlterna = { unidad: string; factor: number };
@@ -64,5 +66,6 @@ const ROLES: Record<string, string> = {
   residente: 'Residente',
   tecnico: 'Técnico',
   lectura: 'Solo lectura',
+  transporte: 'Transporte',
 };
 export const nombreRol = (r: string) => ROLES[r] ?? r;

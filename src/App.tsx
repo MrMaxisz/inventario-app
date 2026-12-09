@@ -55,6 +55,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="inicio" replace /> },
           { path: 'inicio', lazy: () => import('./inicio/Inicio').then((m) => ({ Component: m.Inicio })) },
+          { path: 'recoger', lazy: () => import('./recepcion/PorRecoger').then((m) => ({ Component: m.PorRecoger })) },
           { path: 'inventario', lazy: () => import('./inventario/Inventario').then((m) => ({ Component: m.Inventario })) },
           { path: 'inventario/:materialId', lazy: () => import('./inventario/Material').then((m) => ({ Component: m.Material })) },
           { path: 'registrar/entrada', lazy: () => import('./registrar/NuevaEntrada').then((m) => ({ Component: m.NuevaEntrada })) },

@@ -11,6 +11,8 @@ import { numeroMovimiento } from '../movimientos/Movimientos';
 import { lineasPorValorizar, puedeValorizar } from './costos';
 import { revertidos } from '../movimientos/usePorRevisar';
 import { numeroCompra, puedeDecidirCompras } from '../urgentes/ComprasUrgentes';
+import { LlegoMaterial } from './LlegoMaterial';
+import { puedeRevisarEntrada, soloTransporte, usePorRecoger } from '../recepcion/api';
 import { numeroRequisicion, puedeComprarRequisicion, puedeCrearRequisicion, puedeDecidirRequisicion } from '../requisiciones/comun';
 
 type Pendiente = { clave: string; etiqueta: string; tipo: 'alerta' | 'neutro'; texto: ReactNode; ruta: string };
@@ -27,8 +29,8 @@ function usePendientes(proyecto: ProyectoActual, usuarioId: string | undefined) 
       const items: Pendiente[] = [];
       const activo = proyecto.estado === 'activo';
 
-      // Entradas que no coincidieron con la OC (las revisa el gerente).
-      if (esGerente) {
+      // Entradas con diferencias pendientes de revisión.
+      if (puedeRevisarEntrada(p)) {
         const { data, error } = await supabase
           .from('movimientos')
           .select('id, numero, fecha, proveedor:proveedores(nombre), revision:revisiones_entrada(movimiento_id)')
@@ -40,7 +42,7 @@ function usePendientes(proyecto: ProyectoActual, usuarioId: string | undefined) 
         const anulados = await revertidos(data.map((m) => m.id));
         for (const m of data.filter((x) => !anulados.has(x.id))) {
           items.push({ clave: `rev-${m.id}`, etiqueta: 'Revisar', tipo: 'alerta', ruta: `${raiz}/movimientos/${m.id}`,
-            texto: <>Entrada {numeroMovimiento(m.numero)} no coincide con la OC · {m.proveedor?.nombre} · {fmtFecha(m.fecha)}</> });
+            texto: <>Entrada {numeroMovimiento(m.numero)} con diferencias · {m.proveedor?.nombre} · {fmtFecha(m.fecha)}</> });
         }
       }
 
@@ -119,10 +121,30 @@ function Barra({ pct, tono = 'acento' }: { pct: number; tono?: 'acento' | 'tenue
 
 export function Inicio() {
   const proyecto = useProyecto();
+  return soloTransporte(proyecto.permisos) ? <InicioTransporte /> : <InicioProyecto />;
+}
+
+function InicioTransporte() {
+  const proyecto = useProyecto();
+  const lista = usePorRecoger(proyecto);
+  return (
+    <div className="grid gap-4">
+      <h1 className="text-2xl font-bold">Inicio</h1>
+      {lista.isPending ? <Cargando /> : lista.isError ? <ErrorDeCarga error={lista.error} reintentar={() => void lista.refetch()} /> : (
+        <Link to={`/p/${proyecto.id}/recoger`} className="tarjeta block max-w-sm p-4 text-lg font-semibold hover:border-tinta">
+          Por recoger: {fmtNumero(lista.data.length)} {lista.data.length === 1 ? 'requisición' : 'requisiciones'}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function InicioProyecto() {
+  const proyecto = useProyecto();
   const { perfil } = useSesion();
   const raiz = `/p/${proyecto.id}`;
   const verCostos = proyecto.permisos.verCostos;
-  useCambiosEnVivo(proyecto.id, ['saldos', 'movimientos', 'compras_urgentes', 'requisiciones'], [['inicio', proyecto.id]]);
+  useCambiosEnVivo(proyecto.id, ['saldos', 'movimientos', 'compras_urgentes', 'requisiciones', 'revisiones_entrada'], [['inicio', proyecto.id]]);
 
   const resumen = useQuery({
     queryKey: ['inicio', proyecto.id, 'resumen'],
@@ -187,6 +209,8 @@ export function Inicio() {
           <p className="text-sm text-tenue">{proyecto.codigo} · {proyecto.nombre}. Se actualiza en vivo.</p>
         </div>
       </div>
+
+      {proyecto.permisos.rol === 'residente' && <LlegoMaterial />}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {verCostos && c ? (

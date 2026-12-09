@@ -1,6 +1,6 @@
 # Etapa 5 · Flujos
 
-Los seis flujos siguen las funciones y reglas de la base de datos de la Etapa 3. En cada diagrama:
+Los flujos siguen las funciones y reglas de la base de datos de la Etapa 3. En cada diagrama:
 
 - Los pasos con doble borde (`[[ ]]`) son la llamada a la función de la base. Ahí se validan permisos y datos, todo en una sola transacción: o se guarda completo o no se guarda nada.
 - Al confirmarse un registro, **Realtime** actualiza al instante las pantallas abiertas de las demás personas del proyecto.
@@ -22,15 +22,15 @@ flowchart TD
   B --> C{¿Viene de una requisición<br/>ya comprada?}
   C -- Sí --> D[Elige la requisición:<br/>se cargan OC, proveedor y lo pendiente]
   C -- No --> E[Elige proveedor y escribe<br/>N.º de factura, CCF u OC]
-  D --> F[Confirma cantidades recibidas<br/>y la unidad: rollo, caja, m...]
+  D --> F[Confirma cantidades y coteja la hoja<br/>con el nombre que usa el proveedor]
   E --> F
-  F --> G[Toma la foto de la factura]
+  F --> X[Anota las diferencias por línea si las hay] --> G[Toma la foto del comprobante]
   G --> H[[registrar_entrada]]
   H --> I{¿Permiso, proyecto activo,<br/>foto y unidades válidas?}
   I -- No --> I1[Mensaje claro del error<br/>no se guarda nada]
-  I -- Sí --> J{¿Cada cantidad = lo pendiente<br/>de la orden de compra?}
-  J -- No --> K[Se guarda marcada<br/>«Requiere revisión»]
-  J -- Sí --> L[Se guarda normal]
+  I -- Sí --> J{¿Hay diferencias con la OC?}
+  J -- Sí --> K[Guarda el detalle y marca<br/>«Por revisar»]
+  J -- No --> L[Se guarda normal]
   K --> M[Convierte a unidad base<br/>y suma al stock]
   L --> M
   M --> N{¿De dónde sale el costo?}
@@ -41,14 +41,16 @@ flowchart TD
   Q --> R
   R -- Sí --> S([Requisición «recibida»])
   R -- No --> T([Requisición sigue «comprada»])
-  K -.-> U[El gerente ve la alerta,<br/>revisa y deja un comentario]
+  K -.-> U[Gerencia o Compras revisa<br/>y deja un comentario]
+  M -.-> V[El residente ve «Llegó material»<br/>para sus requisiciones]
 ```
 
 | | |
 |---|---|
 | **Datos** | Proveedor, tipo y número de documento u OC, foto de la factura y líneas (material, cantidad, unidad y, si ve costos, costo unitario). |
 | **Validaciones en la base** | Rol Bodeguero o Residente. Foto en la carpeta del proyecto. Proveedor obligatorio. Unidades configuradas para cada material. Cantidades mayores que 0. |
-| **Revisión** | Marca la entrada si una cantidad no coincide con lo pendiente o si llega un material que no venía en la OC. Una entrega parcial también se marca: el gerente la revisa con un comentario y la alerta desaparece. |
+| **Diferencias** | Al recibir menos o más, se propone Faltante o Sobrante. Bodega puede indicar Daño, Material distinto u Otro, copiar el texto de la hoja y agregar una nota. Si llega un material fuera de la OC, el tipo inicial es Material distinto. |
+| **Revisión** | En Movimientos, el gerente, Compras o el administrador abre «Diferencias con la orden de compra» y marca la entrada como revisada con un comentario. |
 | **Corrección** | Si se registró mal, quien tiene el permiso de ajustes la revierte con un motivo. Si la entrada era de una OC, la requisición vuelve a «comprada». |
 
 ---
@@ -145,6 +147,13 @@ Una requisición rechazada no se reabre: se crea una nueva. Así queda la histor
 2. Compara el precio por línea y el total de cada proveedor. El total suma el flete cobrado o el costo estimado de recoger el material cuando aplique. La marca «Más barata» compara solo las ofertas completas.
 3. Elige una oferta. Indica por qué si eliges una que no tiene la marca «Más barata». Puedes cambiar la elección mientras siga aprobada.
 4. En **Registrar orden de compra** ya aparece el proveedor de la cotización elegida y sus precios. Ajusta las cantidades y precios definitivos. Si vas a comprar a otro proveedor, cambia la elección primero. El flujo también permite comprar sin cotización.
+
+### Recolección y aviso de entrega
+
+1. Compras registra la OC. En **Por recoger**, cada tarjeta muestra proveedor y contacto, datos de la OC, código, descripción y cantidad pendiente de cada material. Si existe una cotización elegida, también indica quién hará el traslado.
+2. Transporte, Bodega, el residente o el administrador toca **Marcar recogido**. Puede agregar una nota o una foto de la hoja de entrega. Se registran el nombre y la hora de cada visita. Las entregas parciales pueden tener varias recolecciones.
+3. Bodega coteja cada renglón y registra lo recibido. El pendiente cambia con la entrada de inventario. Gerencia y Compras ven las diferencias pendientes de revisión en la app.
+4. En **Llegó material**, el residente ve qué recibió Bodega para sus requisiciones en los últimos siete días, cuánto sigue pendiente, el frente de cada línea y un enlace a la requisición.
 
 ### Seguimiento por nivel o frente
 

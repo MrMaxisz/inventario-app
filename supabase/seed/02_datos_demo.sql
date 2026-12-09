@@ -145,6 +145,11 @@ from (values
   ('DEMO-C', 'lectura@demo.test',   'lectura',   false, false, false, false, false)
 ) as t(p, c, r, vc, cu, aj, ap, ex);
 
+-- La cuenta de Transporte se crea con el seed local.
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol)
+select pg_temp.proy('DEMO-A'), u.id, 'transporte'
+from public.perfiles u where u.correo = 'transporte@demo.test';
+
 update public.proyectos set encargado_bodega_id = pg_temp.usr('bodega@demo.test')    where codigo in ('DEMO-A', 'DEMO-C');
 update public.proyectos set encargado_bodega_id = pg_temp.usr('residente@demo.test') where codigo = 'DEMO-B';
 
@@ -268,10 +273,16 @@ begin
   perform public.enviar_requisicion(r);
   perform pg_temp.como('compras@demo.test');
   perform public.decidir_requisicion(r, true);
-  perform public.marcar_requisicion_comprada(r, 'OC-2026-0117', p_ilu, (
-    select jsonb_agg(jsonb_build_object('linea_id', id, 'precio_unitario',
+  perform public.elegir_cotizacion(public.guardar_cotizacion(r,
+    jsonb_build_object('proveedor_id', p_ilu, 'transporte', 'recoger', 'credito_dias', 0,
+      'entrega_dias', 1, 'costo_transporte_usd', 0),
+    (select jsonb_agg(jsonb_build_object('linea_id', id, 'precio_unitario',
       case when material_id = pg_temp.mat('LUM-LED-2X4') then 36.50 else 74.00 end))
-    from public.requisicion_lineas where requisicion_id = r));
+     from public.requisicion_lineas where requisicion_id = r)));
+  perform public.marcar_requisicion_comprada(r, 'OC-2026-0117', p_ilu);
+  update public.material_proveedores
+  set descripcion_proveedor = 'Panel rectangular LED 24 × 48 pulgadas (ficticio)'
+  where material_id = pg_temp.mat('LUM-LED-2X4') and proveedor_id = p_ilu and sku is null;
   perform pg_temp.como('bodega@demo.test');
   perform public.registrar_entrada(a, p_ilu, 'ccf', 'CCF-000388', a::text || '/demo/ccf-000388.jpg', (
     select jsonb_agg(jsonb_build_object('material_id', material_id,

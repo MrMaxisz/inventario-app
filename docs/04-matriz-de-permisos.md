@@ -10,11 +10,11 @@ Esta matriz describe lo que **ya hace cumplir la base de datos** (RLS y funcione
 
 | Permiso | Roles que pueden tenerlo | Activado al asignar el rol (la app lo propone; el admin lo cambia) |
 |---|---|---|
-| Ver costos | Todos | Compras, Gerente |
-| Registrar compras urgentes | Todos menos Solo lectura | Gerente, Bodeguero, Residente |
+| Ver costos | Todos menos Transporte | Compras, Gerente |
+| Registrar compras urgentes | Todos menos Solo lectura y Transporte | Gerente, Bodeguero, Residente |
 | Hacer ajustes y reversiones | Gerente, Bodeguero, Residente | Gerente, Bodeguero |
 | Aprobar requisiciones | Solo Compras | Compras |
-| Exportar a Excel | Todos | Compras, Gerente |
+| Exportar a Excel | Todos menos Transporte | Compras, Gerente |
 
 ## Matriz
 
@@ -28,45 +28,48 @@ Esta matriz describe lo que **ya hace cumplir la base de datos** (RLS y funcione
 
 En todas las filas el usuario debe estar activo, y para registrar algo el proyecto debe estar activo: un proyecto archivado solo se consulta.
 
+Transporte tiene un menú de proyecto con **Inicio**, **Por recoger** y **Ayuda**. El catálogo común se abre desde **Mis proyectos** en modo de consulta.
+
 ### Proyectos y usuarios
 
 Los frentes activos se pueden seleccionar según el permiso de cada flujo. El autor puede elegir un frente por línea de su borrador de requisición. Quien puede registrar salidas y devoluciones puede elegir un frente para el movimiento. Los frentes desactivados siguen disponibles en consultas históricas.
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Ver el proyecto, su equipo y sus encargados de bodega | ✅ todos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Crear y editar proyectos | ✅ | — | — | — | — | — | — |
-| Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — |
-| Consultar niveles, frentes y su consumo en unidades base | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Crear, editar, activar y desactivar frentes del proyecto activo | ✅ | — | ✅ | — | ✅ | — | — |
-| Ver presupuesto por partidas (montos, ejecutado, comprometido) | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
-| Definir el presupuesto: partidas con materiales, mano de obra e indirectos | ✅ | — | 🔑 ver costos | — | — | — | — |
-| Ver presupuesto por nivel o frente | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | 🔑 ver costos | 🔑 ver costos |
-| Asignar el monto de materiales por nivel o frente en un proyecto activo | ✅ | — | 🔑 ver costos | — | — | — | — |
-| Ver los nombres de las partidas y elegir la de una requisición | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Cambiar la partida de una requisición, compra urgente o entrada | ✅ | ✅ | ✅ | — | — | — | — |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Ver el proyecto, su equipo y sus encargados de bodega | ✅ todos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Crear y editar proyectos | ✅ | — | — | — | — | — | — | — |
+| Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — | — |
+| Consultar niveles, frentes y su consumo en unidades base | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Crear, editar, activar y desactivar frentes del proyecto activo | ✅ | — | ✅ | — | ✅ | — | — | — |
+| Ver presupuesto por partidas (montos, ejecutado, comprometido) | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Definir el presupuesto: partidas con materiales, mano de obra e indirectos | ✅ | — | 🔑 ver costos | — | — | — | — | — |
+| Ver presupuesto por nivel o frente | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | 🔑 ver costos | 🔑 ver costos | — |
+| Asignar el monto de materiales por nivel o frente en un proyecto activo | ✅ | — | 🔑 ver costos | — | — | — | — | — |
+| Ver los nombres de las partidas y elegir la de una requisición | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Cambiar la partida de una requisición, compra urgente o entrada | ✅ | ✅ | ✅ | — | — | — | — | — |
 
 El monto de materiales de cada partida es el máximo que Compras puede gastar en ella. Pasarlo **solo avisa**: al registrar la orden de compra y en el presupuesto, donde la partida queda como «Excedida». Si el proyecto tiene una sola partida, todo lo nuevo queda en ella.
-| Archivar proyecto | ✅ | — | ✅ | — | — | — | — |
-| Reabrir proyecto archivado (con motivo) | ✅ | — | — | — | — | — | — |
+| Archivar proyecto | ✅ | — | ✅ | — | — | — | — | — |
+| Reabrir proyecto archivado (con motivo) | ✅ | — | — | — | — | — | — | — |
 
 El presupuesto por frente requiere «ver costos». Residente y Bodeguero conservan su consulta de consumo en unidades base en **Niveles y frentes**. Exportar los montos requiere además el permiso «exportar».
-| Ver la lista de verificación de cierre | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Invitar, desactivar o restablecer contraseña | ✅ | — | — | — | — | — | — |
-| Editar su propio nombre y teléfono | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Cambiar su contraseña y activar o quitar su verificación en dos pasos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Quitar la verificación en dos pasos de otra persona (celular perdido) | Panel de Supabase | — | — | — | — | — | — |
+| Ver la lista de verificación de cierre | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Invitar, desactivar o restablecer contraseña | ✅ | — | — | — | — | — | — | — |
+| Editar su propio nombre y teléfono | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cambiar su contraseña y activar o quitar su verificación en dos pasos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Quitar la verificación en dos pasos de otra persona (celular perdido) | Panel de Supabase | — | — | — | — | — | — | — |
 
 ### Catálogo (común a todos los proyectos)
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Ver materiales, unidades y proveedores | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Crear material, sus unidades alternas o proveedor | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
-| Editar o desactivar material o proveedor | ✅ | ✅ | — | — | — | — | — |
-| Ver SKU y precios de lista de proveedores | ✅ | ✅ | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
-| Editar SKU y precios de lista | ✅ | ✅ | — | — | — | — | — |
-| Administrar la lista de unidades (m, rollo, caja) | ✅ | — | — | — | — | — | — |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Ver materiales, unidades y proveedores | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Crear material, sus unidades alternas o proveedor | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Editar o desactivar material o proveedor | ✅ | ✅ | — | — | — | — | — | — |
+| Ver SKU y precios de lista de proveedores | ✅ | ✅ | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Editar SKU y precios de lista | ✅ | ✅ | — | — | — | — | — | — |
+| Ver y editar la descripción del proveedor en la ficha de material | ✅ | ✅ | — | — | — | — | — | — |
+| Administrar la lista de unidades (m, rollo, caja) | ✅ | — | — | — | — | — | — | — |
 
 En "Ver SKU", 🔑 significa: con "ver costos" en al menos un proyecto.
 
@@ -74,21 +77,22 @@ Reglas que aplica la base para todos: la **unidad base** de un material no cambi
 
 ### Inventario y movimientos
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Ver existencias y kardex (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver valor, costo promedio y costo de cada movimiento | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
-| Carga inicial desde Excel | ✅ | — | ✅ | ✅ | ✅ | — | — |
-| Registrar entrada (proveedor, factura u OC, foto) | ✅ | — | — | ✅ | ✅ | — | — |
-| Escribir el costo en una entrada | ✅ | — | — | 🔑 ver costos | 🔑 ver costos | — | — |
-| Revisar entrada que no coincide con la OC | ✅ | — | ✅ | — | — | — | — |
-| Registrar el costo real de una entrada estimada | ✅ | 🔑 ver costos | — | — | — | — | — |
-| Registrar salida, devolución de obra o traslado de sobrante | ✅ | — | — | ✅ | ✅ | — | — |
-| Ajuste con motivo (conteo, merma) | ✅ | — | 🔑 ajustes | 🔑 ajustes | 🔑 ajustes | — | — |
-| Revertir un movimiento (con motivo) | ✅ | — | 🔑 ajustes | 🔑 ajustes | 🔑 ajustes | — | — |
-| Editar o borrar un movimiento | — | — | — | — | — | — | — |
-| Subir fotos de facturas y recibos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
-| Ver fotos de facturas y recibos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Ver existencias y kardex (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Ver valor, costo promedio y costo de cada movimiento | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Carga inicial desde Excel | ✅ | — | ✅ | ✅ | ✅ | — | — | — |
+| Registrar entrada (proveedor, factura u OC, foto) | ✅ | — | — | ✅ | ✅ | — | — | — |
+| Escribir el costo en una entrada | ✅ | — | — | 🔑 ver costos | 🔑 ver costos | — | — | — |
+| Ver diferencias en el detalle del movimiento | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Revisar entrada con diferencias | ✅ | ✅ | ✅ | — | — | — | — | — |
+| Registrar el costo real de una entrada estimada | ✅ | 🔑 ver costos | — | — | — | — | — | — |
+| Registrar salida, devolución de obra o traslado de sobrante | ✅ | — | — | ✅ | ✅ | — | — | — |
+| Ajuste con motivo (conteo, merma) | ✅ | — | 🔑 ajustes | 🔑 ajustes | 🔑 ajustes | — | — | — |
+| Revertir un movimiento (con motivo) | ✅ | — | 🔑 ajustes | 🔑 ajustes | 🔑 ajustes | — | — | — |
+| Editar o borrar un movimiento | — | — | — | — | — | — | — | — |
+| Subir fotos de facturas y recibos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
+| Ver fotos de facturas y recibos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 
 "Editar o borrar un movimiento" no lo puede nadie, ni el dueño de la base de datos.
 
@@ -96,63 +100,74 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 
 ### Compras urgentes (ferretería)
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Registrar compra urgente (con foto del recibo) | ✅ | 🔑 compras urg. | 🔑 | 🔑 | 🔑 | 🔑 | — |
-| Ver la lista y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver el detalle con costos | ✅ | ✅ | ✅ | ✅ | ✅ | solo las suyas o 🔑 | 🔑 ver costos |
-| Confirmar (suma al inventario) | ✅ | — | — | ✅¹ | ✅¹ | — | — |
-| Aprobar (suma al inventario) | ✅ | — | ✅¹ | — | — | — | — |
-| Rechazar con motivo | ✅ | — | ✅¹ | ✅¹ | ✅¹ | — | — |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Registrar compra urgente (con foto del recibo) | ✅ | 🔑 compras urg. | 🔑 | 🔑 | 🔑 | 🔑 | — | — |
+| Ver la lista y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Ver el detalle con costos | ✅ | ✅ | ✅ | ✅ | ✅ | solo las suyas o 🔑 | 🔑 ver costos | — |
+| Confirmar (suma al inventario) | ✅ | — | — | ✅¹ | ✅¹ | — | — | — |
+| Aprobar (suma al inventario) | ✅ | — | ✅¹ | — | — | — | — | — |
+| Rechazar con motivo | ✅ | — | ✅¹ | ✅¹ | ✅¹ | — | — | — |
 
 ### Requisiciones
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Ver requisiciones y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Crear, editar en borrador y enviar | ✅ (solo las suyas) | — | ✅ (solo las suyas) | ✅ (solo las suyas) | ✅ (solo las suyas) | — | — |
-| Aprobar o rechazar | — | 🔑 aprobar req. | — | — | — | — | — |
-| Registrar la compra (OC, proveedor, cantidades, precios) | — | ✅ | — | — | — | — | — |
-| Ver precios negociados de una OC sin cotización | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
-| Ver precios negociados de una OC con cotización | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | — | 🔑 ver costos |
-| Ver cotizaciones, sus precios y el comparativo | ✅ | ✅ | 🔑 ver costos | — | — | — | 🔑 ver costos |
-| Agregar, editar, borrar y elegir cotizaciones | — | ✅ | — | — | — | — | — |
-| Exportar el comparativo de cotizaciones a Excel | ✅ | 🔑 exportar | 🔑 ver costos y exportar | — | — | — | 🔑 ver costos y exportar |
-| Recibir (se marca sola con la entrada) | ✅ | — | — | ✅ | ✅ | — | — |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Ver requisiciones y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Crear, editar en borrador y enviar | ✅ (solo las suyas) | — | ✅ (solo las suyas) | ✅ (solo las suyas) | ✅ (solo las suyas) | — | — | — |
+| Aprobar o rechazar | — | 🔑 aprobar req. | — | — | — | — | — | — |
+| Registrar la compra (OC, proveedor, cantidades, precios) | — | ✅ | — | — | — | — | — | — |
+| Ver precios negociados de una OC sin cotización | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Ver precios negociados de una OC con cotización | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | — | 🔑 ver costos | — |
+| Ver cotizaciones, sus precios y el comparativo | ✅ | ✅ | 🔑 ver costos | — | — | — | 🔑 ver costos | — |
+| Agregar, editar, borrar y elegir cotizaciones | — | ✅ | — | — | — | — | — | — |
+| Exportar el comparativo de cotizaciones a Excel | ✅ | 🔑 exportar | 🔑 ver costos y exportar | — | — | — | 🔑 ver costos y exportar | — |
+| Recibir (se marca sola con la entrada) | ✅ | — | — | ✅ | ✅ | — | — | — |
 
 Compras gestiona las cotizaciones de requisiciones aprobadas en proyectos activos. Para borrar la elegida, primero elige otra. Tras registrar la OC, las cotizaciones quedan de consulta.
 
+### Recolección y recepción
+
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Ver «Por recoger» con el nombre que usa el proveedor | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ |
+| Marcar una recolección y adjuntar su hoja de entrega en un proyecto activo | ✅ | — | — | ✅ | ✅ | — | — | ✅ |
+| Consultar los registros de recolección y sus fotos del proyecto | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Consultar «Llegó material» para sus propias requisiciones | — | — | — | — | ✅ | — | — | — |
+
+La lista **Por recoger** muestra cantidades por línea. Se actualiza cuando Bodega registra una entrada. Las fotos de Transporte se guardan en la carpeta `<proyecto>/recolecciones/…` del bucket privado de comprobantes.
+
 ### Herramientas
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Ver herramientas, estado e historial | ✅ | ✅² | ✅² | ✅² | ✅² | ✅² | ✅² |
-| Dar de alta y editar la ficha | ✅ | — | ✅ | ✅ | ✅ | — | — |
-| Pedir una herramienta desde la app | — | ✅ | ✅ | ✅ | ✅ | ✅ | — |
-| Entregar o rechazar una solicitud | ✅ | — | — | ✅ | ✅ | — | — |
-| Asignar (prestar) directamente y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — |
-| Cambiar estado (mantenimiento, baja) o trasladar | ✅ | — | ✅ | ✅ | ✅ | — | — |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Ver herramientas, estado e historial | ✅ | ✅² | ✅² | ✅² | ✅² | ✅² | ✅² | — |
+| Dar de alta y editar la ficha | ✅ | — | ✅ | ✅ | ✅ | — | — | — |
+| Pedir una herramienta desde la app | — | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
+| Entregar o rechazar una solicitud | ✅ | — | — | ✅ | ✅ | — | — | — |
+| Asignar (prestar) directamente y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — | — |
+| Cambiar estado (mantenimiento, baja) o trasladar | ✅ | — | ✅ | ✅ | ✅ | — | — | — |
 
 Una herramienta prestada no cambia de estado ni se traslada hasta registrar la devolución. Desde la bodega de la empresa, gerente, bodeguero y residente solo pueden traerla a su proyecto; el administrador puede todo. El código no se edita. Al entregar una solicitud, el préstamo queda a nombre de quien la pidió; solo quien pidió puede cancelarla mientras esté pendiente. El bodeguero y el residente no necesitan pedir: asignan directamente.
 
 ### Reportes y auditoría
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Existencias, movimientos por fechas y consumo (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Costos por proyecto y consumo contra presupuesto | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
-| Exportar a Excel | ✅ | 🔑 exportar | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 |
-| Ver bitácora de auditoría | ✅ todo | — | ✅ su proyecto | — | — | — | — |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Existencias, movimientos por fechas y consumo (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Costos por proyecto y consumo contra presupuesto | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Exportar a Excel | ✅ | 🔑 exportar | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Ver bitácora de auditoría | ✅ todo | — | ✅ su proyecto | — | — | — | — | — |
 
 ### Ayuda, preguntas y sugerencias
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura |
-|---|---|---|---|---|---|---|---|
-| Ver la guía inicial y las preguntas frecuentes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Enviar una pregunta, sugerencia o problema (hasta 20 al día) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver sus propios mensajes y la respuesta | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver los mensajes de todos y responder | ✅ | — | — | — | — | — | — |
-| Borrar mensajes | — | — | — | — | — | — | — |
+| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+|---|---|---|---|---|---|---|---|---|
+| Ver la guía inicial y las preguntas frecuentes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Enviar una pregunta, sugerencia o problema (hasta 20 al día) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver sus propios mensajes y la respuesta | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver los mensajes de todos y responder | ✅ | — | — | — | — | — | — | — |
+| Borrar mensajes | — | — | — | — | — | — | — | — |
 
 ## Notas importantes
 
