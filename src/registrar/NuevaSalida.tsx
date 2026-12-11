@@ -220,7 +220,7 @@ export function NuevaSalida() {
       </div>
 
       {permitidos.length > 1 && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Tipo de registro">
+        <div className="fila-chips" role="tablist" aria-label="Tipo de registro">
           {TIPOS.filter((t) => permitidos.includes(t.valor)).map((t) => (
             <button
               key={t.valor}

@@ -184,7 +184,7 @@ export function Cotizaciones({ proyecto, requisicionId, numero, lineas, consulta
       {consulta.isError && <ErrorDeCarga error={consulta.error} reintentar={() => void consulta.refetch()} />}
       {consulta.isSuccess && ofertas.length === 0 && <Vacio titulo="Todavía no hay cotizaciones" />}
       {ofertas.length > 0 && (
-        <div className="tarjeta min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label="Comparativo de cotizaciones">
+        <div className="tarjeta desliza min-w-0" tabIndex={0} role="region" aria-label="Comparativo de cotizaciones">
           <table className="w-full border-collapse text-sm">
             <thead className="bg-suave text-left">
               <tr>

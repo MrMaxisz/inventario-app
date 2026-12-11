@@ -79,7 +79,7 @@ export function Herramientas() {
       )}
 
       <input id="buscar-herramienta" className="campo" placeholder="Buscar por código, nombre, marca, serie o responsable…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filtrar por estado">
+      <div className="fila-chips" role="group" aria-label="Filtrar por estado">
         {([
           ['todas', 'Todas'],
           ['disponibles', 'Disponibles'],

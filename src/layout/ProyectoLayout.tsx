@@ -153,10 +153,10 @@ export function ProyectoLayout() {
   return (
     <ProyectoProvider proyecto={p}>
       <FranjaSinConexion />
-      <div className="md:grid md:min-h-dvh md:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="fondo-lateral md:grid md:min-h-dvh md:grid-cols-[15rem_minmax(0,1fr)]">
         {/* Menú lateral (PC) */}
         {/* Fijo al bajar la página: el logo y el proyecto siempre a la vista. */}
-        <aside className="hidden border-r border-linea bg-suave md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:gap-1 md:overflow-y-auto md:p-3">
+        <aside className="hidden md:sticky md:top-(--alto-franjas,0px) md:flex md:max-h-[calc(100dvh-var(--alto-franjas,0px))] md:flex-col md:gap-1 md:self-start md:overflow-y-auto md:p-3">
           <Link to="/" className="mb-3 flex items-center gap-2 px-2 py-1 font-bold"><Logo className="h-7 w-7" />Inventario</Link>
           <Link to="/" className="tarjeta mb-3 grid gap-0.5 px-3 py-2 hover:border-tinta" title="Cambiar de proyecto">
             <span className="text-sm font-semibold leading-tight">{p.nombre}</span>
@@ -169,13 +169,13 @@ export function ProyectoLayout() {
               key={s.ruta}
               to={s.ruta}
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-md px-3 py-2 text-sm ${isActive ? 'bg-superficie font-semibold text-tinta shadow-[inset_3px_0_0_var(--color-acento)]' : 'text-tenue hover:text-tinta'}`
+                `flex items-center gap-2 rounded-md px-3 py-1.5 text-sm ${isActive ? 'bg-superficie font-semibold text-tinta shadow-[inset_3px_0_0_var(--color-acento)]' : 'text-tenue hover:text-tinta'}`
               }
             >
               <Icono d={s.icono} /><span className="flex-1">{s.nombre}</span><Contador n={contadores[s.ruta]} />
             </NavLink>
           ))}
-          <div className="mt-auto grid gap-2 border-t border-linea px-2 pt-3 text-sm">
+          <div className="mt-3 grid gap-1.5 border-t border-linea px-2 pt-3 text-sm">
             {transporte ? <span className="font-medium">{perfil?.nombre}</span> : <Link to="/cuenta" className="font-medium hover:underline" title="Mi cuenta">{perfil?.nombre}</Link>}
             {rol && <span className="text-xs text-tenue">{rol} en este proyecto</span>}
             <EstadoConexion />

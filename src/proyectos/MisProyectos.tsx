@@ -81,6 +81,10 @@ export function MisProyectos() {
           <Cargando />
         ) : proyectos.isError ? (
           <ErrorDeCarga error={proyectos.error} reintentar={() => void proyectos.refetch()} />
+        ) : visibles.length === 0 && buscar.trim() ? (
+          <Vacio titulo="Ningún proyecto coincide con la búsqueda">
+            <button type="button" className="font-medium underline" onClick={() => setBuscar('')}>Limpiar búsqueda</button>
+          </Vacio>
         ) : visibles.length === 0 ? (
           <Vacio titulo={filtro === 'activo' ? 'No tienes proyectos activos' : 'No hay proyectos archivados'}>
             {esAdmin ? 'Crea uno con «＋ Proyecto».' : 'Si deberías ver un proyecto, pídele al administrador que te asigne.'}

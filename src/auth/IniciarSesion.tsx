@@ -24,6 +24,7 @@ export function IniciarSesion() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [entrandoInvitado, setEntrandoInvitado] = useState(false);
   const [verClave, setVerClave] = useState(false);
 
   if (!cargando && sesion) return <Navigate to={destino} replace />;
@@ -46,6 +47,7 @@ export function IniciarSesion() {
   async function ingresarComoInvitado() {
     setError(null);
     setEnviando(true);
+    setEntrandoInvitado(true);
     try {
       await entrarComoInvitado();
       navegar('/', { replace: true });
@@ -53,6 +55,7 @@ export function IniciarSesion() {
       setError(mensajeDeError(err));
     } finally {
       setEnviando(false);
+      setEntrandoInvitado(false);
     }
   }
 
@@ -98,7 +101,7 @@ export function IniciarSesion() {
               </div>
             </div>
             {error && <Aviso tipo="error">{error}</Aviso>}
-            <button className="boton-principal" type="submit" disabled={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
+            <button className="boton-principal" type="submit" disabled={enviando}>{enviando && !entrandoInvitado ? 'Ingresando…' : 'Ingresar'}</button>
             <button type="button" className="text-sm text-tenue underline-offset-2 hover:underline" onClick={() => { setPaso('olvido'); setError(null); }}>
               ¿Olvidaste tu contraseña?
             </button>
@@ -124,7 +127,7 @@ export function IniciarSesion() {
         {ES_DEMO && paso === 'credenciales' && (
           <div className="tarjeta grid gap-2 p-5 text-center">
             <p className="text-sm text-tenue">¿Solo quieres conocer la app? Entra sin cuenta: puedes recorrer todo, pero no registrar ni cambiar datos.</p>
-            <button type="button" className="boton" disabled={enviando} onClick={() => void ingresarComoInvitado()}>Entrar como invitado (solo lectura)</button>
+            <button type="button" className="boton" disabled={enviando} onClick={() => void ingresarComoInvitado()}>{entrandoInvitado ? 'Entrando…' : 'Entrar como invitado (solo lectura)'}</button>
           </div>
         )}
         <p className="text-center text-sm text-tenue">¿No tienes cuenta? Pídele acceso al administrador.</p>

@@ -35,7 +35,7 @@ export function Proveedores({ puedeCrear, puedeEditar }: { puedeCrear: boolean; 
         <input id="buscar-proveedor" className="campo min-w-0 flex-1" placeholder="Buscar por nombre, NIT, NRC o contacto…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
         {puedeCrear && editando !== 'nuevo' && <button className="boton-principal" onClick={() => { setAviso(null); setEditando('nuevo'); }}>＋ Nuevo proveedor</button>}
       </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filtrar proveedores">
+      <div className="fila-chips" role="group" aria-label="Filtrar proveedores">
         {(['activos', 'desactivados', 'todos'] as Filtro[]).map((f) => (
           <button key={f} className={`chip shrink-0 ${filtro === f ? 'chip-activo' : ''}`} onClick={() => setFiltro(f)}>
             {f === 'activos' ? 'Activos' : f === 'desactivados' ? 'Desactivados' : 'Todos'} ({cuenta(f)})

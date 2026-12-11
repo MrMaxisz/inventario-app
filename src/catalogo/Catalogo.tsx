@@ -90,7 +90,7 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
         <input id="buscar-catalogo" className="campo min-w-0 flex-1" placeholder="Buscar por nombre, código o especificación…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
         {puedeCrear && <Link to="/catalogo/materiales/nuevo" className="boton-principal">＋ Nuevo material</Link>}
       </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filtrar materiales">
+      <div className="fila-chips" role="group" aria-label="Filtrar materiales">
         <button className={`chip shrink-0 ${!categoria ? 'chip-activo' : ''}`} onClick={() => setCategoria(null)}>Todas</button>
         {categorias.map((c) => (
           <button key={c} className={`chip shrink-0 ${categoria === c ? 'chip-activo' : ''}`} onClick={() => setCategoria(categoria === c ? null : c)}>{c}</button>

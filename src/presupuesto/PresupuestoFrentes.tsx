@@ -79,7 +79,7 @@ export function PresupuestoFrentes({ proyecto, materialesPartidas }: { proyecto:
             </Aviso>
           )}
           {filas.length > 0 && (
-            <div className="tarjeta min-w-0 overflow-x-auto" role="region" aria-labelledby="titulo-presupuesto-frentes" tabIndex={0}>
+            <div className="tarjeta desliza min-w-0" role="region" aria-labelledby="titulo-presupuesto-frentes" tabIndex={0}>
               <table className="w-full text-sm">
                 <thead className="border-b border-linea text-xs text-tenue">
                   <tr>
@@ -110,7 +110,7 @@ export function PresupuestoFrentes({ proyecto, materialesPartidas }: { proyecto:
                         <td key={clave} className="px-3 py-2 text-right">
                           {clave === 'asignado_usd' && edita && fila.frente_id
                             ? <MontoAsignado proyectoId={proyecto.id} frenteId={fila.frente_id} frente={fila.frente} monto={fila.asignado_usd} />
-                            : <ValorMonto clave={clave} monto={fila[clave]} />}
+                            : <ValorMonto clave={clave} monto={fila[clave]} asignado={fila.asignado_usd} />}
                         </td>
                       ))}
                     </tr>
@@ -120,7 +120,7 @@ export function PresupuestoFrentes({ proyecto, materialesPartidas }: { proyecto:
                   <tr>
                     <th scope="row" className="px-3 py-2 text-left">Total</th>
                     {columnas.map(({ clave }) => (
-                      <td key={clave} className="px-3 py-2 text-right"><ValorMonto clave={clave} monto={totales[clave]} /></td>
+                      <td key={clave} className="px-3 py-2 text-right"><ValorMonto clave={clave} monto={totales[clave]} asignado={totales.asignado_usd} /></td>
                     ))}
                   </tr>
                 </tfoot>
@@ -138,7 +138,11 @@ export function PresupuestoFrentes({ proyecto, materialesPartidas }: { proyecto:
   );
 }
 
-function ValorMonto({ clave, monto }: { clave: ColumnaMonto; monto: number }) {
+function ValorMonto({ clave, monto, asignado }: { clave: ColumnaMonto; monto: number; asignado: number }) {
+  // Sin monto asignado no hay contra qué pasarse: se dice eso, sin alarma roja.
+  if (clave === 'saldo_proyectado_usd' && asignado <= 0) {
+    return <span className="text-xs whitespace-nowrap text-tenue">Sin monto asignado</span>;
+  }
   if (clave === 'saldo_proyectado_usd' && monto < 0) {
     return <span className="num inline-block rounded-md bg-error-fondo px-2 py-1 text-xs font-semibold whitespace-nowrap text-error">Se pasa por {fmtUsd(-monto)}</span>;
   }

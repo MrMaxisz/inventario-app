@@ -219,7 +219,7 @@ export function CargaInicial() {
             {cuentas.errores > 0 && <> · <b className="text-error">{cuentas.errores} con error</b></>}
           </p>
 
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filtrar filas">
+          <div className="fila-chips" role="group" aria-label="Filtrar filas">
             {([
               ['errores', 'Con error'],
               ['cargar', 'Para cargar'],

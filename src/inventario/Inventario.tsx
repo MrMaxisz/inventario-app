@@ -81,7 +81,7 @@ export function Inventario() {
 
       <div className="grid gap-3">
         <input id="buscar-material" className="campo" placeholder="Buscar material o código…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filtros">
+        <div className="fila-chips" role="group" aria-label="Filtros">
           <button className={`chip ${!categoria ? 'chip-activo' : ''}`} onClick={() => setCategoria(null)}>Todo</button>
           <button className={`chip ${soloBajoMinimo ? 'chip-activo' : ''}`} onClick={() => setSoloBajoMinimo((v) => !v)}>Bajo mínimo</button>
           {categorias.map((c) => (

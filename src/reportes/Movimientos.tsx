@@ -131,7 +131,7 @@ export function RepMovimientos() {
           }]}
         />
       </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Tipo">
+      <div className="fila-chips" role="group" aria-label="Tipo">
         {GRUPOS.map((g) => (
           <button key={g.valor} className={`chip shrink-0 ${grupo === g.valor ? 'chip-activo' : ''}`} onClick={() => setGrupo(g.valor)}>{g.nombre}</button>
         ))}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useSugerenciasSinResponder } from '../ayuda/sinResponder';
 import { useSesion } from '../auth/sesion';
@@ -14,12 +14,35 @@ export function EstadoConexion() {
   );
 }
 
-/** Franjas visibles en todas las pantallas: sin internet, y cuando se entró como invitado. */
+/** Lleva el foco al contenido principal sin pasar por todo el menú. */
+function saltarAlContenido(e: MouseEvent<HTMLAnchorElement>) {
+  e.preventDefault();
+  const main = document.querySelector('main');
+  if (!main) return;
+  main.setAttribute('tabindex', '-1');
+  main.focus();
+}
+
+/** Franjas visibles en todas las pantallas (sin internet, invitado) y el enlace «Saltar al contenido». */
 export function FranjaSinConexion() {
   const enLinea = useEnLinea();
   const { esInvitado } = useSesion();
+  const caja = useRef<HTMLDivElement>(null);
+  // En PC las franjas quedan fijas arriba; su altura (--alto-franjas) la descuentan
+  // el menú lateral y la barra superior para no quedar tapados ni cortados.
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const raiz = document.documentElement;
+    const medir = () => raiz.style.setProperty('--alto-franjas', `${el.offsetHeight}px`);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => { obs.disconnect(); raiz.style.removeProperty('--alto-franjas'); };
+  }, []);
   return (
-    <>
+    <div ref={caja} className="z-30 md:sticky md:top-0">
+      <a href="#contenido" className="saltar" onClick={saltarAlContenido}>Saltar al contenido</a>
       {esInvitado && (
         <div className="bg-alerta-fondo px-4 py-2 text-center text-sm font-semibold text-alerta">
           Entraste como invitado: solo puedes consultar. Los datos son ficticios.
@@ -30,7 +53,7 @@ export function FranjaSinConexion() {
           Sin conexión: no se pueden registrar movimientos. Los datos se actualizan al volver la señal.
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -49,24 +72,27 @@ export function EnlaceAyuda({ className, children = 'Ayuda' }: { className?: str
   );
 }
 
+const ENLACE = 'inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-tenue hover:text-tinta';
+
 export function BarraSuperior() {
   const { perfil, salir } = useSesion();
   return (
     <>
       <FranjaSinConexion />
-      <header className="sticky top-0 z-20 border-b border-linea bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-linea bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur md:top-(--alto-franjas,0px)">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
           <Link to="/" className="flex items-center gap-2 font-bold">
             <Logo className="h-7 w-7" />
-            <span>Inventario</span>
+            <span className="hidden sm:inline">Inventario</span>
           </Link>
-          <div className="flex items-center gap-4">
+          {/* En el celular, cada enlace mide al menos 44 px de alto para tocarlo con guantes. */}
+          <div className="flex items-center gap-3 sm:gap-4">
             <EstadoConexion />
-            <Link to="/cuenta" className="whitespace-nowrap text-sm font-medium text-tenue hover:text-tinta" title="Mi cuenta"><span className="hidden sm:inline">{perfil?.nombre}</span><span className="sm:hidden">Cuenta</span></Link>
-            <Link to="/catalogo" className="hidden text-sm font-medium text-tenue hover:text-tinta sm:inline">Catálogo</Link>
-            <EnlaceAyuda className="text-sm font-medium text-tenue hover:text-tinta" />
-            {perfil?.es_admin && <Link to="/admin/usuarios" className="text-sm font-medium text-tenue hover:text-tinta">Usuarios</Link>}
-            <button className="text-sm font-medium text-tenue hover:text-tinta" onClick={() => void salir()}>Salir</button>
+            <Link to="/cuenta" className={ENLACE} title="Mi cuenta"><span className="hidden sm:inline">{perfil?.nombre}</span><span className="sm:hidden">Cuenta</span></Link>
+            <Link to="/catalogo" className={ENLACE}>Catálogo</Link>
+            <EnlaceAyuda className={ENLACE} />
+            {perfil?.es_admin && <Link to="/admin/usuarios" className={ENLACE}>Usuarios</Link>}
+            <button className={ENLACE} onClick={() => void salir()}>Salir</button>
           </div>
         </div>
       </header>

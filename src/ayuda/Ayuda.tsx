@@ -6,7 +6,7 @@ import { useSesion } from '../auth/sesion';
 import { BarraSuperior } from '../layout/BarraSuperior';
 import { esEscritorio } from '../escritorio/escritorio';
 import { ROLES } from '../usuarios/permisos';
-import { Pill } from '../ui/Estados';
+import { Aviso, Pill } from '../ui/Estados';
 import { PREGUNTAS, TAREAS } from './contenido';
 import { Bandeja, EnviarSugerencia, MisMensajes } from './Sugerencias';
 import { useSugerenciasSinResponder } from './sinResponder';
@@ -30,7 +30,7 @@ function useMisRoles(usuarioId: string | undefined) {
 }
 
 export function Ayuda() {
-  const { perfil } = useSesion();
+  const { perfil, esInvitado } = useSesion();
   const esAdmin = !!perfil?.es_admin;
   const [params, setParams] = useSearchParams();
   const pedida = params.get('ver') as Pestana | null;
@@ -40,7 +40,7 @@ export function Ayuda() {
   const pestanas: { valor: Pestana; nombre: string; n?: number }[] = [
     { valor: 'guia', nombre: 'Guía inicial' },
     { valor: 'preguntas', nombre: 'Preguntas frecuentes' },
-    { valor: 'mensajes', nombre: 'Preguntas y sugerencias' },
+    ...(esInvitado ? [] : [{ valor: 'mensajes' as const, nombre: 'Preguntas y sugerencias' }]),
     ...(esAdmin ? [{ valor: 'bandeja' as const, nombre: 'Bandeja del admin', n: sinResponder.data }] : []),
   ];
 
@@ -69,7 +69,8 @@ export function Ayuda() {
 
         {pestana === 'guia' && <Guia />}
         {pestana === 'preguntas' && <PreguntasFrecuentes />}
-        {pestana === 'mensajes' && (
+        {pestana === 'mensajes' && esInvitado && <Aviso>Entraste como invitado: puedes recorrer y consultar toda la app, pero no registrar ni enviar mensajes. Las tareas de la guía son para el personal de la empresa.</Aviso>}
+        {pestana === 'mensajes' && !esInvitado && (
           <>
             <EnviarSugerencia />
             <section className="grid gap-3">
@@ -96,15 +97,17 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
 }
 
 function Guia() {
-  const { perfil } = useSesion();
+  const { perfil, esInvitado } = useSesion();
   const esAdmin = !!perfil?.es_admin;
   const misRoles = useMisRoles(perfil?.id);
   const roles = new Set<RolProyecto>((misRoles.data ?? []).map((m) => m.rol));
-  const meToca = (r: RolProyecto[]) => esAdmin || r.length === 0 || r.some((x) => roles.has(x));
+  // Al invitado no le toca ninguna tarea: solo consulta.
+  const meToca = (r: RolProyecto[]) => !esInvitado && (esAdmin || r.length === 0 || r.some((x) => roles.has(x)));
   const escritorio = esEscritorio();
 
   return (
     <div className="grid gap-6">
+      {esInvitado && <Aviso>Entraste como invitado: puedes recorrer y consultar toda la app, pero no registrar ni enviar mensajes. Las tareas de la guía son para el personal de la empresa.</Aviso>}
       <Seccion titulo="Primeros pasos">
         <ol className="tarjeta grid list-decimal gap-2 p-4 pl-9 marker:font-semibold marker:text-tenue">
           <li><b>Entra</b> con tu correo y la contraseña que creaste con el enlace de invitación.</li>
@@ -186,32 +189,40 @@ function Guia() {
       <div className="tarjeta flex flex-wrap items-center gap-3 p-4">
         <p className="min-w-0 flex-1 text-sm">¿Te quedó una duda o tienes una idea para mejorar la app?</p>
         <Link to="?ver=preguntas" replace className="boton">Ver preguntas frecuentes</Link>
-        <Link to="?ver=mensajes" replace className="boton-principal">Enviar una pregunta</Link>
+        {!esInvitado && <Link to="?ver=mensajes" replace className="boton-principal">Enviar una pregunta</Link>}
       </div>
     </div>
   );
 }
 
 function PreguntasFrecuentes() {
+  const { esInvitado } = useSesion();
+  if (esInvitado) return <ListaPreguntas />;
   return (
     <div className="grid gap-3">
-      <ul className="grid gap-2">
-        {PREGUNTAS.map((p) => (
-          <li key={p.pregunta}>
-            <details className="tarjeta group p-0">
-              <summary className="flex cursor-pointer list-none items-start gap-2 p-4 font-semibold">
-                <span aria-hidden="true" className="text-tenue transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
-                <span className="flex-1">{p.pregunta}</span>
-              </summary>
-              <p className="border-t border-linea px-4 pb-4 pt-3 text-sm">{p.respuesta}</p>
-            </details>
-          </li>
-        ))}
-      </ul>
+      <ListaPreguntas />
       <div className="tarjeta flex flex-wrap items-center gap-3 p-4">
         <p className="min-w-0 flex-1 text-sm">¿No está tu pregunta? Envíala y el administrador te responde.</p>
         <Link to="?ver=mensajes" replace className="boton-principal">Enviar una pregunta</Link>
       </div>
     </div>
+  );
+}
+
+function ListaPreguntas() {
+  return (
+    <ul className="grid gap-2">
+      {PREGUNTAS.map((p) => (
+        <li key={p.pregunta}>
+          <details className="tarjeta group p-0">
+            <summary className="flex cursor-pointer list-none items-start gap-2 p-4 font-semibold">
+              <span aria-hidden="true" className="text-tenue transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
+              <span className="flex-1">{p.pregunta}</span>
+            </summary>
+            <p className="border-t border-linea px-4 pb-4 pt-3 text-sm">{p.respuesta}</p>
+          </details>
+        </li>
+      ))}
+    </ul>
   );
 }

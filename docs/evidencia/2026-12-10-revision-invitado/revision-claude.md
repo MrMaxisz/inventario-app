@@ -38,3 +38,29 @@ Ninguno bloquea la demo. Siguen abiertos:
 - **H-06:** Presupuesto marca «Se pasa por» cuando no hay frentes creados.
 - **H-08 a H-10 y H-12:** textos de estados vacíos, contador «bajo mínimo», datos de demostración faltantes y la advertencia `HydrateFallback`.
 - Lighthouse no se pudo correr.
+
+## Segunda ronda: hallazgos medios y bajos (10/12/2026)
+
+Corregidos en código. Verificados en local como invitado, en 1280×800 y 375×812:
+
+- **H-02 · Ayuda:** el invitado ya no tiene la pestaña ni el formulario de sugerencias. Ve un aviso de solo consulta y ninguna tarea marcada «Te toca».
+- **H-03 · Foco:** anillo oscuro (`--color-tinta`, contraste 15:1) con halo ámbar. Los campos de texto también lo muestran.
+- **H-07 · Saltar al contenido:** es el primer elemento con Tab en todas las pantallas con barra y lleva el foco a `<main>`.
+- **H-04 · Barra superior en móvil:**
+  - Catálogo visible también en el celular.
+  - Enlaces de 44 px de alto.
+  - El logo queda sin el texto «Inventario» para que todo quepa en 375 px.
+- **H-05 · Menú lateral en PC:**
+  - Las franjas de invitado y de sin conexión quedan fijas arriba.
+  - El menú descuenta su altura y se compactó un poco.
+  - «Salir» cabe completo en 800 px de alto; antes terminaba en y = 837 y ahora en y = 783.
+- **H-05 y H-11 · Filtros y tablas:**
+  - Las filas de filtros bajan de línea en PC; en el celular se deslizan y se desvanecen al borde.
+  - Los chips miden 40 px en el celular.
+  - Las tablas anchas (Reportes, Presupuesto por frente, Cotizaciones) muestran una sombra donde hay más contenido.
+- **H-11 · Movimientos en el celular:** el detalle ocupa hasta dos líneas y las fechas «Desde» y «Hasta» quedan lado a lado.
+- **H-06 · Presupuesto por frente:** si no hay monto asignado, dice «Sin monto asignado» en gris en lugar de «Se pasa por…».
+- **H-08 · Búsqueda sin resultados:** dice «Ningún proyecto coincide con la búsqueda» y ofrece «Limpiar búsqueda».
+- **H-09 · Botón de invitado:** muestra «Entrando…» mientras entra.
+
+Siguen abiertos (bajos): el contador «bajo mínimo» con filtro, datos de demostración para Herramientas, Frentes y Expediente, y la advertencia `HydrateFallback`.
