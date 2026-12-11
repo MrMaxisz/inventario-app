@@ -11,6 +11,12 @@ if ! docker ps --format '{{.Names}}' | grep -qx "$CONT"; then
   docker rm -f "$CONT" >/dev/null 2>&1 || true
   docker run -d --name "$CONT" -e POSTGRES_PASSWORD=prueba postgres:17-alpine >/dev/null
 fi
+# La imagen de postgres arranca un servidor temporal para inicializarse y luego se
+# reinicia: hay que esperar el segundo «ready», no el primero (falla en GitHub Actions).
+for _ in $(seq 1 60); do
+  [ "$(docker logs "$CONT" 2>&1 | grep -c 'database system is ready to accept connections')" -ge 2 ] && break
+  sleep 1
+done
 for _ in $(seq 1 30); do docker exec "$CONT" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
 
 psqlc() { docker exec -i "$CONT" psql -U postgres -d inv -v ON_ERROR_STOP=1 "$@"; }

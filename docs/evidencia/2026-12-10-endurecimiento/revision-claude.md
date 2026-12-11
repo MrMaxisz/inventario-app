@@ -31,14 +31,16 @@ Responde a la auditoría hecha con Fable 5.2 (ver `docs/evidencia/2026-12-09-aud
   - la lista de usuarios no muestra invitados;
   - el mismo envío mandado dos veces: el primero se guarda y el segundo se rechaza con el número de movimiento.
 
-## Pendiente para publicar en la nube (requiere confirmación)
+## Publicado en la nube (10/12/2026)
 
-1. `npx supabase db push --linked` (migración `20261210000100`).
-2. `npx supabase functions deploy entrar-invitado --no-verify-jwt` y `npx supabase secrets set INVITADO_HABILITADO=true`.
-3. `npm run publicar` (ya lleva `VITE_DEMO=true` en `.env.nube.local`).
-4. Revisar con el invitado en la demo que la CSP no bloquee nada con el dominio real de Supabase.
+1. `npx supabase db push --linked`: migración `20261210000100` aplicada. Se verificó la columna `es_invitado` y los dos disparadores nuevos.
+2. `npx supabase functions deploy entrar-invitado --no-verify-jwt` y el secreto `INVITADO_HABILITADO=true`.
+3. `npm run publicar`: la demo sirve la CSP, COOP y CORP.
+4. Revisión en la demo real: el invitado entra, ve los proyectos, la foto del comprobante carga desde Supabase y no hay bloqueos en la consola.
 
-El admin de la nube ya tiene 2FA activa, así que el cambio no lo deja fuera.
+El admin de la nube ya tenía 2FA activa, así que el cambio no lo dejó fuera.
+
+La primera corrida de GitHub Actions falló en las pruebas de base: postgres todavía se estaba inicializando. `pruebas/correr_pruebas.sh` ahora espera el segundo aviso de «listo».
 
 ## No se hizo (queda para después)
 
