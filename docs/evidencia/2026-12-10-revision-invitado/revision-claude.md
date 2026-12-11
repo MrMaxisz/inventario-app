@@ -77,3 +77,11 @@ Publicado en la demo el 10/12/2026 y verificado como invitado: «Entrando…», 
 | (Extra) Error «two children with the same key» en Presupuesto | `Imprevistos` y `PresupuestoFrentes` usaban la misma `key` (id del proyecto) | Sin errores en la consola |
 
 En la nube aún no hay frentes, herramientas, documentos ni imprevistos: hay que correr el complemento y subir los PDF al publicar.
+
+### Publicación de la tercera ronda (10/12/2026)
+
+- `03_demo_complemento.sql` corrido en la nube: 3 frentes con monto, 5 herramientas (1 préstamo), 3 documentos y 3 imprevistos.
+- `subir-fotos-demo.mjs`: 3 PDF de relleno subidos al bucket `expediente` (las fotos de comprobantes ya existían).
+- `npm run publicar` desplegó el código.
+- Comprobado como invitado en la demo: Herramientas (5, 1 prestada), Niveles y frentes (3), Expediente (3 documentos; la URL firmada devuelve el PDF «DOCUMENTO FICTICIO»), Presupuesto por frente, sin advertencias `HydrateFallback` ni de claves duplicadas.
+- En la nube, «Nivel 3» no muestra materiales pedidos: los datos de la nube se cargaron antes de que las requisiciones tuvieran frente. Se corrige solo con `cargar-demo-nube.ps1 -Recargar` (borra y recarga la demo).
