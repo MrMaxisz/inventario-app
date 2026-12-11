@@ -1,6 +1,6 @@
 # Etapa 5 · Flujos
 
-Los seis flujos siguen las funciones y reglas de la base de datos de la Etapa 3. En cada diagrama:
+Los flujos siguen las funciones y reglas de la base de datos de la Etapa 3. En cada diagrama:
 
 - Los pasos con doble borde (`[[ ]]`) son la llamada a la función de la base. Ahí se validan permisos y datos, todo en una sola transacción: o se guarda completo o no se guarda nada.
 - Al confirmarse un registro, **Realtime** actualiza al instante las pantallas abiertas de las demás personas del proyecto.
@@ -22,15 +22,15 @@ flowchart TD
   B --> C{¿Viene de una requisición<br/>ya comprada?}
   C -- Sí --> D[Elige la requisición:<br/>se cargan OC, proveedor y lo pendiente]
   C -- No --> E[Elige proveedor y escribe<br/>N.º de factura, CCF u OC]
-  D --> F[Confirma cantidades recibidas<br/>y la unidad: rollo, caja, m...]
+  D --> F[Confirma cantidades y coteja la hoja<br/>con el nombre que usa el proveedor]
   E --> F
-  F --> G[Toma la foto de la factura]
+  F --> X[Anota las diferencias por línea si las hay] --> G[Toma la foto del comprobante]
   G --> H[[registrar_entrada]]
   H --> I{¿Permiso, proyecto activo,<br/>foto y unidades válidas?}
   I -- No --> I1[Mensaje claro del error<br/>no se guarda nada]
-  I -- Sí --> J{¿Cada cantidad = lo pendiente<br/>de la orden de compra?}
-  J -- No --> K[Se guarda marcada<br/>«Requiere revisión»]
-  J -- Sí --> L[Se guarda normal]
+  I -- Sí --> J{¿Hay diferencias con la OC?}
+  J -- Sí --> K[Guarda el detalle y marca<br/>«Por revisar»]
+  J -- No --> L[Se guarda normal]
   K --> M[Convierte a unidad base<br/>y suma al stock]
   L --> M
   M --> N{¿De dónde sale el costo?}
@@ -41,14 +41,16 @@ flowchart TD
   Q --> R
   R -- Sí --> S([Requisición «recibida»])
   R -- No --> T([Requisición sigue «comprada»])
-  K -.-> U[El gerente ve la alerta,<br/>revisa y deja un comentario]
+  K -.-> U[Gerencia o Compras revisa<br/>y deja un comentario]
+  M -.-> V[El residente ve «Llegó material»<br/>para sus requisiciones]
 ```
 
 | | |
 |---|---|
 | **Datos** | Proveedor, tipo y número de documento u OC, foto de la factura y líneas (material, cantidad, unidad y, si ve costos, costo unitario). |
 | **Validaciones en la base** | Rol Bodeguero o Residente. Foto en la carpeta del proyecto. Proveedor obligatorio. Unidades configuradas para cada material. Cantidades mayores que 0. |
-| **Revisión** | Marca la entrada si una cantidad no coincide con lo pendiente o si llega un material que no venía en la OC. Una entrega parcial también se marca: el gerente la revisa con un comentario y la alerta desaparece. |
+| **Diferencias** | Al recibir menos o más, se propone Faltante o Sobrante. Bodega puede indicar Daño, Material distinto u Otro, copiar el texto de la hoja y agregar una nota. Si llega un material fuera de la OC, el tipo inicial es Material distinto. |
+| **Revisión** | En Movimientos, el gerente, Compras o el administrador abre «Diferencias con la orden de compra» y marca la entrada como revisada con un comentario. |
 | **Corrección** | Si se registró mal, quien tiene el permiso de ajustes la revierte con un motivo. Si la entrada era de una OC, la requisición vuelve a «comprada». |
 
 ---
@@ -91,7 +93,7 @@ flowchart TD
   A([Un técnico pide material en bodega]) --> B[Bodeguero o residente abre «Nueva salida»]
   B --> C[Agrega materiales: la pantalla<br/>muestra lo disponible en tiempo real]
   C --> D[Indica quién retira: un usuario<br/>o el nombre si no tiene cuenta]
-  D --> E[Indica para qué y, si quiere,<br/>nivel, local o circuito]
+  D --> E[Indica para qué y, si aplica,<br/>elige un frente y detalla la ubicación en obra]
   E --> F[[registrar_salida]]
   F --> G[Bloquea el saldo de cada material]
   G --> H{¿Alcanza el stock?}
@@ -103,7 +105,7 @@ flowchart TD
 **Dos salidas al mismo tiempo:** la segunda espera a que termine la primera y entonces ve el saldo real. Si ya no alcanza, se rechaza. Está probado con dos sesiones simultáneas: 200 m + 200 m sobre 270 m dejan la segunda rechazada y el saldo en 70 m.
 
 **Flujos hermanos** (misma pantalla, otra opción):
-- **Devolución de obra:** material que regresa a bodega. Suma al stock y descuenta del consumo.
+- **Devolución de obra:** el material que regresa a bodega suma al stock y descuenta del consumo. Si se elige un frente, el descuento se refleja en su consumo.
 - **Traslado de sobrante:** material que sale del proyecto (a la bodega de la empresa o a otro proyecto). Resta, exige motivo y **no** cuenta como consumo.
 - **Ajuste:** corrección por conteo o merma. Suma o resta, exige motivo y requiere el permiso de ajustes.
 
@@ -113,13 +115,14 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Borrador: residente o supervisor la crea
+  [*] --> Borrador: residente, gerente, bodeguero o admin la crea
   Borrador --> Borrador: edita líneas (solo su autor)
   Borrador --> [*]: la borra (solo en borrador)
   Borrador --> Enviada: enviar_requisicion
   Enviada --> Aprobada: Compras aprueba
   Enviada --> Rechazada: Compras rechaza con motivo
-  Aprobada --> Comprada: Compras registra OC, proveedor, cantidades y precios
+  Aprobada --> Aprobada: Compras registra, compara y elige cotizaciones
+  Aprobada --> Comprada: Compras registra la OC y vincula la cotización elegida si existe
   Comprada --> Comprada: entrada parcial
   Comprada --> Recibida: entrada que completa la OC
   Recibida --> Comprada: se revierte una entrada
@@ -129,13 +132,43 @@ stateDiagram-v2
 
 | Paso | Quién | Qué se guarda |
 |---|---|---|
-| Crear y editar | Residente o supervisor (rol Residente) | Título, fecha en que se necesita, materiales, cantidades y unidad. |
+| Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades, unidad y frente opcional por línea. |
 | Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
 | Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
-| Comprar | Compras | Número de OC, proveedor, cantidad comprada y precio negociado por línea (los precios solo los ve quien ve costos). |
+| Cotizar y elegir | Compras | Una oferta por proveedor, con precios en la unidad solicitada y sus condiciones. Guarda quién elige, cuándo y el motivo cuando corresponde. |
+| Comprar | Compras | Número de OC, proveedor, cantidades y precios definitivos. Vincula la cotización elegida si existe y actualiza el historial de precios por material y proveedor. |
 | Recibir | Bodeguero o residente, con una entrada ligada a la requisición | El estado pasa solo a «recibida» cuando no falta nada. |
 
 Una requisición rechazada no se reabre: se crea una nueva. Así queda la historia completa.
+
+### Cotizaciones y comparativo
+
+1. En una requisición aprobada, Compras puede registrar varias ofertas. Marca las líneas que el proveedor dejó fuera y captura el crédito, la entrega, la validez y el transporte.
+2. Compara el precio por línea y el total de cada proveedor. El total suma el flete cobrado o el costo estimado de recoger el material cuando aplique. La marca «Más barata» compara solo las ofertas completas.
+3. Elige una oferta. Indica por qué si eliges una que no tiene la marca «Más barata». Puedes cambiar la elección mientras siga aprobada.
+4. En **Registrar orden de compra** ya aparece el proveedor de la cotización elegida y sus precios. Ajusta las cantidades y precios definitivos. Si vas a comprar a otro proveedor, cambia la elección primero. El flujo también permite comprar sin cotización.
+
+### Recolección y aviso de entrega
+
+1. Compras registra la OC. En **Por recoger**, cada tarjeta muestra proveedor y contacto, datos de la OC, código, descripción y cantidad pendiente de cada material. Si existe una cotización elegida, también indica quién hará el traslado.
+2. Transporte, Bodega, el residente o el administrador toca **Marcar recogido**. Puede agregar una nota o una foto de la hoja de entrega. Se registran el nombre y la hora de cada visita. Las entregas parciales pueden tener varias recolecciones.
+3. Bodega coteja cada renglón y registra lo recibido. El pendiente cambia con la entrada de inventario. Gerencia y Compras ven las diferencias pendientes de revisión en la app.
+4. En **Llegó material**, el residente ve qué recibió Bodega para sus requisiciones en los últimos siete días, cuánto sigue pendiente, el frente de cada línea y un enlace a la requisición.
+
+### Seguimiento por nivel o frente
+
+1. En un proyecto activo, el administrador, el gerente o el residente agrega el frente con nombre, tipo y orden en **Niveles y frentes**.
+2. El autor elige un frente activo para cada línea que corresponda. Si pide el mismo material para dos niveles, agrega una línea por nivel.
+3. Cuando Compras aprueba la requisición, el material empieza a contar como pedido. Al despachar, bodega elige el frente y puede agregar el local, circuito u otro detalle en **Ubicación en obra**.
+4. El equipo consulta pedido, salido neto y pendiente en unidades base. El frente aparece en los detalles, el kardex y el reporte de movimientos, incluida la exportación a Excel. Desactivar un frente lo retira de las nuevas selecciones y conserva su historial.
+
+### Presupuesto de materiales por nivel o frente
+
+1. En **Presupuesto → Por nivel o frente**, el gerente con «ver costos» o el administrador selecciona **Asignado** e ingresa un monto. Las partidas y los frentes son cortes independientes. La pantalla compara los totales de materiales de ambos.
+2. Una línea aprobada suma en **Por comprar** con el precio registrado, el de la cotización elegida convertido a la unidad base o el costo promedio actual del material en el proyecto, en ese orden. Solo el costo promedio cuenta como estimado. Al registrarse la orden, el valor pendiente de recibirse pasa a **Comprometido**. Una línea comprada sin precio, o aprobada sin precio registrado, precio de cotización elegida ni costo promedio, incrementa el aviso.
+3. Cuando bodega registra una entrada parcial, el valor de lo recibido pasa a **Ejecutado** según el frente de la línea. Revertir la entrada descuenta su valor ejecutado y repone el pendiente de recibir. Las entradas sin línea de requisición y las compras urgentes quedan en **Sin frente**.
+4. Las salidas con frente aumentan **Consumido** y las devoluciones con frente lo reducen. Las reversiones compensan el movimiento original. El **Saldo proyectado** resta de lo asignado el ejecutado, el comprometido y lo que falta comprar. Un saldo negativo se muestra como «Se pasa por $X».
+5. La tabla conserva lo asignado y el historial de los frentes inactivos. Quien tiene acceso a los montos y permiso «exportar» puede descargarla en Excel.
 
 ---
 
@@ -143,13 +176,17 @@ Una requisición rechazada no se reabre: se crea una nueva. Así queda la histor
 
 ```mermaid
 flowchart TD
-  A([Un técnico pide una herramienta]) --> B[Bodeguero escanea el QR con la cámara<br/>normal del celular: abre la ficha en la app]
-  B --> C{¿Estado «disponible»?}
-  C -- No --> C1[La ficha muestra el estado:<br/>prestada a X, en mantenimiento...]
-  C -- Sí --> D[Prestar: responsable, fecha<br/>de devolución opcional, notas]
+  A([Un técnico necesita una herramienta]) --> B{¿La pide en la app?}
+  B -- Sí --> S[[solicitar_herramienta<br/>con nota y fecha opcional]]
+  S --> S1[Bodega ve «Solicitudes por atender»<br/>y el contador del menú]
+  S1 --> S2{¿Entregar?}
+  S2 -- Rechazar con motivo --> S3([RECHAZADA<br/>el técnico ve el motivo])
+  S2 -- Entregar --> E2[[despachar_solicitud_herramienta]]
+  B -- No, la pide en persona --> D[Bodeguero o residente: Asignar a una persona<br/>responsable, fecha opcional, notas]
   D --> E[[prestar_herramienta]]
-  E --> F([PRESTADA<br/>se marca en rojo si vence])
-  F --> G[Devolución: escanea el QR<br/>e inspecciona]
+  E2 --> F([PRESTADA a nombre de quien la pidió<br/>se marca en rojo si vence])
+  E --> F
+  F --> G[Devolución: bodega abre la ficha<br/>e inspecciona]
   G --> H[[devolver_herramienta]]
   H --> I{¿En qué estado vuelve?}
   I -- Buena --> J([DISPONIBLE])
@@ -161,7 +198,7 @@ flowchart TD
 | | |
 |---|---|
 | **Historial** | Cada préstamo guarda a quién se entregó, quién entregó, cuándo, cuándo volvió, quién recibió y en qué estado. Los cambios de estado y los traslados se guardan aparte, con motivo. |
-| **QR** | Contiene la dirección de la ficha. Si el celular no tiene la sesión iniciada, pide el ingreso y después abre la ficha. |
+| **Solicitudes** | Las pide cualquiera del proyecto menos «solo lectura» (técnico, gerente, Compras). Solo se pide una herramienta disponible y una sola vez mientras esté pendiente. Quien pidió puede cancelar. Bodega entrega (queda el préstamo a su nombre) o rechaza con motivo. |
 | **Traslados** | Una herramienta se mueve entre proyectos o a la bodega de la empresa con `cambiar_herramienta`, nunca mientras está prestada. |
 
 ---
@@ -195,3 +232,19 @@ flowchart TD
 | **Bloquea el archivado** | Existencia mayor que 0, herramientas asignadas o compras urgentes pendientes. Lo exige la base, no solo la pantalla. |
 | **Reporte del proyecto archivado** | Por material: recibido, consumido (salidas − devoluciones), trasladado, ajustes y su costo, contra el presupuesto. Se exporta a Excel. |
 | **Recomendación** | Valorizar las líneas con costo estimado antes de archivar, para que el reporte final use costos reales. Hoy es un aviso que no bloquea; si quieres que bloquee, es un cambio pequeño. |
+
+## Expediente y precios pagados
+
+1. En **Expediente**, residente, gerente, Compras o admin toca **Subir documento**. Elige el archivo, revisa el nombre sugerido, elige el tipo y completa el período, frente o notas si aplican. La app admite PDF, Excel, CSV, DOCX, JPG, PNG y WEBP hasta 10 MB.
+2. El equipo con acceso puede filtrar por tipo, buscar por nombre y descargar el original con un enlace firmado. Quien lo subió, el gerente o el admin puede tocar **Quitar** y confirmar con motivo mientras el proyecto esté activo. El sistema conserva el archivo y la auditoría.
+3. Con el proyecto archivado puedes consultar el expediente. En **Catálogo → Ficha del material → Precios pagados** siguen disponibles las entradas con costo que puedes consultar en ese proyecto. La sección identifica las estimadas y muestra el promedio por cantidad de los últimos 12 meses.
+
+## Imprevistos y proyección al cierre
+
+1. Si surge un gasto que todavía esperas hacer, abre **Presupuesto → Imprevistos**. Con el rol de residente o gerente y permiso de costos, o como admin, registra el monto estimado y, si aplica, el frente o partida.
+2. Si el gasto ya figura en compras, el gerente con costos o el admin lo marca **Resuelto**. Si se canceló, lo marca **Descartado**. En ambos casos escribe la nota.
+3. **Proyección al cierre** suma ejecutado, comprometido, por comprar e imprevistos abiertos. El saldo frente al presupuesto de materiales indica ahorro o sobrecosto. Si faltan precios, la app lo indica. El reporte final muestra el saldo y los totales por estado de los imprevistos.
+
+## Aviso de material recibido
+
+Un frente activo muestra **Material completo** si tiene al menos una línea comprada y todas sus líneas aprobadas o compradas quedaron sin pendiente de recibir. La regla es provisional. Una requisición nueva aprobada con pendiente retira el aviso. En Inicio, residente, gerente, bodega y Compras ven los frentes completos cuya última entrada fue en los últimos 14 días.

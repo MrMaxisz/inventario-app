@@ -4,7 +4,8 @@
 -- bitácora, y reinicia los números (REQ-0001, compra #1…), para volver a cargar
 -- supabase/seed/02_datos_demo.sql después de un ensayo.
 --
--- Conserva los usuarios (auth.users y perfiles) y las fotos ya subidas a Storage.
+-- Conserva los usuarios (auth.users y perfiles), las fotos ya subidas a Storage y
+-- las preguntas y sugerencias del personal (tabla sugerencias).
 -- Se niega a correr si existe algún proyecto que no sea de demo (código DEMO-…),
 -- para que nunca borre datos reales.
 --
@@ -22,7 +23,7 @@ declare
     'compra_urgente_lineas', 'movimientos', 'movimiento_lineas',
     'movimiento_lineas_costo', 'saldos', 'saldos_costo', 'valorizaciones',
     'revisiones_entrada', 'herramientas', 'prestamos', 'devoluciones',
-    'herramienta_cambios', 'bitacora'];
+    'herramienta_cambios', 'solicitudes_herramienta', 'bitacora'];
   -- Tablas que en uso normal no se pueden vaciar (migración de seguridad).
   inmutables text[] := array[
     'movimientos', 'movimiento_lineas', 'movimiento_lineas_costo', 'valorizaciones',

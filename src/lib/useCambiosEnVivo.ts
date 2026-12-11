@@ -2,7 +2,7 @@ import { useEffect, useId } from 'react';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { supabase } from './supabase';
 
-type TablaEnVivo = 'saldos' | 'movimientos' | 'requisiciones' | 'compras_urgentes' | 'herramientas' | 'proyecto_miembros';
+type TablaEnVivo = 'frentes' | 'frente_montos' | 'saldos' | 'movimientos' | 'requisiciones' | 'cotizaciones' | 'cotizacion_lineas' | 'compras_urgentes' | 'herramientas' | 'solicitudes_herramienta' | 'proyecto_miembros' | 'recolecciones' | 'entrada_diferencias' | 'revisiones_entrada' | 'documentos_proyecto' | 'imprevistos';
 
 /**
  * Escucha cambios de las tablas indicadas en un proyecto y refresca las consultas.

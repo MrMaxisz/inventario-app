@@ -67,9 +67,10 @@ try {
 
   Paso 'Cargando los datos ficticios (02_datos_demo.sql)'
   Consulta 'supabase/seed/02_datos_demo.sql'
+  Consulta 'supabase/seed/03_demo_complemento.sql'
   Write-Host '✓ Datos cargados'
 
-  Paso 'Subiendo las fotos de relleno de los comprobantes'
+  Paso 'Subiendo las fotos de relleno de los comprobantes y los PDF del expediente'
   node scripts/subir-fotos-demo.mjs
   if ($LASTEXITCODE -ne 0) { Fallo 'No se pudieron subir las fotos.' }
 

@@ -39,7 +39,7 @@ export function TablaReporte<T>({ columnas, filas, clave, limite = 300, alTocar,
   const visibles = filas.slice(0, limite);
   return (
     <div className="grid gap-2">
-      <div className="tarjeta overflow-x-auto">
+      <div className="tarjeta desliza">
         <table className="w-full min-w-max text-sm">
           <thead className="bg-suave text-left text-xs text-tenue">
             <tr>

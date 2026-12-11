@@ -86,7 +86,7 @@ export function ComprasUrgentes() {
         {puedeRegistrar && <Link to={`/p/${proyecto.id}/registrar/compra-urgente`} className="boton-principal">＋ Registrar compra urgente</Link>}
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Estado">
+      <div className="fila-chips" role="group" aria-label="Estado">
         {FILTROS.map((f) => (
           <button key={f.valor} className={`chip ${filtro === f.valor ? 'chip-activo' : ''}`} onClick={() => setFiltro(f.valor)}>
             {f.nombre}{f.valor === 'pendientes' && consulta.data ? ` (${pendientes})` : ''}

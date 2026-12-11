@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { PartidaDelRegistro } from '../presupuesto/Partidas';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -14,6 +15,8 @@ import { numeroMovimiento } from '../movimientos/Movimientos';
 import { revertidos } from '../movimientos/usePorRevisar';
 import { leerNumero } from '../registrar/LineasMaterial';
 import { SelectorProveedor } from '../registrar/SelectorProveedor';
+import { Cotizaciones } from './Cotizaciones';
+import { useCotizaciones, type Cotizacion } from './useCotizaciones';
 import {
   PillEstadoRequisicion, numeroRequisicion, puedeComprarRequisicion, puedeCrearRequisicion, puedeDecidirRequisicion,
 } from './comun';
@@ -68,6 +71,7 @@ export function DetalleRequisicion() {
             proveedor:proveedores(nombre),
             lineas:requisicion_lineas(id, cantidad, unidad, factor, cantidad_base, cantidad_comprada_base, notas,
               material:materiales(id, codigo, descripcion, unidad_base),
+              frente:frentes(nombre),
               precio:requisicion_precios(precio_unitario_base),
               recibido:movimiento_lineas(delta_base))`)
           .eq('id', requisicionId!)
@@ -91,11 +95,14 @@ export function DetalleRequisicion() {
   const [borrando, setBorrando] = useState(false);
   const [comprando, setComprando] = useState(false);
   const [numeroOc, setNumeroOc] = useState('');
+  const [cotizacionCompra, setCotizacionCompra] = useState<Cotizacion>();
   const [proveedorId, setProveedorId] = useState('');
   const [compra, setCompra] = useState<Record<string, LineaCompra>>({});
   const [enviando, setEnviando] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(false);
+
+  const { consulta: cotizaciones, visible: verCotizaciones } = useCotizaciones(proyecto, requisicionId, datos.data?.req.estado);
 
   if (datos.isPending) return <Cargando />;
   if (datos.isError) return <ErrorDeCarga error={datos.error} reintentar={() => void datos.refetch()} />;
@@ -117,8 +124,10 @@ export function DetalleRequisicion() {
     const recibidoBase = redondear4(l.recibido.reduce((s, m) => s + Number(m.delta_base), 0));
     const objetivo = compradoBase ?? pedidoBase;
     const precioBase = l.precio ? Number(l.precio.precio_unitario_base) : null;
+    const cantidad = Number(l.cantidad);
     return {
       ...l,
+      cantidad,
       factor,
       comprado: compradoBase == null ? null : redondear4(compradoBase / factor),
       recibido: redondear4(recibidoBase / factor),
@@ -130,12 +139,19 @@ export function DetalleRequisicion() {
   const verPrecios = lineas.some((l) => l.precio != null);
   const totalOc = verPrecios ? lineas.reduce((s, l) => s + (l.subtotal ?? 0), 0) : null;
   const seCompro = r.estado === 'comprada' || r.estado === 'recibida';
+  const elegida = cotizaciones.data?.find((o) => o.elegida);
+  const eleccionCambio = comprando && cotizaciones.isSuccess && (
+    cotizacionCompra?.cotizacion_id !== elegida?.cotizacion_id
+    || cotizacionCompra?.datos.proveedor_id !== elegida?.datos.proveedor_id
+  );
   const atrasada = !!r.necesaria_para && r.necesaria_para < hoySV() && ['borrador', 'enviada', 'aprobada', 'comprada'].includes(r.estado);
 
   async function terminar(mensajeOk?: () => void) {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['requisiciones', proyecto.id] }),
       queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
+      queryClient.invalidateQueries({ queryKey: ['frentes', proyecto.id, 'estado'] }),
+      queryClient.invalidateQueries({ queryKey: ['presupuesto', proyecto.id, 'frentes'] }),
     ]);
     mensajeOk?.();
   }
@@ -177,7 +193,13 @@ export function DetalleRequisicion() {
   function abrirCompra() {
     setComprando(true);
     setIntento(false);
-    setCompra(Object.fromEntries(lineas.map((l) => [l.id, { cantidad: String(Number(l.cantidad)), precio: '' }])));
+    setCotizacionCompra(elegida);
+    if (elegida) setProveedorId(elegida.datos.proveedor_id);
+    else if (cotizacionCompra) setProveedorId('');
+    setCompra(Object.fromEntries(lineas.map((l) => {
+      const precio = elegida?.precios[l.id];
+      return [l.id, { cantidad: String(l.cantidad), precio: precio == null ? '' : String(precio) }];
+    })));
     // En celular el formulario queda arriba del botón: se lleva la vista hasta él.
     requestAnimationFrame(() => document.getElementById('orden-compra')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
@@ -191,13 +213,13 @@ export function DetalleRequisicion() {
   const totalCompra = lineas.reduce((s, l) => {
     const c = compra[l.id];
     const n = c ? leerNumero(c.cantidad) : null;
-    const p = c ? leerNumero(c.precio) : null;
+    const p = c?.precio.trim() ? leerNumero(c.precio) : cotizacionCompra?.precios[l.id];
     return n != null && p != null ? s + n * p : s;
   }, 0);
 
   function guardarCompra() {
     setIntento(true);
-    if (faltaCompra.length > 0) return;
+    if (faltaCompra.length > 0 || eleccionCambio) return;
     void ejecutar('comprar', () => supabase.rpc('marcar_requisicion_comprada', {
       p_requisicion: r.id,
       p_numero_oc: numeroOc.trim(),
@@ -272,7 +294,8 @@ export function DetalleRequisicion() {
         : (
           <>
             <p className="text-sm text-tenue">Cuando hagas el pedido al proveedor, registra la orden de compra: número, proveedor, cantidades y precios.</p>
-            <button className="boton-principal" onClick={abrirCompra}>Registrar orden de compra</button>
+            <button className="boton-principal" disabled={!cotizaciones.isSuccess} onClick={abrirCompra}>Registrar orden de compra</button>
+            {cotizaciones.isError && <p className="text-xs text-error">Vuelve a cargar el comparativo para registrar la OC.</p>}
           </>
         )
     ) : <p className="text-sm text-tenue">Aprobada. Compras registrará la orden de compra.</p>;
@@ -297,7 +320,7 @@ export function DetalleRequisicion() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5">
       <div className="grid gap-1">
         <Link to={`${raiz}/requisiciones`} className="text-sm text-tenue hover:text-tinta">← Requisiciones</Link>
         <div className="flex flex-wrap items-center gap-2">
@@ -320,6 +343,7 @@ export function DetalleRequisicion() {
             {r.notas && <div className="sm:col-span-2"><Dato etiqueta="Notas para Compras">{r.notas}</Dato></div>}
             {r.estado === 'rechazada' && <div className="sm:col-span-2"><Dato etiqueta="Motivo del rechazo"><span className="text-error">{r.motivo_rechazo}</span></Dato></div>}
           </dl>
+          {!comprando && <PartidaDelRegistro tipo="requisicion" id={r.id} partidaId={r.partida_id} />}
 
           <section id="orden-compra" className="grid scroll-mt-20 gap-2">
             <div className="flex items-baseline justify-between gap-3">
@@ -335,8 +359,12 @@ export function DetalleRequisicion() {
                     <input className={`campo font-mono ${intento && !numeroOc.trim() ? 'border-error' : ''}`} value={numeroOc} disabled={!!enviando}
                       onChange={(e) => setNumeroOc(e.target.value)} placeholder="Ej.: OC-2026-0150" />
                   </label>
-                  <SelectorProveedor valor={proveedorId} cambiar={setProveedorId} deshabilitado={!!enviando} />
+                  <SelectorProveedor valor={proveedorId} cambiar={setProveedorId} deshabilitado={!!enviando}
+                    bloqueado={!!cotizacionCompra} nombreActual={cotizacionCompra?.proveedor}
+                    mensajeBloqueado="Viene de la cotización elegida." />
                 </div>
+                {cotizacionCompra && <Aviso>Precios de la cotización elegida de {cotizacionCompra.proveedor}</Aviso>}
+                {eleccionCambio && <Aviso tipo="alerta">Cambió la cotización elegida. Cancela y abre de nuevo la orden de compra.</Aviso>}
                 <ul className="grid gap-2">
                   {lineas.map((l) => {
                     const c = compra[l.id] ?? { cantidad: '', precio: '' };
@@ -349,6 +377,7 @@ export function DetalleRequisicion() {
                           <div className="min-w-0">
                             <p className="font-semibold leading-tight">{l.material?.descripcion}</p>
                             <p className="text-xs text-tenue"><span className="font-mono">{l.material?.codigo}</span> · se pidieron {fmtCantidad(Number(l.cantidad), l.unidad)}</p>
+                            {l.frente && <p className="text-xs text-tenue">Frente: {l.frente.nombre}</p>}
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[10rem_12rem]">
@@ -371,13 +400,14 @@ export function DetalleRequisicion() {
                     );
                   })}
                 </ul>
-                <p className="text-xs text-tenue"><Llave /> El precio negociado queda como costo real de la entrada. Solo lo ve quien tiene «ver costos». Si lo dejas vacío, la entrada usará un costo estimado.</p>
+                <p className="text-xs text-tenue"><Llave /> El precio negociado queda como costo real de la entrada. Solo lo ve quien tiene «ver costos». {cotizacionCompra ? 'Si dejas un precio vacío, se usa el de la cotización cuando exista.' : 'Si lo dejas vacío, la entrada usará un costo estimado.'}</p>
                 <div className="tarjeta grid gap-2 p-4">
+                  <PartidaDelRegistro tipo="requisicion" id={r.id} partidaId={r.partida_id} montoNuevo={totalCompra > 0 ? totalCompra : undefined} />
                   {totalCompra > 0 && <p className="flex justify-between text-sm"><span>Total con precio</span><b className="num">{fmtUsd(totalCompra)}</b></p>}
                   {intento && faltaCompra.length > 0 && <Aviso tipo="error">Falta: {faltaCompra.join(', ')}.</Aviso>}
                   {error && <Aviso tipo="error">{error}</Aviso>}
                   <div className="flex flex-wrap gap-2">
-                    <button className="boton-principal" disabled={!!enviando || !enLinea} onClick={guardarCompra}>{enviando === 'comprar' ? 'Guardando…' : 'Guardar orden de compra'}</button>
+                    <button className="boton-principal" disabled={!!enviando || !enLinea || eleccionCambio} onClick={guardarCompra}>{enviando === 'comprar' ? 'Guardando…' : 'Guardar orden de compra'}</button>
                     <button className="boton" disabled={!!enviando} onClick={() => { setComprando(false); setError(null); }}>Cancelar</button>
                   </div>
                 </div>
@@ -397,6 +427,7 @@ export function DetalleRequisicion() {
                         <span>
                           <span className="font-mono">{l.material?.codigo}</span>
                           {l.unidad !== l.material?.unidad_base && <> · = {fmtCantidad(Number(l.cantidad_base), l.material?.unidad_base ?? '')}</>}
+                          {l.frente && <> · Frente: {l.frente.nombre}</>}
                         </span>
                         {seCompro && (
                           <span className="num">
@@ -465,6 +496,10 @@ export function DetalleRequisicion() {
           )}
         </aside>
       </div>
+      {verCotizaciones && (
+        <Cotizaciones key={r.id} proyecto={proyecto} requisicionId={r.id} numero={r.numero} lineas={lineas}
+          consulta={cotizaciones} editable={r.estado === 'aprobada' && puedeComprarRequisicion(proyecto)} enLinea={enLinea} />
+      )}
     </div>
   );
 }

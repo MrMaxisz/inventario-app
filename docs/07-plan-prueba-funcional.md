@@ -39,19 +39,28 @@ Una demo que el dueño revisará con el área de compras. Debe mostrar:
 
 | Pendiente | Horas | Por qué después |
 |---|---|---|
-| Herramientas: lista, ficha, prestar, devolver, historial, etiquetas QR | 12 | La base ya lo soporta; no es uno de los 4 objetivos de la demo |
-| Carga inicial desde Excel (plantilla, vista previa, errores) | 8 | En la demo los datos vienen cargados |
-| Catálogo en la app (materiales, unidades, proveedores, SKU) | 10 | En la demo viene cargado; mientras tanto se edita desde Supabase |
-| Cerrar proyecto (lista de verificación, archivar, reabrir) | 5 | La demo trae un proyecto ya archivado con su reporte |
-| Mi cuenta y 2FA para administradores | 5 | No es crítico para la demo |
-| Respaldo semanal con `pg_dump` a repositorio privado | 3 | Necesario antes de datos reales |
-| Correo SMTP de la empresa y correos en español | 2 | En la demo los usuarios se crean antes |
-| Cuentas a nombre de la empresa y paso del proyecto | 3 | Cuando la empresa apruebe |
+| ~~Herramientas: lista, ficha, solicitudes desde la app, entregar y asignar, devolver, historial~~ **Hecho el 05/12/2026** (sección Herramientas del proyecto; sin QR, a pedido de la empresa) | 12 | La base ya lo soporta; no es uno de los 4 objetivos de la demo |
+| ~~Carga inicial desde Excel (plantilla, vista previa, errores)~~ **Hecho el 04/12/2026** (＋ Registrar → Carga inicial desde Excel) | 8 | En la demo los datos vienen cargados |
+| ~~Catálogo en la app (materiales, unidades, proveedores, SKU)~~ **Hecho el 03/12/2026** (`/catalogo`) | 10 | En la demo viene cargado |
+| ~~Cerrar proyecto (lista de verificación, archivar, reabrir)~~ **Hecho el 05/12/2026** (Cerrar proyecto, en el menú del proyecto) | 5 | La demo trae un proyecto ya archivado con su reporte |
+| ~~Mi cuenta y 2FA para administradores~~ **Hecho el 05/12/2026** (Mi cuenta: datos, contraseña, 2FA, proyectos y cerrar sesión en todos lados) | 5 | No es crítico para la demo |
+| ~~Respaldo semanal con `pg_dump` a repositorio privado~~ **Hecho el 05/12/2026** (GitHub Actions, cifrado, 90 días; ver `12-respaldos.md`; falta configurar los secretos) | 3 | Necesario antes de datos reales |
+| Correo SMTP de la empresa y correos en español (**plantillas en español hechas el 05/12/2026**; falta el SMTP, que depende de los datos de la empresa: ver `13-correos.md`) | 2 | En la demo los usuarios se crean antes |
+| Cuentas a nombre de la empresa y paso del proyecto (**guía y código listos el 05/12/2026**, ver `14-cuentas-empresa.md`; faltan las cuentas, que crea la empresa) | 3 | Cuando la empresa apruebe |
 | Piloto en una obra: capacitación y correcciones | 20 a 30 | Depende de lo que salga en el uso real |
 
-**Fase 3: mejoras opcionales**, si la empresa las pide:
+**Fase 3: presupuesto y compras** (pedido tras la demo):
 
-- Lector de QR dentro de la app y alertas por correo (stock bajo, préstamos vencidos).
+| Pendiente | Estado |
+|---|---|
+| Presupuesto por partidas: materiales, mano de obra e indirectos; máximo de compras por partida, que solo avisa | **Hecho el 06/12/2026** (sección Presupuesto; migración 17) |
+| Ajustar al flujo real de la empresa: estudio de costos, presupuesto general y límites por partida | Pendiente de la reunión de levantamiento con la empresa |
+| Ejecución real de mano de obra e indirectos (planillas, subcontratos) | Por decidir |
+| Integración con contabilidad | Por decidir |
+
+**Mejoras opcionales**, si la empresa las pide:
+
+- Alertas por correo (stock bajo, préstamos vencidos, solicitudes de herramientas).
 - Transferencias entre proyectos con confirmación del destino, y bodega central.
 - Firma en pantalla, conteo cíclico, reportes en PDF.
 - Mantenimiento de herramientas y dominio propio de la empresa.

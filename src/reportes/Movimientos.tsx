@@ -23,7 +23,7 @@ const finDia = (f: string) => `${f}T23:59:59.999-06:00`;
 type Fila = {
   linea_id: string; fecha: string; numero: number; tipo: string; concepto: string; codigo: string; descripcion: string;
   cantidad: number; unidad: string; delta_base: number; unidad_base: string; tercero: string | null; documento: string | null;
-  destino: string | null; registro: string | null; costo: number | null; valor: number | null; estimado: boolean;
+  destino: string | null; frente: string | null; registro: string | null; costo: number | null; valor: number | null; estimado: boolean;
 };
 
 export function RepMovimientos() {
@@ -44,7 +44,7 @@ export function RepMovimientos() {
       const lineas = await traerTodo((d, h) => {
         let q = supabase
           .from('v_kardex')
-          .select('linea_id, fecha, numero, tipo, concepto, codigo, descripcion, cantidad, unidad, delta_base, unidad_base, persona, proveedor, documento_tipo, documento_numero, numero_oc, destino, ubicacion_obra, motivo, registrado_por_nombre')
+          .select('linea_id, fecha, numero, tipo, concepto, codigo, descripcion, cantidad, unidad, delta_base, unidad_base, persona, proveedor, documento_tipo, documento_numero, numero_oc, destino, frente, ubicacion_obra, motivo, registrado_por_nombre')
           .eq('proyecto_id', proyecto.id)
           .gte('fecha', inicioDia(desde))
           .lte('fecha', finDia(hasta));
@@ -76,6 +76,7 @@ export function RepMovimientos() {
           tercero: l.proveedor ?? l.persona ?? null,
           documento: [doc, l.numero_oc ? `OC ${l.numero_oc}` : null].filter(Boolean).join(' · ') || null,
           destino: [l.destino, l.ubicacion_obra, l.motivo].filter(Boolean).join(' · ') || null,
+          frente: l.frente,
           registro: l.registrado_por_nombre ?? null,
           costo: c?.costo ?? null, valor: c?.valor ?? null, estimado: c?.estimado ?? false,
         };
@@ -97,6 +98,7 @@ export function RepMovimientos() {
     { titulo: 'Unidad base', valor: (f) => f.unidad_base, ancho: 11 },
     { titulo: 'Proveedor o persona', valor: (f) => f.tercero, ancho: 28 },
     { titulo: 'Documento', valor: (f) => f.documento, ancho: 22 },
+    { titulo: 'Frente', valor: (f) => f.frente, ancho: 22 },
     { titulo: 'Destino o motivo', valor: (f) => f.destino, ancho: 30 },
     { titulo: 'Registró', valor: (f) => f.registro, ancho: 18 },
     ...(verCostos ? [
@@ -129,7 +131,7 @@ export function RepMovimientos() {
           }]}
         />
       </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Tipo">
+      <div className="fila-chips" role="group" aria-label="Tipo">
         {GRUPOS.map((g) => (
           <button key={g.valor} className={`chip shrink-0 ${grupo === g.valor ? 'chip-activo' : ''}`} onClick={() => setGrupo(g.valor)}>{g.nombre}</button>
         ))}

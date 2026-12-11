@@ -124,6 +124,7 @@ export function Material() {
                         </span>
                       </div>
                       <span className="text-tenue">{fmtFechaHora(k.fecha)} · {detalle(k)}</span>
+                      {k.frente && <span className="text-tenue">Frente: {k.frente}</span>}
                       <span className="flex justify-between text-tenue">
                         <span>Saldo {fmtCantidad(Number(k.saldo_base), m.unidad_base)}</span>
                         {c && <span className="num">{fmtCostoUnitario(c.costo)}{c.estimado && ' (estimado)'}</span>}
@@ -157,7 +158,7 @@ export function Material() {
                             {nombreTipoMovimiento(k.tipo!)} <span className="font-mono text-xs text-tenue">#{k.numero}</span>
                             {k.requiere_revision && <span className="ml-1"><Pill tipo="alerta">Revisar</Pill></span>}
                           </td>
-                          <td className="px-3 py-2 text-tenue">{detalle(k)}</td>
+                          <td className="px-3 py-2 text-tenue">{detalle(k)}{k.frente && <span className="block text-xs">Frente: {k.frente}</span>}</td>
                           <td className="px-3 py-2 text-tenue">{k.registrado_por_nombre}</td>
                           <td className="num whitespace-nowrap px-3 py-2 text-right font-mono">{delta > 0 ? fmtNumero(delta) : ''}</td>
                           <td className="num whitespace-nowrap px-3 py-2 text-right font-mono">{delta < 0 ? fmtNumero(-delta) : ''}</td>

@@ -9,13 +9,14 @@ type Props = {
   foto: FotoLista | null;
   cambiar: (foto: FotoLista | null) => void;
   deshabilitado?: boolean;
+  alProcesar?: (procesando: boolean) => void;
 };
 
 /**
- * Foto obligatoria de un comprobante. Usa el selector estándar del teléfono
+ * Foto de un comprobante. Usa el selector estándar del teléfono
  * (cámara o galería) y comprime al momento, antes de guardar.
  */
-export function CampoFoto({ etiqueta, foto, cambiar, deshabilitado }: Props) {
+export function CampoFoto({ etiqueta, foto, cambiar, deshabilitado, alProcesar }: Props) {
   const id = useId();
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export function CampoFoto({ etiqueta, foto, cambiar, deshabilitado }: Props) {
     if (!archivo) return;
     setError(null);
     setProcesando(true);
+    alProcesar?.(true);
     try {
       cambiar({ blob: await comprimirFoto(archivo), nombre: archivo.name });
     } catch (e) {
@@ -42,6 +44,7 @@ export function CampoFoto({ etiqueta, foto, cambiar, deshabilitado }: Props) {
       setError(mensajeDeError(e));
     } finally {
       setProcesando(false);
+      alProcesar?.(false);
     }
   }
 
