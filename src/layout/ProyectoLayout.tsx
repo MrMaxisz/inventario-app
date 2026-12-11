@@ -156,9 +156,9 @@ export function ProyectoLayout() {
       <div className="fondo-lateral md:grid md:min-h-dvh md:grid-cols-[15rem_minmax(0,1fr)]">
         {/* Menú lateral (PC) */}
         {/* Fijo al bajar la página: el logo y el proyecto siempre a la vista. */}
-        <aside className="hidden md:sticky md:top-(--alto-franjas,0px) md:flex md:max-h-[calc(100dvh-var(--alto-franjas,0px))] md:flex-col md:gap-1 md:self-start md:overflow-y-auto md:p-3">
-          <Link to="/" className="mb-3 flex items-center gap-2 px-2 py-1 font-bold"><Logo className="h-7 w-7" />Inventario</Link>
-          <Link to="/" className="tarjeta mb-3 grid gap-0.5 px-3 py-2 hover:border-tinta" title="Cambiar de proyecto">
+        <aside className="hidden md:sticky md:top-(--alto-franjas,0px) md:flex md:max-h-[calc(100dvh-var(--alto-franjas,0px))] md:flex-col md:gap-0.5 md:self-start md:overflow-y-auto md:p-3">
+          <Link to="/" className="mb-2 flex items-center gap-2 px-2 py-1 font-bold"><Logo className="h-7 w-7" />Inventario</Link>
+          <Link to="/" className="tarjeta mb-2 grid gap-0.5 px-3 py-2 hover:border-tinta" title="Cambiar de proyecto">
             <span className="text-sm font-semibold leading-tight">{p.nombre}</span>
             <span className="text-xs text-tenue">Bodega: {textoBodega(p.bodega)}</span>
             <span className="text-xs text-tenue">Cambiar de proyecto ▾</span>

@@ -53,7 +53,7 @@ Corregidos en código. Verificados en local como invitado, en 1280×800 y 375×8
 - **H-05 · Menú lateral en PC:**
   - Las franjas de invitado y de sin conexión quedan fijas arriba.
   - El menú descuenta su altura y se compactó un poco.
-  - «Salir» cabe completo en 800 px de alto; antes terminaba en y = 837 y ahora en y = 783.
+  - «Salir» cabe completo en 800 px de alto: en la demo publicada termina en y = 766; antes, en y = 837.
 - **H-05 y H-11 · Filtros y tablas:**
   - Las filas de filtros bajan de línea en PC; en el celular se deslizan y se desvanecen al borde.
   - Los chips miden 40 px en el celular.
@@ -64,3 +64,5 @@ Corregidos en código. Verificados en local como invitado, en 1280×800 y 375×8
 - **H-09 · Botón de invitado:** muestra «Entrando…» mientras entra.
 
 Siguen abiertos (bajos): el contador «bajo mínimo» con filtro, datos de demostración para Herramientas, Frentes y Expediente, y la advertencia `HydrateFallback`.
+
+Publicado en la demo el 10/12/2026 y verificado como invitado: «Entrando…», Catálogo en la barra, «Saltar al contenido», «Sin monto asignado», Ayuda sin formulario y «Salir» visible en 1280×800.
