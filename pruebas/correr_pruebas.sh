@@ -37,6 +37,9 @@ psqlc -q < pruebas/50_pruebas_recepcion.sql | tail -8
 echo "== Expediente, imprevistos y proyección"
 psqlc -q < pruebas/60_pruebas_expediente.sql | tail -8
 
+echo "== 2FA del admin, invitados y envíos duplicados"
+psqlc -q < pruebas/70_pruebas_endurecimiento.sql | tail -8
+
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null
 select pruebas.usuario('bodeguero'); set role authenticated;

@@ -8,6 +8,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad, fmtCostoUnitario, fmtFechaHora, fmtUsd, nombreTipoMovimiento } from '../lib/formato';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useEnLinea } from '../lib/useEnLinea';
+import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
 import { numeroRequisicion } from '../requisiciones/comun';
@@ -109,6 +110,7 @@ export function DetalleMovimiento() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const enLinea = useEnLinea();
+  const envio = useClaveEnvio();
   const recien = (useLocation().state as { recien?: boolean } | null)?.recien;
 
   // Rutas absolutas: «..» en React Router sube por rutas, no por la URL.
@@ -227,7 +229,7 @@ export function DetalleMovimiento() {
     }
     setEnviando('revertir');
     setError(null);
-    const { data: nuevo, error: e } = await supabase.rpc('revertir_movimiento', { p_movimiento: mov.id, p_motivo: motivo.trim() });
+    const { data: nuevo, error: e } = await supabase.rpc('revertir_movimiento', { p_movimiento: mov.id, p_motivo: motivo.trim() }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
     setEnviando(null);
     if (e) {
       setError(mensajeDeError(e));

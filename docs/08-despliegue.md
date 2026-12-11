@@ -96,6 +96,15 @@ npm run dev            # abre http://localhost:5173
    ```
    No hay que copiar ninguna clave: Supabase le da a cada función `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` como variables del servidor (verificado el 02/12/2026 con `npx supabase secrets list`). La clave `service_role` nunca sale de ahí. La función primero pregunta a la base, con el token de quien llama, si es administrador (`soy_admin`, que respeta la regla de 2FA), y solo entonces usa esa clave.
 
+7. **Solo en la demo: acceso de invitado.** El botón «Entrar como invitado (solo lectura)» usa la Edge Function `entrar-invitado`, que crea un usuario temporal de solo lectura (se borra a las 24 horas, máximo 30 nuevos por hora):
+   ```bash
+   npx supabase functions deploy entrar-invitado --no-verify-jwt
+   npx supabase secrets set INVITADO_HABILITADO=true
+   ```
+   Y en `.env.nube.local`: `VITE_DEMO=true` (muestra el aviso de datos ficticios y el botón). **En producción no hagas este paso**: sin el secreto, la función responde que el acceso de invitado no está habilitado. No se usa el ingreso anónimo de Supabase porque exige abrir el registro público.
+
+> **Administradores y 2FA:** desde el 10/12/2026 la verificación en dos pasos es obligatoria para administrar. Un admin sin ella ve primero la pantalla para activarla. Si un admin pierde el celular, otro admin (o quien tenga acceso al panel) le quita el factor en *Authentication → Users* y el admin la vuelve a activar al entrar.
+
 > **Primer administrador real (producción):** invita a la persona desde *Authentication → Users → Invite*. Luego, en *SQL Editor*, ejecuta `update perfiles set es_admin = true where correo = '<su correo>';`. Desde ahí, el admin invita a los demás desde la app.
 
 ---

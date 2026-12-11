@@ -40,7 +40,7 @@ function useMisProyectos(usuarioId: string | undefined) {
 }
 
 export function MiCuenta() {
-  const { perfil } = useSesion();
+  const { perfil, esInvitado } = useSesion();
   return (
     <div className="min-h-dvh">
       <BarraSuperior />
@@ -48,9 +48,14 @@ export function MiCuenta() {
         <div className="grid gap-1">
           <Link to="/" className="text-sm text-tenue hover:text-tinta">← Mis proyectos</Link>
           <h1 className="text-2xl font-bold">Mi cuenta</h1>
-          <p className="text-sm text-tenue">{perfil?.correo}{perfil?.es_admin && <> · <Pill>Administrador</Pill></>}</p>
+          <p className="text-sm text-tenue">{esInvitado ? 'Invitado' : perfil?.correo}{perfil?.es_admin && <> · <Pill>Administrador</Pill></>}</p>
         </div>
-        {perfil ? (
+        {perfil && esInvitado ? (
+          <>
+            <Aviso tipo="info">Entraste como invitado: puedes recorrer la app y consultar todo, pero no registrar ni cambiar datos. Al salir, esta sesión de invitado se pierde.</Aviso>
+            <Proyectos />
+          </>
+        ) : perfil ? (
           <>
             <Datos />
             <Verificacion2Pasos />
@@ -129,7 +134,7 @@ function Datos() {
 // -----------------------------------------------------------------------------
 type Inscripcion = { factorId: string; qr: string; secreto: string };
 
-function Verificacion2Pasos() {
+export function Verificacion2Pasos() {
   const { perfil } = useSesion();
   const qc = useQueryClient();
   const enLinea = useEnLinea();
@@ -223,7 +228,9 @@ function Verificacion2Pasos() {
       {estado.isPending ? <Cargando /> : estado.isError ? <Aviso tipo="error">{mensajeDeError(estado.error)}</Aviso> : v!.activa ? (
         <div className="grid gap-3">
           <p><Pill tipo="ok">Activa</Pill> {v!.activa_desde && <span className="text-sm text-tenue">desde el {fmtFecha(v!.activa_desde)}</span>}</p>
-          <div><button type="button" className="boton" disabled={ocupado || !enLinea} onClick={() => void desactivar()}>{ocupado ? 'Desactivando…' : 'Desactivar'}</button></div>
+          {perfil?.es_admin
+            ? <p className="text-sm text-tenue">Como eres administrador, la verificación en dos pasos es obligatoria y no se puede desactivar. Si cambias de celular, actívala en el nuevo antes de borrar la app del anterior.</p>
+            : <div><button type="button" className="boton" disabled={ocupado || !enLinea} onClick={() => void desactivar()}>{ocupado ? 'Desactivando…' : 'Desactivar'}</button></div>}
         </div>
       ) : inscripcion ? (
         <form className="grid gap-3" onSubmit={confirmar}>
@@ -247,7 +254,7 @@ function Verificacion2Pasos() {
       ) : (
         <div className="grid gap-3">
           <p><Pill tipo={perfil?.es_admin ? 'alerta' : 'neutro'}>Desactivada</Pill></p>
-          {perfil?.es_admin && <Aviso tipo="alerta">Eres administrador: te recomendamos activarla. Con ella, tus permisos de administrador solo funcionan en una sesión verificada con el código.</Aviso>}
+          {perfil?.es_admin && <Aviso tipo="alerta">Eres administrador: tus permisos de administrador solo funcionan con la verificación en dos pasos activa y en una sesión verificada con el código.</Aviso>}
           <div><button type="button" className="boton-principal" disabled={ocupado || !enLinea} onClick={() => void empezar()}>{ocupado ? 'Preparando…' : 'Activar verificación en dos pasos'}</button></div>
         </div>
       )}

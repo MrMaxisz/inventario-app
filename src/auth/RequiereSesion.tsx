@@ -4,10 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useSesion } from './sesion';
 import { Cargando } from '../ui/Estados';
 import { VerificarDosPasos } from './VerificarDosPasos';
+import { ActivarDosPasos } from './ActivarDosPasos';
 
 /** Protege las rutas internas: sin sesión manda a ingresar; usuario desactivado no entra. */
 export function RequiereSesion() {
-  const { sesion, perfil, cargando, recuperando, faltaCodigo, salir, cerroSesion } = useSesion();
+  const { sesion, perfil, cargando, recuperando, faltaCodigo, sinDosPasos, salir, cerroSesion } = useSesion();
   const ubicacion = useLocation();
   const queryClient = useQueryClient();
   // En cada cambio de pantalla se confirma que el usuario sigue activo.
@@ -34,6 +35,8 @@ export function RequiereSesion() {
       </main>
     );
   }
+  // El administrador no entra sin la verificación en dos pasos: primero la activa.
+  if (perfil.es_admin && sinDosPasos) return <ActivarDosPasos />;
   // Al cambiar de pantalla se empieza arriba (y «Atrás» vuelve a donde estabas), no a media página.
   return (
     <>

@@ -813,14 +813,14 @@ isOneToOne: false
                   ]
                 },"movimientos": {
                   Row: {
-                    "compra_urgente_id": string | null,"comprobante_ruta": string | null,"destino": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"] | null,"fecha": string,"frente_id": string | null,"id": string,"motivo": string | null,"movimiento_revertido_id": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"persona_nombre": string | null,"persona_usuario_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision": boolean,"requisicion_id": string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra": string | null
+                    "clave_envio": string | null,"compra_urgente_id": string | null,"comprobante_ruta": string | null,"destino": string | null,"documento_numero": string | null,"documento_tipo": Database["public"]['Enums']["tipo_documento"] | null,"fecha": string,"frente_id": string | null,"id": string,"motivo": string | null,"movimiento_revertido_id": string | null,"notas": string | null,"numero": number,"numero_oc": string | null,"persona_nombre": string | null,"persona_usuario_id": string | null,"proveedor_id": string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision": boolean,"requisicion_id": string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
+                    "clave_envio"?: string | null,"compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id": string,"registrado_por": string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
                   }
                   Update: {
-                    "compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"registrado_por"?: string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
+                    "clave_envio"?: string | null,"compra_urgente_id"?: string | null,"comprobante_ruta"?: string | null,"destino"?: string | null,"documento_numero"?: string | null,"documento_tipo"?: Database["public"]['Enums']["tipo_documento"] | null,"fecha"?: string,"frente_id"?: string | null,"id"?: string,"motivo"?: string | null,"movimiento_revertido_id"?: string | null,"notas"?: string | null,"numero"?: never,"numero_oc"?: string | null,"persona_nombre"?: string | null,"persona_usuario_id"?: string | null,"proveedor_id"?: string | null,"proyecto_id"?: string,"registrado_por"?: string,"requiere_revision"?: boolean,"requisicion_id"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_movimiento"],"ubicacion_obra"?: string | null
                   }
                   Relationships: [
                     {
@@ -957,14 +957,14 @@ isOneToOne: false
                   ]
                 },"perfiles": {
                   Row: {
-                    "activo": boolean,"correo": string,"creado_en": string,"es_admin": boolean,"id": string,"nombre": string,"telefono": string | null
+                    "activo": boolean,"correo": string,"creado_en": string,"es_admin": boolean,"es_invitado": boolean,"id": string,"nombre": string,"telefono": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"correo": string,"creado_en"?: string,"es_admin"?: boolean,"id": string,"nombre": string,"telefono"?: string | null
+                    "activo"?: boolean,"correo": string,"creado_en"?: string,"es_admin"?: boolean,"es_invitado"?: boolean,"id": string,"nombre": string,"telefono"?: string | null
                   }
                   Update: {
-                    "activo"?: boolean,"correo"?: string,"creado_en"?: string,"es_admin"?: boolean,"id"?: string,"nombre"?: string,"telefono"?: string | null
+                    "activo"?: boolean,"correo"?: string,"creado_en"?: string,"es_admin"?: boolean,"es_invitado"?: boolean,"id"?: string,"nombre"?: string,"telefono"?: string | null
                   }
                   Relationships: [
                     
@@ -2052,6 +2052,9 @@ isOneToOne: false
                            },
 "latido":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"limpiar_invitados":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "marcar_requisicion_comprada":
 { Args: { "p_lineas"?: Json,"p_numero_oc": string,"p_proveedor": string,"p_requisicion": string }; Returns: undefined

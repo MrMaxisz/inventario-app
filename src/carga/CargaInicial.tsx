@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad, fmtCostoUnitario, fmtFecha } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
+import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { refrescarCatalogo, useMaterialesCatalogo, useUnidades } from '../catalogo/api';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
@@ -34,6 +35,7 @@ export function CargaInicial() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const enLinea = useEnLinea();
+  const envio = useClaveEnvio();
   const materiales = useMaterialesCatalogo();
   const unidades = useUnidades();
   const anteriores = useCargasAnteriores(proyecto.id);
@@ -146,7 +148,7 @@ export function CargaInicial() {
       p_nuevos: lote.nuevos,
       p_lineas: lote.lineas,
       p_notas: notas.trim() || undefined,
-    });
+    }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
     if (err) {
       setGuardando(false);
       setError(mensajeDeError(err));

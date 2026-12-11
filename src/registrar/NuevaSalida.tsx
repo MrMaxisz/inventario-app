@@ -7,6 +7,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad, nombreRol } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useFrentes } from '../frentes/api';
 import { SelectorFrente } from '../frentes/SelectorFrente';
 import { useProyecto, type ProyectoActual } from '../proyectos/proyecto';
@@ -73,6 +74,7 @@ export function NuevaSalida() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const enLinea = useEnLinea();
+  const envio = useClaveEnvio();
   const idDestinos = useId();
   const [params, setParams] = useSearchParams();
 
@@ -172,12 +174,12 @@ export function NuevaSalida() {
     try {
       const respuesta =
         tipo === 'salida'
-          ? await supabase.rpc('registrar_salida', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_ubicacion_obra: ubicacion.trim() || undefined, p_notas, p_frente })
+          ? await supabase.rpc('registrar_salida', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_ubicacion_obra: ubicacion.trim() || undefined, p_notas, p_frente }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave)
           : tipo === 'devolucion'
-            ? await supabase.rpc('registrar_devolucion', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_notas, p_frente })
+            ? await supabase.rpc('registrar_devolucion', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_notas, p_frente }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave)
             : tipo === 'traslado'
-              ? await supabase.rpc('registrar_traslado', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), p_motivo: motivo.trim(), p_notas })
-              : await supabase.rpc('registrar_ajuste', { p_proyecto: proyecto.id, p_lineas, p_motivo: motivo.trim(), p_notas });
+              ? await supabase.rpc('registrar_traslado', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), p_motivo: motivo.trim(), p_notas }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave)
+              : await supabase.rpc('registrar_ajuste', { p_proyecto: proyecto.id, p_lineas, p_motivo: motivo.trim(), p_notas }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
       if (respuesta.error) throw respuesta.error;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),

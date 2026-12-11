@@ -8,6 +8,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Vacio } from '../ui/Estados';
 import { LineasMaterial, cantidadBase, leerNumero, type Linea } from './LineasMaterial';
@@ -94,6 +95,7 @@ export function NuevaEntrada() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const enLinea = useEnLinea();
+  const envio = useClaveEnvio();
   const [params] = useSearchParams();
 
   const materiales = useMateriales();
@@ -234,7 +236,7 @@ export function NuevaEntrada() {
         })),
         ...(requisicion ? { p_requisicion: requisicion.id } : {}),
         ...(notas.trim() ? { p_notas: notas.trim() } : {}),
-      });
+      }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
       if (errorRpc) throw errorRpc;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),

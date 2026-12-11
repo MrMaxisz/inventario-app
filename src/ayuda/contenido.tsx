@@ -226,7 +226,7 @@ export const TAREAS: Tarea[] = [
       <>Para cambiar la contraseña escribe la actual y dos veces la nueva (al menos 8 caracteres).</>,
       <>Para la verificación en dos pasos instala en tu celular una app autenticadora (por ejemplo Google Authenticator o Microsoft Authenticator), toca <b>Activar verificación en dos pasos</b>, escanea el código y escribe los 6 dígitos que muestra la app.</>,
     ],
-    nota: 'Con la verificación activa, al entrar se pide también el código de la app. Es muy recomendable para el administrador. Si perdiste el celular, toca «Cerrar sesión en todos los dispositivos» y avisa al administrador.',
+    nota: 'Con la verificación activa, al entrar se pide también el código de la app. Para el administrador es obligatoria: la app se la pide antes de dejarlo entrar y no se puede desactivar. Si perdiste el celular, toca «Cerrar sesión en todos los dispositivos» y avisa al administrador.',
   },
   {
     id: 'catalogo',

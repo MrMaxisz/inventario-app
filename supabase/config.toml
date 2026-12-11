@@ -177,6 +177,8 @@ refresh_token_reuse_interval = 10
 # Sin registro abierto: solo el administrador invita usuarios.
 enable_signup = false
 # Allow/disallow anonymous sign-ins to your project.
+# Apagado: «Entrar como invitado» no usa el ingreso anónimo (exige abrir el registro);
+# lo resuelve la Edge Function entrar-invitado.
 enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
@@ -418,8 +420,14 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+[edge_runtime.secrets]
+# Local: habilita «Entrar como invitado». En la nube solo la demo lo define
+# (npx supabase secrets set INVITADO_HABILITADO=true). En producción, no se define.
+INVITADO_HABILITADO = "true"
+
+# entrar-invitado la llama quien todavía no tiene sesión.
+[functions.entrar-invitado]
+verify_jwt = false
 
 [analytics]
 enabled = true

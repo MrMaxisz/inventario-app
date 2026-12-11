@@ -23,7 +23,8 @@ begin
   if v is null then
     raise exception 'Falta el usuario de demostración %. Créalo antes de cargar los datos.', p_correo;
   end if;
-  perform set_config('request.jwt.claims', json_build_object('sub', v, 'role', 'authenticated', 'aal', 'aal1')::text, false);
+  -- aal2: la siembra actúa como si cada sesión estuviera verificada (el admin necesita 2FA para administrar).
+  perform set_config('request.jwt.claims', json_build_object('sub', v, 'role', 'authenticated', 'aal', 'aal2')::text, false);
   perform set_config('request.jwt.claim.sub', v::text, false);
   return v;
 end $$;

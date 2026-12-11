@@ -41,7 +41,7 @@ create function pruebas.guardar(p_nombre text, p_valor uuid) returns uuid langua
 $$;
 create function pruebas.usuario(p_nombre text) returns void language sql as $$
   select set_config('request.jwt.claim.sub', pruebas.v(p_nombre)::text, false);
-  select set_config('request.jwt.claims', '{}', false);
+  select set_config('request.jwt.claims', '{"aal":"aal2"}', false);
 $$;
 grant execute on all functions in schema pruebas to authenticated;
 
@@ -945,6 +945,7 @@ reset role;
 
 insert into auth.mfa_factors (user_id, status) values (pruebas.v('admin'), 'verified');
 select pruebas.usuario('admin');
+select set_config('request.jwt.claims', '{}', false);
 set role authenticated;
 select pruebas.ok('admin con 2FA y sesión sin verificar pierde poderes', not exists (select 1 from public.proyectos));
 select pruebas.ok('mi verificación: 2FA activa y sesión sin verificar',
@@ -982,6 +983,7 @@ reset role;
 -- ---------------------------------------------------------------------------
 select pruebas.usuario('admin');
 set role authenticated;
+select set_config('request.jwt.claims', '{}', false);
 -- El admin tiene 2FA (prueba anterior): sin sesión verificada, la Edge Function no lo deja pasar.
 select pruebas.ok('soy_admin respeta la regla de 2FA', not public.soy_admin());
 select set_config('request.jwt.claims', '{"aal":"aal2"}', false);

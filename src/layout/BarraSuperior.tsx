@@ -14,14 +14,23 @@ export function EstadoConexion() {
   );
 }
 
-/** Franja visible en todas las pantallas cuando no hay internet. */
+/** Franjas visibles en todas las pantallas: sin internet, y cuando se entró como invitado. */
 export function FranjaSinConexion() {
   const enLinea = useEnLinea();
-  if (enLinea) return null;
+  const { esInvitado } = useSesion();
   return (
-    <div role="alert" className="bg-error-fondo px-4 py-2 text-center text-sm font-semibold text-error">
-      Sin conexión: no se pueden registrar movimientos. Los datos se actualizan al volver la señal.
-    </div>
+    <>
+      {esInvitado && (
+        <div className="bg-alerta-fondo px-4 py-2 text-center text-sm font-semibold text-alerta">
+          Entraste como invitado: solo puedes consultar. Los datos son ficticios.
+        </div>
+      )}
+      {!enLinea && (
+        <div role="alert" className="bg-error-fondo px-4 py-2 text-center text-sm font-semibold text-error">
+          Sin conexión: no se pueden registrar movimientos. Los datos se actualizan al volver la señal.
+        </div>
+      )}
+    </>
   );
 }
 
