@@ -109,8 +109,8 @@ export function Presupuesto() {
           )}
           {!conPartida.length && sinPartida && <TablaPartidas filas={[]} sinPartida={sinPartida} edita={false} editando={null} setEditando={() => undefined} proyecto={proyecto} listo={listo} />}
 
-          <Imprevistos key={proyecto.id} proyecto={proyecto} />
-          {veFrentes && <PresupuestoFrentes key={proyecto.id} proyecto={proyecto} materialesPartidas={tot.materiales} />}
+          <Imprevistos key={`imprevistos-${proyecto.id}`} proyecto={proyecto} />
+          {veFrentes && <PresupuestoFrentes key={`frentes-${proyecto.id}`} proyecto={proyecto} materialesPartidas={tot.materiales} />}
           {edita && <ImportarPartidas proyecto={proyecto} existentes={partidas.data ?? []} listo={listo} />}
         </>
       )}

@@ -5,6 +5,7 @@ import { RestablecerContrasena } from './auth/RestablecerContrasena';
 import { RequiereSesion } from './auth/RequiereSesion';
 import { MisProyectos } from './proyectos/MisProyectos';
 import { ProyectoLayout } from './layout/ProyectoLayout';
+import { Cargando } from './ui/Estados';
 
 function NoEncontrado() {
   return (
@@ -40,6 +41,8 @@ const router = createBrowserRouter([
   {
     element: <RequiereSesion />,
     errorElement: <ErrorDePantalla />,
+    // Mientras se descarga la pantalla pedida al abrir la app por un enlace directo.
+    hydrateFallbackElement: <Cargando pantallaCompleta />,
     children: [
       { path: '/', element: <MisProyectos /> },
       { path: '/ayuda', lazy: () => import('./ayuda/Ayuda').then((m) => ({ Component: m.Ayuda })) },

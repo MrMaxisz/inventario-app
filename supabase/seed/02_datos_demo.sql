@@ -436,37 +436,7 @@ alter table public.compras_urgentes enable trigger auditar;
 alter table public.requisiciones enable trigger auditar;
 alter table public.proyectos enable trigger auditar;
 
--- Expediente de demostración. El seed SQL solo carga las fichas; los PDF se suben por Storage.
-select pg_temp.como('residente@demo.test');
-insert into public.documentos_proyecto
-  (proyecto_id, tipo, nombre, archivo_nombre, ruta, mime, tamano_bytes, periodo, frente_id)
-select f.proyecto_id, d.tipo, d.nombre, d.archivo,
-  f.proyecto_id::text || '/' || extract(year from current_date)::text || '/' || gen_random_uuid()::text || '.pdf',
-  'application/pdf', 1, d.periodo, f.id
-from public.frentes f
-cross join (values
-  ('planilla', 'Planilla semanal (ficticio)', 'planilla-ficticia.pdf', 'Semana 49'),
-  ('plano', 'Plano de canalización (ficticio)', 'plano-ficticio.pdf', null)
-) d(tipo, nombre, archivo, periodo)
-where f.proyecto_id = pg_temp.proy('DEMO-A') and f.nombre = 'Nivel 3 (ficticio)';
-
-do $$
-declare
-  v_proyecto uuid := pg_temp.proy('DEMO-A');
-  v_frente uuid;
-  v_resuelto uuid;
-  v_descartado uuid;
-begin
-  select id into v_frente from public.frentes where proyecto_id = v_proyecto and nombre = 'Nivel 3 (ficticio)';
-  perform pg_temp.como('gerente@demo.test');
-  perform public.guardar_imprevisto(p_proyecto => v_proyecto, p_descripcion => 'Ruta adicional de canalización (ficticio)',
-    p_monto => 185, p_frente => v_frente);
-  v_resuelto := public.guardar_imprevisto(p_proyecto => v_proyecto, p_descripcion => 'Reposición de lámparas (ficticio)', p_monto => 60);
-  v_descartado := public.guardar_imprevisto(p_proyecto => v_proyecto, p_descripcion => 'Conectores adicionales (ficticio)', p_monto => 35);
-  perform public.cerrar_imprevisto(v_resuelto, 'resuelto', 'Reposición registrada en las compras (ficticio)');
-  perform public.cerrar_imprevisto(v_descartado, 'descartado', 'Se usaron conectores disponibles (ficticio)');
-end;
-$$;
+-- Niveles con monto, herramientas, expediente e imprevistos: seed/03_demo_complemento.sql.
 
 -- Limpia la identidad simulada de esta sesión.
 select set_config('request.jwt.claims', '', false), set_config('request.jwt.claim.sub', '', false);

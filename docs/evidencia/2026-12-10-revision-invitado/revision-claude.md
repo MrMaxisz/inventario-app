@@ -66,3 +66,14 @@ Corregidos en código. Verificados en local como invitado, en 1280×800 y 375×8
 Siguen abiertos (bajos): el contador «bajo mínimo» con filtro, datos de demostración para Herramientas, Frentes y Expediente, y la advertencia `HydrateFallback`.
 
 Publicado en la demo el 10/12/2026 y verificado como invitado: «Entrando…», Catálogo en la barra, «Saltar al contenido», «Sin monto asignado», Ayuda sin formulario y «Salir» visible en 1280×800.
+
+## Tercera ronda: hallazgos bajos pendientes
+
+| Hallazgo | Corrección | Comprobado en local |
+|---|---|---|
+| El contador «bajo mínimo» no respetaba la búsqueda | `Inventario.tsx` cuenta solo lo que coincide con la búsqueda y la categoría (agotados incluidos) | «amarre» → «1 material», sin «bajo mínimo» |
+| Faltaban datos de ejemplo en Herramientas, Niveles y frentes y Expediente | Nuevo `supabase/seed/03_demo_complemento.sql` (repetible): 3 frentes con monto ($9,500 en total), 5 herramientas (1 prestada, 1 en mantenimiento), 3 documentos y 3 imprevistos, todo «(ficticio)». `subir-fotos-demo.mjs` sube un PDF «DOCUMENTO FICTICIO» por documento. Lo cargan `db:reset` y `cargar-demo-nube.ps1` | Las tres pantallas muestran los datos; la descarga del PDF responde 200 |
+| Advertencia `HydrateFallback` en la consola | `hydrateFallbackElement` con el indicador de carga en la ruta con sesión | No aparece al abrir una pantalla por enlace directo |
+| (Extra) Error «two children with the same key» en Presupuesto | `Imprevistos` y `PresupuestoFrentes` usaban la misma `key` (id del proyecto) | Sin errores en la consola |
+
+En la nube aún no hay frentes, herramientas, documentos ni imprevistos: hay que correr el complemento y subir los PDF al publicar.

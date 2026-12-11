@@ -65,7 +65,11 @@ export function Inventario() {
 
   const conCostos = proyecto.permisos.verCostos;
   const totalValor = filas.reduce((s, f) => s + Number(f.valor?.valor ?? 0), 0);
-  const bajos = (datos.data ?? []).filter((d) => d.bajo_minimo).length;
+  // Cuenta los bajo mínimo de lo que se está viendo (búsqueda y categoría), agotados incluidos.
+  const textoBuscado = buscar.trim().toLowerCase();
+  const bajos = (datos.data ?? []).filter((d) =>
+    d.bajo_minimo && (!categoria || d.categoria === categoria) &&
+    (!textoBuscado || `${d.codigo} ${d.descripcion}`.toLowerCase().includes(textoBuscado))).length;
 
   return (
     <div className="grid gap-4">
