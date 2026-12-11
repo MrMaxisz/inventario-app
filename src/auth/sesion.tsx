@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { FunctionsHttpError, type Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, type Tablas } from '../lib/supabase';
+import { contactosDe } from '../lib/contactos';
 
 type Perfil = Tablas['perfiles']['Row'];
 
@@ -75,9 +76,12 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     staleTime: 0,
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('perfiles').select('*').eq('id', usuarioId!).maybeSingle();
+      const { data, error } = await supabase.from('perfiles').select('id, nombre, es_admin, activo, creado_en, es_invitado').eq('id', usuarioId!).maybeSingle();
       if (error) throw error;
-      return data;
+      if (!data) return null;
+      // Correo y teléfono vienen aparte: la tabla ya no los entrega directo.
+      const propio = (await contactosDe([data.id])).get(data.id);
+      return { ...data, correo: propio?.correo ?? '', telefono: propio?.telefono ?? null };
     },
   });
 

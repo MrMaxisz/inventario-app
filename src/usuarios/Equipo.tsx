@@ -8,28 +8,31 @@ import { encargadosBodega, textoBodega, useProyecto } from '../proyectos/proyect
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
 import { EditorAsignacion, TarjetaAsignacion, guardarAsignacion, quitarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import { ROLES, deFila, type Asignacion } from './permisos';
+import { contactosDe } from '../lib/contactos';
 
 const ORDEN = ROLES.map((r) => r.valor);
 
 /** Equipo del proyecto: todos lo ven; solo el admin asigna roles y permisos. */
 export function Equipo() {
   const proyecto = useProyecto();
-  const { perfil } = useSesion();
+  const { perfil, esInvitado } = useSesion();
   const esAdmin = proyecto.permisos.esAdmin;
   const qc = useQueryClient();
 
   const equipo = useQuery({
     queryKey: ['equipo', proyecto.id],
     queryFn: async () => {
-      const miembros = await supabase.from('proyecto_miembros').select('*, perfil:perfiles!proyecto_miembros_usuario_id_fkey(id, nombre, correo, telefono, activo)').eq('proyecto_id', proyecto.id);
+      const miembros = await supabase.from('proyecto_miembros').select('*, perfil:perfiles!proyecto_miembros_usuario_id_fkey(id, nombre, activo)').eq('proyecto_id', proyecto.id);
       if (miembros.error) throw miembros.error;
-      return [...miembros.data].sort((a, b) => ORDEN.indexOf(a.rol) - ORDEN.indexOf(b.rol) || a.perfil.nombre.localeCompare(b.perfil.nombre, 'es'));
+      const contactos = await contactosDe(miembros.data.map((m) => m.usuario_id));
+      return miembros.data.map((m) => ({ ...m, contacto: contactos.get(m.usuario_id) ?? null })).sort((a, b) => ORDEN.indexOf(a.rol) - ORDEN.indexOf(b.rol) || a.perfil.nombre.localeCompare(b.perfil.nombre, 'es'));
     },
   });
 
   if (equipo.isPending) return <Cargando />;
   if (equipo.isError) return <ErrorDeCarga error={equipo.error} reintentar={() => void equipo.refetch()} />;
-  const miembros = equipo.data;
+  // Un invitado solo se ve a sí mismo; los encargados de bodega siguen arriba.
+  const miembros = esInvitado ? equipo.data.filter((m) => m.usuario_id === perfil?.id) : equipo.data;
 
   return (
     <div className="grid gap-5">
@@ -42,7 +45,7 @@ export function Equipo() {
         </p>
       </div>
 
-      <EncargadosBodega nombres={encargadosBodega(miembros)} esAdmin={esAdmin} />
+      <EncargadosBodega nombres={encargadosBodega(equipo.data)} esAdmin={esAdmin} />
 
       <section className="grid gap-3">
         <h2 className="font-semibold">{miembros.length} {miembros.length === 1 ? 'persona' : 'personas'}</h2>
@@ -59,7 +62,7 @@ export function Equipo() {
                     {esAdmin ? <Link to={`/admin/usuarios/${m.usuario_id}`} className="font-semibold hover:underline">{m.perfil.nombre}</Link> : <span className="font-semibold">{m.perfil.nombre}</span>}
                     {m.usuario_id === perfil?.id && <span className="text-xs text-tenue">(tú)</span>}
                     {!m.perfil.activo && <Pill tipo="error">Desactivado</Pill>}
-                    <span className="w-full truncate text-xs text-tenue">{m.perfil.correo}{m.perfil.telefono ? ` · ${m.perfil.telefono}` : ''}</span>
+                    <span className="w-full truncate text-xs text-tenue">{m.contacto?.correo}{m.contacto?.telefono ? ` · ${m.contacto.telefono}` : ''}</span>
                   </div>
                 }
                 avisoQuitar={`${m.perfil.nombre} dejará de ver este proyecto. Lo que ya registró se conserva.`}
@@ -101,9 +104,10 @@ function AgregarPersona({ yaEstan }: { yaEstan: Set<string> }) {
   const personas = useQuery({
     queryKey: ['equipo', 'personas'],
     queryFn: async () => {
-      const { data, error: err } = await supabase.from('perfiles').select('id, nombre, correo').eq('activo', true).order('nombre');
+      const { data, error: err } = await supabase.from('perfiles').select('id, nombre').eq('activo', true).order('nombre');
       if (err) throw err;
-      return data;
+      const contactos = await contactosDe(data.map((p) => p.id));
+      return data.map((p) => ({ ...p, correo: contactos.get(p.id)?.correo ?? '' }));
     },
   });
   const disponibles = (personas.data ?? []).filter((p) => !yaEstan.has(p.id));

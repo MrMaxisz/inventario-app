@@ -64,6 +64,10 @@ select pruebas.falla('el invitado no envía sugerencias',
 update public.perfiles set nombre = 'Otro nombre' where id = pruebas.v('invitado');
 select pruebas.ok('el invitado no cambia su nombre',
   (select nombre from public.perfiles where id = pruebas.v('invitado')) = 'Invitado');
+select pruebas.falla('el invitado no lee correos ni teléfonos de la tabla de perfiles',
+  'select correo, telefono from public.perfiles limit 1', 'permission denied');
+select pruebas.ok('el invitado solo recibe sus propios datos de contacto',
+  (select array_agg(id) from public.contactos((select array_agg(id) from public.perfiles))) = array[pruebas.v('invitado')]);
 reset role;
 
 select pruebas.usuario('residente');
@@ -72,6 +76,13 @@ select pruebas.ok('los demás no ven el perfil del invitado',
   not exists (select 1 from public.perfiles where id = pruebas.v('invitado')));
 select pruebas.ok('los demás no ven al invitado en el equipo del proyecto',
   not exists (select 1 from public.proyecto_miembros where usuario_id = pruebas.v('invitado')));
+select pruebas.ok('un usuario normal ve el contacto de los demás',
+  (select count(*) from public.contactos((select array_agg(id) from public.perfiles))) = (select count(*) from public.perfiles)
+  and (select count(*) from public.perfiles) > 1);
+select pruebas.ok('nadie más recibe el contacto del invitado',
+  not exists (select 1 from public.contactos(array[pruebas.v('invitado')])));
+select pruebas.falla('tampoco un usuario normal lee correos directo de la tabla',
+  'select correo from public.perfiles limit 1', 'permission denied');
 reset role;
 
 select pruebas.usuario('admin');

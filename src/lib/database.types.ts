@@ -1998,6 +1998,11 @@ isOneToOne: false
               "completa": boolean,"cotizacion_id": string,"credito_dias": number,"elegida": boolean,"entrega_dias": number,"fecha": string,"lineas_cotizadas": number,"lineas_totales": number,"mas_barata": boolean,"motivo_eleccion": string,"proveedor": string,"referencia": string,"subtotal_usd": number,"total_usd": number,"transporte": string,"transporte_usd": number,"valida_hasta": string,"vencida": boolean
             }[]
                            },
+"contactos":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "correo": string,"id": string,"telefono": string
+            }[]
+                           },
 "decidir_compra_urgente":
 { Args: { "p_aceptar": boolean,"p_compra": string,"p_nota"?: string }; Returns: string
                            },

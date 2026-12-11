@@ -6,6 +6,7 @@ import { fmtFechaHora } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
 import { useSesion } from '../auth/sesion';
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
+import { contactosDe } from '../lib/contactos';
 
 type Tipo = Enums['tipo_sugerencia'];
 
@@ -17,7 +18,7 @@ const TIPOS: { valor: Tipo; nombre: string; ayuda: string }[] = [
 const nombreTipo = (t: Tipo) => TIPOS.find((x) => x.valor === t)?.nombre ?? t;
 const MAXIMO = 2000;
 
-const SELECT = 'id, tipo, mensaje, respuesta, respondida_en, creado_en, autor:perfiles!sugerencias_usuario_id_fkey(nombre, correo), respondio:perfiles!sugerencias_respondida_por_fkey(nombre)';
+const SELECT = 'id, tipo, mensaje, respuesta, respondida_en, creado_en, usuario_id, autor:perfiles!sugerencias_usuario_id_fkey(nombre), respondio:perfiles!sugerencias_respondida_por_fkey(nombre)';
 
 function useSugerencias(clave: string, filtro?: string) {
   return useQuery({
@@ -27,7 +28,8 @@ function useSugerencias(clave: string, filtro?: string) {
       if (filtro) q = q.eq('usuario_id', filtro);
       const { data, error } = await q;
       if (error) throw error;
-      return data;
+      const contactos = await contactosDe(data.map((s) => s.usuario_id));
+      return data.map((s) => ({ ...s, autor: s.autor && { ...s.autor, correo: contactos.get(s.usuario_id)?.correo ?? '' } }));
     },
   });
 }

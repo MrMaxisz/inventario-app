@@ -929,9 +929,10 @@ select pruebas.usuario('residente');
 set role authenticated;
 update public.perfiles set nombre = '  Residente   Demo  ', telefono = '  ' where id = pruebas.v('residente');
 select pruebas.ok('mi cuenta: nombre sin espacios de más y teléfono vacío como nulo',
-  (select nombre = 'Residente Demo' and telefono is null from public.perfiles where id = pruebas.v('residente')));
+  (select nombre = 'Residente Demo' from public.perfiles where id = pruebas.v('residente'))
+  and (select telefono is null from public.contactos(array[pruebas.v('residente')])));
 update public.perfiles set telefono = '7000-0000' where id = pruebas.v('residente');
-select pruebas.ok('mi cuenta: guarda el teléfono', (select telefono from public.perfiles where id = pruebas.v('residente')) = '7000-0000');
+select pruebas.ok('mi cuenta: guarda el teléfono', (select telefono from public.contactos(array[pruebas.v('residente')])) = '7000-0000');
 select pruebas.falla('mi cuenta: el nombre no queda vacío',
   format('update public.perfiles set nombre = %L where id = %L', '   ', pruebas.v('residente')), 'Escribe tu nombre');
 update public.perfiles set nombre = 'Cambiado por otro' where id = pruebas.v('gerente');
