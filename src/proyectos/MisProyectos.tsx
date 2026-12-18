@@ -92,8 +92,9 @@ export function MisProyectos() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {visibles.map((p) => (
-              <li key={p.id}>
-                <Link to={`/p/${p.id}`} className="tarjeta grid gap-2 p-4 transition-colors hover:border-tinta">
+              <li key={p.id} className="grid">
+                {/* Todas las tarjetas de una fila miden lo mismo y el monto queda siempre abajo. */}
+                <Link to={`/p/${p.id}`} className="tarjeta flex h-full flex-col gap-2 p-4 transition-colors hover:border-tinta">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-mono text-xs text-tenue">{p.codigo}</p>
@@ -105,7 +106,7 @@ export function MisProyectos() {
                     Encargados de bodega: {textoBodega(encargadosBodega(p.bodega))}
                   </p>
                   {p.costos && (
-                    <p className="num flex items-center gap-1 text-sm">
+                    <p className="num mt-auto flex items-center gap-1 border-t border-linea pt-2 text-sm">
                       {p.estado === 'activo' ? 'En bodega' : 'Consumido'}{' '}
                       <b>{fmtUsd(p.estado === 'activo' ? p.costos.existencia_usd : p.costos.consumido_usd)}</b> <Llave />
                     </p>
