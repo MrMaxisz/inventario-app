@@ -1,12 +1,16 @@
+import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { leerNumero } from '../catalogo/api';
+import { mensajeDeError } from '../lib/errores';
+import { useEnLinea } from '../lib/useEnLinea';
 import {
   fmtCantidad, fmtCostoUnitario, fmtFechaHora, fmtNumero, fmtUsd, nombreTipoMovimiento, presentacion,
 } from '../lib/formato';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useProyecto } from '../proyectos/proyecto';
-import { Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
+import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
 
 const LIMITE_KARDEX = 200;
 
@@ -14,13 +18,13 @@ export function Material() {
   const { materialId } = useParams();
   const proyecto = useProyecto();
   const clave = ['material', proyecto.id, materialId];
-  useCambiosEnVivo(proyecto.id, ['saldos', 'movimientos'], [clave]);
+  useCambiosEnVivo(proyecto.id, ['saldos', 'movimientos', 'minimos_proyecto'], [clave]);
 
   const datos = useQuery({
     queryKey: clave,
     enabled: !!materialId,
     queryFn: async () => {
-      const [material, alternas, existencia, valor, kardex, proveedores] = await Promise.all([
+      const [material, alternas, existencia, valor, kardex, proveedores, minimo] = await Promise.all([
         supabase.from('materiales').select('*').eq('id', materialId!).maybeSingle(),
         supabase.from('material_unidades').select('unidad, factor').eq('material_id', materialId!),
         supabase.from('v_existencias').select('cantidad, bajo_minimo').eq('proyecto_id', proyecto.id).eq('material_id', materialId!).maybeSingle(),
@@ -29,8 +33,9 @@ export function Material() {
           .order('fecha', { ascending: false }).order('numero', { ascending: false }).limit(LIMITE_KARDEX),
         // Vacío si la persona no es de Compras ni ve costos.
         supabase.from('material_proveedores').select('sku, precio_lista, unidad, fecha_precio, proveedor:proveedores(nombre)').eq('material_id', materialId!),
+        supabase.from('minimos_proyecto').select('stock_minimo').eq('proyecto_id', proyecto.id).eq('material_id', materialId!).maybeSingle(),
       ]);
-      for (const r of [material, alternas, existencia, valor, kardex, proveedores]) if (r.error) throw r.error;
+      for (const r of [material, alternas, existencia, valor, kardex, proveedores, minimo]) if (r.error) throw r.error;
       const lineas = (kardex.data ?? []).map((k) => k.linea_id!);
       let costos = new Map<string, { costo: number; valor: number; estimado: boolean }>();
       if (proyecto.permisos.verCostos && lineas.length) {
@@ -45,6 +50,7 @@ export function Material() {
         alternas: (alternas.data ?? []).map((a) => ({ unidad: a.unidad, factor: Number(a.factor) })),
         cantidad: Number(existencia.data?.cantidad ?? 0),
         bajoMinimo: !!existencia.data?.bajo_minimo,
+        minimoPropio: minimo.data ? Number(minimo.data.stock_minimo) : null,
         valor: valor.data,
         kardex: kardex.data ?? [],
         costos,
@@ -74,9 +80,8 @@ export function Material() {
             <span className="text-sm text-tenue">Existencia en este proyecto</span>
             <span className="num text-3xl font-bold">{fmtCantidad(d.cantidad, m.unidad_base)}</span>
             {pres && <span className="text-sm">= {pres}</span>}
-            <span className="text-sm text-tenue">
-              Mínimo: {fmtCantidad(Number(m.stock_minimo), m.unidad_base)} {d.bajoMinimo && <Pill tipo="alerta">Bajo mínimo</Pill>}
-            </span>
+            <MinimoProyecto materialId={m.id} unidad={m.unidad_base} catalogo={Number(m.stock_minimo)}
+              propio={d.minimoPropio} bajoMinimo={d.bajoMinimo} clave={clave} />
             {d.alternas.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {d.alternas.map((a) => <span key={a.unidad} className="chip">1 {a.unidad} = {fmtNumero(a.factor)} {m.unidad_base}</span>)}
@@ -197,4 +202,89 @@ function detalle(k: FilaKardex): string {
     default:
       return k.motivo ?? k.destino ?? '';
   }
+}
+
+/** Quién puede cambiar el mínimo del proyecto (la base lo vuelve a comprobar). */
+const ROLES_MINIMO = ['gerente', 'compras', 'bodeguero', 'residente'];
+
+function MinimoProyecto({ materialId, unidad, catalogo, propio, bajoMinimo, clave }: {
+  materialId: string; unidad: string; catalogo: number; propio: number | null; bajoMinimo: boolean; clave: unknown[];
+}) {
+  const proyecto = useProyecto();
+  const qc = useQueryClient();
+  const enLinea = useEnLinea();
+  const [editando, setEditando] = useState(false);
+  const [valor, setValor] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const puede = proyecto.estado === 'activo'
+    && (proyecto.permisos.esAdmin || ROLES_MINIMO.includes(proyecto.permisos.rol ?? ''));
+  const vigente = propio ?? catalogo;
+
+  async function guardar(minimo: number | null) {
+    if (!enLinea || ocupado) return;
+    setOcupado(true);
+    setError(null);
+    try {
+      const r = await supabase.rpc('fijar_minimo_proyecto', { p_proyecto: proyecto.id, p_material: materialId, p_minimo: minimo! });
+      if (r.error) throw r.error;
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: clave }),
+        qc.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
+      ]);
+      setEditando(false);
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  function enviar(e: FormEvent) {
+    e.preventDefault();
+    const n = leerNumero(valor);
+    if (n === null || n < 0) { setError('Escribe un número de 0 en adelante.'); return; }
+    void guardar(n);
+  }
+
+  return (
+    <div className="grid gap-1.5 text-sm">
+      <span className="text-tenue">
+        Mínimo en este proyecto: <b className="num text-tinta">{fmtCantidad(vigente, unidad)}</b>{' '}
+        {bajoMinimo && <Pill tipo="alerta">Bajo mínimo</Pill>}
+      </span>
+      <span className="text-xs text-tenue">
+        {propio === null
+          ? 'Es el del catálogo, el mismo para todas las obras.'
+          : `Propio de este proyecto. El del catálogo es ${fmtCantidad(catalogo, unidad)}.`}
+      </span>
+      {error && <Aviso tipo="error">{error}</Aviso>}
+      {puede && !editando && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="boton" disabled={!enLinea || ocupado}
+            onClick={() => { setValor(String(vigente)); setError(null); setEditando(true); }}>
+            Cambiar mínimo
+          </button>
+          {propio !== null && (
+            <button type="button" className="boton" disabled={!enLinea || ocupado} onClick={() => void guardar(null)}>
+              {ocupado ? 'Guardando…' : 'Usar el del catálogo'}
+            </button>
+          )}
+        </div>
+      )}
+      {puede && editando && (
+        <form onSubmit={enviar} className="grid gap-2">
+          <label className="grid gap-1">
+            <span className="text-xs text-tenue">Mínimo para esta obra, en {unidad}</span>
+            <input className="campo num" inputMode="decimal" autoFocus value={valor} onChange={(e) => setValor(e.target.value)} />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="boton" disabled={ocupado} onClick={() => { setEditando(false); setError(null); }}>Cancelar</button>
+            <button type="submit" className="boton-principal" disabled={ocupado || !enLinea}>{ocupado ? 'Guardando…' : 'Guardar'}</button>
+          </div>
+          {!enLinea && <Aviso>Vuelve a conectarte para guardar.</Aviso>}
+        </form>
+      )}
+    </div>
+  );
 }

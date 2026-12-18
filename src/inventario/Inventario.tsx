@@ -16,7 +16,7 @@ export function Inventario() {
   const [verSinExistencia, setVerSinExistencia] = useState(false);
 
   const clave = ['inventario', proyecto.id];
-  useCambiosEnVivo(proyecto.id, ['saldos'], [clave]);
+  useCambiosEnVivo(proyecto.id, ['saldos', 'minimos_proyecto'], [clave]);
 
   const datos = useQuery({
     queryKey: clave,
@@ -83,8 +83,18 @@ export function Inventario() {
         </div>
       </div>
 
-      <div className="grid gap-3">
-        <input id="buscar-material" className="campo" placeholder="Buscar material o código…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+      {/* Fijo al bajar: en ventanilla se busca un material tras otro sin volver arriba. */}
+      <div className="sticky top-(--alto-encabezado,0px) z-10 -mx-4 grid gap-3 border-b border-linea/60 bg-fondo/95 px-4 py-2 backdrop-blur md:top-(--alto-franjas,0px)">
+        <div className="relative">
+          <input id="buscar-material" enterKeyHint="search" autoComplete="off" className="campo pr-11" placeholder="Buscar material o código…" aria-label="Buscar material o código"
+            value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+          {buscar && (
+            <button type="button" className="absolute inset-y-0 right-0 grid w-11 place-items-center text-tenue hover:text-tinta" aria-label="Limpiar búsqueda"
+              onClick={() => { setBuscar(''); document.getElementById('buscar-material')?.focus(); }}>
+              <span aria-hidden="true" className="text-lg leading-none">×</span>
+            </button>
+          )}
+        </div>
         <div className="fila-chips" role="group" aria-label="Filtros">
           <button className={`chip ${!categoria ? 'chip-activo' : ''}`} onClick={() => setCategoria(null)}>Todo</button>
           <button className={`chip ${soloBajoMinimo ? 'chip-activo' : ''}`} onClick={() => setSoloBajoMinimo((v) => !v)}>Bajo mínimo</button>

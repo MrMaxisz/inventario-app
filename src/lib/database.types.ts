@@ -649,6 +649,44 @@ isOneToOne: false
       referencedColumns: ["codigo"]
     }
                   ]
+                },"minimos_proyecto": {
+                  Row: {
+                    "actualizado_en": string,"actualizado_por": string | null,"id": string,"material_id": string,"proyecto_id": string,"stock_minimo": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"actualizado_por"?: string | null,"id"?: string,"material_id": string,"proyecto_id": string,"stock_minimo": number
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"actualizado_por"?: string | null,"id"?: string,"material_id"?: string,"proyecto_id"?: string,"stock_minimo"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "minimos_proyecto_actualizado_por_fkey"
+      columns: ["actualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "minimos_proyecto_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "minimos_proyecto_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "minimos_proyecto_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
                 },"movimiento_lineas": {
                   Row: {
                     "cantidad": number,"delta_base": number,"factor": number,"id": string,"material_id": string,"movimiento_id": string,"proyecto_id": string,"requisicion_linea_id": string | null,"unidad": string
@@ -1163,14 +1201,14 @@ isOneToOne: false
                   ]
                 },"requisicion_lineas": {
                   Row: {
-                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base": number | null,"factor": number,"frente_id": string | null,"id": string,"material_id": string,"notas": string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
+                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base": number | null,"cantidad_solicitada": number | null,"factor": number,"frente_id": string | null,"id": string,"material_id": string,"motivo_ajuste": string | null,"notas": string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base"?: number | null,"factor": number,"frente_id"?: string | null,"id"?: string,"material_id": string,"notas"?: string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
+                    "cantidad": number,"cantidad_base": number,"cantidad_comprada_base"?: number | null,"cantidad_solicitada"?: number | null,"factor": number,"frente_id"?: string | null,"id"?: string,"material_id": string,"motivo_ajuste"?: string | null,"notas"?: string | null,"proyecto_id": string,"requisicion_id": string,"unidad": string
                   }
                   Update: {
-                    "cantidad"?: number,"cantidad_base"?: number,"cantidad_comprada_base"?: number | null,"factor"?: number,"frente_id"?: string | null,"id"?: string,"material_id"?: string,"notas"?: string | null,"proyecto_id"?: string,"requisicion_id"?: string,"unidad"?: string
+                    "cantidad"?: number,"cantidad_base"?: number,"cantidad_comprada_base"?: number | null,"cantidad_solicitada"?: number | null,"factor"?: number,"frente_id"?: string | null,"id"?: string,"material_id"?: string,"motivo_ajuste"?: string | null,"notas"?: string | null,"proyecto_id"?: string,"requisicion_id"?: string,"unidad"?: string
                   }
                   Relationships: [
                     {
@@ -1205,6 +1243,62 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "requisicion_lineas_unidad_fkey"
+      columns: ["unidad"]
+isOneToOne: false
+      referencedRelation: "unidades"
+      referencedColumns: ["codigo"]
+    }
+                  ]
+                },"requisicion_lineas_quitadas": {
+                  Row: {
+                    "cantidad": number,"frente_id": string | null,"id": string,"material_id": string,"motivo": string,"notas": string | null,"proyecto_id": string,"quitada_en": string,"quitada_por": string | null,"requisicion_id": string,"unidad": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"frente_id"?: string | null,"id"?: string,"material_id": string,"motivo": string,"notas"?: string | null,"proyecto_id": string,"quitada_en"?: string,"quitada_por"?: string | null,"requisicion_id": string,"unidad": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"frente_id"?: string | null,"id"?: string,"material_id"?: string,"motivo"?: string,"notas"?: string | null,"proyecto_id"?: string,"quitada_en"?: string,"quitada_por"?: string | null,"requisicion_id"?: string,"unidad"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "requisicion_lineas_quitadas_frente_id_fkey"
+      columns: ["frente_id"]
+isOneToOne: false
+      referencedRelation: "frentes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisicion_lineas_quitadas_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisicion_lineas_quitadas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisicion_lineas_quitadas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    },{
+      foreignKeyName: "requisicion_lineas_quitadas_quitada_por_fkey"
+      columns: ["quitada_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisicion_lineas_quitadas_requisicion_id_fkey"
+      columns: ["requisicion_id"]
+isOneToOne: false
+      referencedRelation: "requisiciones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisicion_lineas_quitadas_unidad_fkey"
       columns: ["unidad"]
 isOneToOne: false
       referencedRelation: "unidades"
@@ -1624,7 +1718,7 @@ isOneToOne: false
                   ]
                 },"v_existencias": {
                   Row: {
-                    "actualizado_en": string,"bajo_minimo": boolean | null,"cantidad": number,"categoria": string,"codigo": string,"descripcion": string,"material_id": string,"proyecto_id": string,"stock_minimo": number,"unidad_base": string
+                    "actualizado_en": string,"bajo_minimo": boolean | null,"cantidad": number,"categoria": string,"codigo": string,"descripcion": string,"material_id": string,"minimo_catalogo": number,"minimo_propio": boolean | null,"proyecto_id": string,"stock_minimo": number | null,"unidad_base": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2007,7 +2101,7 @@ isOneToOne: false
 { Args: { "p_aceptar": boolean,"p_compra": string,"p_nota"?: string }; Returns: string
                            },
 "decidir_requisicion":
-{ Args: { "p_aprobar": boolean,"p_motivo"?: string,"p_requisicion": string }; Returns: undefined
+{ Args: { "p_ajustes"?: Json,"p_aprobar": boolean,"p_motivo"?: string,"p_requisicion": string }; Returns: undefined
                            },
 "descripciones_proveedor_oc":
 { Args: { "p_materiales": (string)[],"p_proveedor"?: string,"p_requisicion": string }; Returns: {
@@ -2044,6 +2138,9 @@ isOneToOne: false
               "activo": boolean,"asignado_usd": number,"comprometido_usd": number,"consumido_usd": number,"ejecutado_usd": number,"frente": string,"frente_id": string,"imprevistos_abiertos_usd": number,"lineas_estimadas": number,"lineas_sin_precio": number,"orden": number,"por_comprar_usd": number,"saldo_proyectado_usd": number,"tipo": string
             }[]
                            },
+"fijar_minimo_proyecto":
+{ Args: { "p_material": string,"p_minimo": number,"p_proyecto": string }; Returns: undefined
+                           },
 "frentes_completos":
 { Args: { "p_proyecto": string }; Returns: {
               "completo_desde": string,"frente": string,"frente_id": string,"total_lineas": number
@@ -2054,6 +2151,9 @@ isOneToOne: false
                            },
 "guardar_imprevisto":
 { Args: { "p_descripcion"?: string,"p_fecha"?: string,"p_frente"?: string,"p_id"?: string,"p_monto"?: number,"p_partida"?: string,"p_proyecto"?: string }; Returns: string
+                           },
+"indicadores_proyecto":
+{ Args: { "p_desde": string,"p_hasta": string,"p_proyecto": string }; Returns: Json
                            },
 "latido":
 { Args: Record<PropertyKey, never>; Returns: boolean

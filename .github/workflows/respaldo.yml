@@ -2,7 +2,8 @@
 #
 # Qué guarda: el esquema, los roles y todos los datos. Eso incluye los usuarios de
 # Auth (con sus contraseñas cifradas por Supabase) y la lista de archivos de Storage.
-# NO guarda las fotos de comprobantes: esas viven en Storage y van aparte.
+# Las fotos de comprobantes y los documentos del expediente van en un segundo archivo
+# cifrado (trabajo «archivos», scripts/respaldo-archivos.sh).
 #
 # Dónde: como artefacto de esta ejecución, cifrado con AES-256 (gpg). Se conserva
 # 90 días, o sea unas 13 copias semanales. Hay que verificar el máximo y el espacio
@@ -15,8 +16,12 @@
 #                    GitHub Actions sale por IPv4 (verificar en el panel).
 #   RESPALDO_CLAVE   frase larga (20 caracteres o más) para cifrar. Guárdala en tu
 #                    gestor de contraseñas: sin ella el respaldo no se puede abrir.
+#   STORAGE_S3_URL, STORAGE_S3_REGION, STORAGE_S3_KEY_ID, STORAGE_S3_SECRET
+#                    endpoint, región y clave S3 de Storage para las fotos y documentos
+#                    (Storage > S3 Configuration). Si faltan, ese trabajo solo avisa.
 #
-# Restaurar: docs/12-respaldos.md y scripts/restaurar-respaldo.sh.
+# Restaurar: docs/12-respaldos.md, scripts/restaurar-respaldo.sh y
+# scripts/restaurar-archivos.sh.
 name: Respaldo semanal de la base
 
 on:
@@ -115,6 +120,35 @@ jobs:
         with:
           name: ${{ env.ARCHIVO }}
           path: ${{ env.ARCHIVO }}
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
+
+  archivos:
+    name: Fotos y documentos
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Descargar, cifrar y verificar
+        env:
+          STORAGE_S3_URL: ${{ secrets.STORAGE_S3_URL }}
+          STORAGE_S3_REGION: ${{ secrets.STORAGE_S3_REGION }}
+          STORAGE_S3_KEY_ID: ${{ secrets.STORAGE_S3_KEY_ID }}
+          STORAGE_S3_SECRET: ${{ secrets.STORAGE_S3_SECRET }}
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: bash scripts/respaldo-archivos.sh
+
+      - name: Guardar el respaldo cifrado
+        if: env.ARCHIVO_STORAGE != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVO_STORAGE }}
+          path: ${{ env.ARCHIVO_STORAGE }}
           retention-days: 90
           compression-level: 0
           if-no-files-found: error

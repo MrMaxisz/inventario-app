@@ -113,6 +113,7 @@ export const TAREAS: Tarea[] = [
     pasos: [
       <>Abre <b>Requisiciones</b>: el número junto a la sección indica las que esperan tu decisión.</>,
       'Revisa lo que se pide y apruébala, o recházala con un motivo.',
+      <>Si solo hace falta una parte, toca <b>Aprobar con cambios</b>: baja cantidades o quita materiales y escribe el motivo. Quien pidió ve lo que se pidió y lo que aprobaste.</>,
       <>Cuando hagas el pedido, toca <b>Registrar orden de compra</b> y confirma el número de OC, el proveedor, las cantidades y los precios.</>,
     ],
   },

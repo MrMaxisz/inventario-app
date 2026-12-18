@@ -56,7 +56,10 @@ export function MisProyectos() {
             <h1 className="text-2xl font-bold">Mis proyectos</h1>
             <p className="text-tenue">Hola, {perfil?.nombre}. Elige un proyecto para ver su inventario.</p>
           </div>
-          {esAdmin && !creando && <button type="button" className="boton-principal" onClick={() => setCreando(true)}>＋ Proyecto</button>}
+          <div className="flex flex-wrap gap-2">
+            {cuenta('activo') > 1 && <Link to="/obras" className="boton">Ver todas las obras</Link>}
+            {esAdmin && !creando && <button type="button" className="boton-principal" onClick={() => setCreando(true)}>＋ Proyecto</button>}
+          </div>
         </div>
 
         {esAdmin && creando && <NuevoProyecto cerrar={() => setCreando(false)} />}
@@ -92,8 +95,9 @@ export function MisProyectos() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {visibles.map((p) => (
-              <li key={p.id}>
-                <Link to={`/p/${p.id}`} className="tarjeta grid gap-2 p-4 transition-colors hover:border-tinta">
+              <li key={p.id} className="grid">
+                {/* Todas las tarjetas de una fila miden lo mismo y el monto queda siempre abajo. */}
+                <Link to={`/p/${p.id}`} className="tarjeta flex h-full flex-col gap-2 p-4 transition-colors hover:border-tinta">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-mono text-xs text-tenue">{p.codigo}</p>
@@ -105,7 +109,7 @@ export function MisProyectos() {
                     Encargados de bodega: {textoBodega(encargadosBodega(p.bodega))}
                   </p>
                   {p.costos && (
-                    <p className="num flex items-center gap-1 text-sm">
+                    <p className="num mt-auto flex items-center gap-1 border-t border-linea pt-2 text-sm">
                       {p.estado === 'activo' ? 'En bodega' : 'Consumido'}{' '}
                       <b>{fmtUsd(p.estado === 'activo' ? p.costos.existencia_usd : p.costos.consumido_usd)}</b> <Llave />
                     </p>

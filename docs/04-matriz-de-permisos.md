@@ -41,6 +41,7 @@ Los frentes activos se pueden seleccionar según el permiso de cada flujo. El au
 | Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — | — |
 | Consultar niveles, frentes y su consumo en unidades base | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Crear, editar, activar y desactivar frentes del proyecto activo | ✅ | — | ✅ | — | ✅ | — | — | — |
+| Fijar el mínimo de existencia de un material en el proyecto activo (o volver al del catálogo) | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Ver y descargar documentos del expediente (activo o archivado) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Subir documentos a un proyecto activo | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
 | Quitar documentos de un proyecto activo | ✅ | Solo propios | ✅ | Solo propios | Solo propios | Solo propios | Solo propios | — |
@@ -123,6 +124,7 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 | Ver requisiciones y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Crear, editar en borrador y enviar | ✅ (solo las suyas) | — | ✅ (solo las suyas) | ✅ (solo las suyas) | ✅ (solo las suyas) | — | — | — |
 | Aprobar o rechazar | — | 🔑 aprobar req. | — | — | — | — | — | — |
+| Aprobar con cambios (bajar cantidades o quitar materiales, con motivo) | — | 🔑 aprobar req. | — | — | — | — | — | — |
 | Registrar la compra (OC, proveedor, cantidades, precios) | — | ✅ | — | — | — | — | — | — |
 | Ver precios negociados de una OC sin cotización | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Ver precios negociados de una OC con cotización | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | — | 🔑 ver costos | — |
@@ -163,8 +165,12 @@ Una herramienta prestada no cambia de estado ni se traslada hasta registrar la d
 |---|---|---|---|---|---|---|---|---|
 | Existencias, movimientos por fechas y consumo (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Costos por proyecto y consumo contra presupuesto | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Indicadores por área: cantidades, tiempos y porcentajes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Indicadores con montos e imprevistos | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Exportar a Excel | ✅ | 🔑 exportar | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Ver bitácora de auditoría | ✅ todo | — | ✅ su proyecto | — | — | — | — | — |
+
+En Indicadores, los de cotizaciones siguen las reglas de la pantalla de cotizaciones (no los ven bodeguero, residente ni técnico) y «Niveles sobre su monto» las del presupuesto por nivel (ver costos, sin bodeguero ni residente). Lo que alguien no puede ver no aparece. Los calcula `indicadores_proyecto()` con los datos que ya registra la app; no hay metas fijas.
 
 ### Ayuda, preguntas y sugerencias
 

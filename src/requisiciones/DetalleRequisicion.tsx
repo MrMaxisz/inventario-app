@@ -69,7 +69,10 @@ export function DetalleRequisicion() {
             decisor:perfiles!requisiciones_decidido_por_fkey(nombre),
             comprador:perfiles!requisiciones_comprada_por_fkey(nombre),
             proveedor:proveedores(nombre),
-            lineas:requisicion_lineas(id, cantidad, unidad, factor, cantidad_base, cantidad_comprada_base, notas,
+            quitadas:requisicion_lineas_quitadas(id, cantidad, unidad, motivo, quitada_en,
+              material:materiales(codigo, descripcion),
+              quitador:perfiles!requisicion_lineas_quitadas_quitada_por_fkey(nombre)),
+            lineas:requisicion_lineas(id, cantidad, unidad, factor, cantidad_base, cantidad_comprada_base, notas, cantidad_solicitada, motivo_ajuste,
               material:materiales(id, codigo, descripcion, unidad_base),
               frente:frentes(nombre),
               precio:requisicion_precios(precio_unitario_base),
@@ -92,6 +95,9 @@ export function DetalleRequisicion() {
 
   const [motivo, setMotivo] = useState('');
   const [rechazando, setRechazando] = useState(false);
+  // Aprobación con cambios: cantidad aprobada por línea (texto del campo).
+  const [ajustando, setAjustando] = useState(false);
+  const [aprobado, setAprobado] = useState<Record<string, string>>({});
   const [borrando, setBorrando] = useState(false);
   const [comprando, setComprando] = useState(false);
   const [numeroOc, setNumeroOc] = useState('');
@@ -182,6 +188,35 @@ export function DetalleRequisicion() {
       () => { setMotivo(''); setRechazando(false); });
   }
 
+  function abrirAjuste() {
+    setAjustando(true);
+    setRechazando(false);
+    setError(null);
+    setAprobado(Object.fromEntries(lineas.map((l) => [l.id, String(l.cantidad)])));
+    requestAnimationFrame(() => document.getElementById('orden-compra')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  // Solo se mandan las líneas que cambian.
+  const cambiosAprobacion = lineas.flatMap((l) => {
+    const n = leerNumero(aprobado[l.id] ?? '');
+    return n != null && n !== l.cantidad ? [{ linea_id: l.id, cantidad: n }] : [];
+  });
+  const errorAjuste = !ajustando ? null
+    : lineas.some((l) => { const n = leerNumero(aprobado[l.id] ?? ''); return n == null || n < 0; }) ? 'Escribe cantidades de 0 en adelante.'
+    : lineas.some((l) => (leerNumero(aprobado[l.id] ?? '') ?? 0) > l.cantidad) ? 'Solo puedes aprobar lo pedido o menos. Si hace falta más, se pide en una requisición nueva.'
+    : lineas.every((l) => leerNumero(aprobado[l.id] ?? '') === 0) ? 'No queda ningún material. Si no apruebas nada, rechaza la requisición.'
+    : cambiosAprobacion.length === 0 ? 'No cambiaste ninguna cantidad. Usa «Aprobar» si todo está bien.'
+    : !motivo.trim() ? 'Explica por qué apruebas menos de lo pedido.'
+    : null;
+
+  function aprobarConCambios() {
+    setIntento(true);
+    if (errorAjuste) return;
+    void ejecutar('aprobar', () => supabase.rpc('decidir_requisicion', {
+      p_requisicion: r.id, p_aprobar: true, p_motivo: motivo.trim(), p_ajustes: cambiosAprobacion,
+    }), () => { setMotivo(''); setAjustando(false); setIntento(false); });
+  }
+
   function borrar() {
     void ejecutar('borrar', async () => {
       const { data, error: e } = await supabase.from('requisiciones').delete().eq('id', r.id).select('id');
@@ -262,7 +297,23 @@ export function DetalleRequisicion() {
       </>
     ) : <p className="text-sm text-tenue">Borrador de {r.autor?.nombre}. Todavía no se ha enviado.</p>;
   } else if (r.estado === 'enviada') {
-    acciones = puedeDecidirRequisicion(proyecto) ? (
+    acciones = puedeDecidirRequisicion(proyecto) ? (ajustando ? (
+      <>
+        <p className="text-sm text-tenue">Baja las cantidades o quita materiales en la lista. Lo que no cambies se aprueba como se pidió.</p>
+        <label className="grid gap-1">
+          <span className="etiqueta">Motivo de los cambios</span>
+          <textarea className="campo min-h-16" value={motivo} disabled={!!enviando} onChange={(e) => setMotivo(e.target.value)}
+            placeholder="Ej.: hay existencia en bodega para una parte." />
+        </label>
+        {intento && errorAjuste && <Aviso tipo="error">{errorAjuste}</Aviso>}
+        <div className="flex flex-wrap gap-2">
+          <button className="boton-principal" disabled={!!enviando || !enLinea} onClick={aprobarConCambios}>
+            {enviando === 'aprobar' ? 'Guardando…' : 'Aprobar con estos cambios'}
+          </button>
+          <button className="boton" disabled={!!enviando} onClick={() => { setAjustando(false); setIntento(false); setError(null); }}>Cancelar</button>
+        </div>
+      </>
+    ) : (
       <>
         <p className="text-sm text-tenue">Revisa lo que se pide. Si la apruebas, después registras la orden de compra.</p>
         {rechazando && (
@@ -275,6 +326,7 @@ export function DetalleRequisicion() {
         {!rechazando ? (
           <div className="flex flex-wrap gap-2">
             <button className="boton-principal" disabled={!!enviando || !enLinea} onClick={() => decidir(true)}>{enviando === 'aprobar' ? 'Guardando…' : 'Aprobar'}</button>
+            <button className="boton" disabled={!!enviando} onClick={abrirAjuste}>Aprobar con cambios…</button>
             <button className="boton border-error text-error" disabled={!!enviando} onClick={() => setRechazando(true)}>Rechazar…</button>
           </div>
         ) : (
@@ -286,7 +338,7 @@ export function DetalleRequisicion() {
           </div>
         )}
       </>
-    ) : <p className="text-sm text-tenue">Esperando que Compras la apruebe o la rechace.</p>;
+    )) : <p className="text-sm text-tenue">Esperando que Compras la apruebe o la rechace.</p>;
   } else if (r.estado === 'aprobada') {
     acciones = puedeComprarRequisicion(proyecto) ? (
       comprando
@@ -347,7 +399,7 @@ export function DetalleRequisicion() {
 
           <section id="orden-compra" className="grid scroll-mt-20 gap-2">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-semibold">{comprando ? 'Orden de compra' : 'Materiales'}</h2>
+              <h2 className="font-semibold">{comprando ? 'Orden de compra' : ajustando && r.estado === 'enviada' ? 'Qué se aprueba' : 'Materiales'}</h2>
               <span className="text-sm text-tenue">{lineas.length} {lineas.length === 1 ? 'material' : 'materiales'}</span>
             </div>
 
@@ -412,6 +464,36 @@ export function DetalleRequisicion() {
                   </div>
                 </div>
               </div>
+            ) : ajustando && r.estado === 'enviada' ? (
+              <ul className="grid gap-2">
+                {lineas.map((l) => {
+                  const texto = aprobado[l.id] ?? '';
+                  const n = leerNumero(texto);
+                  const malo = n == null || n < 0 || n > l.cantidad;
+                  return (
+                    <li key={l.id} className="tarjeta grid gap-2 p-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold leading-tight">{l.material?.descripcion}</p>
+                        <p className="text-xs text-tenue"><span className="font-mono">{l.material?.codigo}</span> · se pidieron {fmtCantidad(l.cantidad, l.unidad)}</p>
+                        {l.frente && <p className="text-xs text-tenue">Frente: {l.frente.nombre}</p>}
+                      </div>
+                      <div className="flex flex-wrap items-end gap-2">
+                        <label className="grid gap-1">
+                          <span className="text-xs text-tenue">Se aprueba ({l.unidad})</span>
+                          <input className={`campo num w-36 font-mono ${intento && malo ? 'border-error' : ''}`} inputMode="decimal" value={texto}
+                            disabled={!!enviando} onChange={(e) => setAprobado((x) => ({ ...x, [l.id]: e.target.value }))} />
+                        </label>
+                        {n !== 0
+                          ? <button type="button" className="boton" disabled={!!enviando} onClick={() => setAprobado((x) => ({ ...x, [l.id]: '0' }))}>Quitar</button>
+                          : <button type="button" className="boton" disabled={!!enviando} onClick={() => setAprobado((x) => ({ ...x, [l.id]: String(l.cantidad) }))}>Volver a incluir</button>}
+                      </div>
+                      {n === 0 && <p className="text-xs text-alerta">Se quita de la requisición.</p>}
+                      {n != null && n > 0 && n < l.cantidad && <p className="text-xs text-alerta">Se aprueba menos de lo pedido.</p>}
+                      {n != null && n > l.cantidad && <p className="text-xs text-error">No puede ser más de lo pedido.</p>}
+                    </li>
+                  );
+                })}
+              </ul>
             ) : lineas.length === 0 ? (
               <Vacio titulo="Sin materiales">Edita el borrador para agregar lo que se necesita.</Vacio>
             ) : (
@@ -438,6 +520,12 @@ export function DetalleRequisicion() {
                           </span>
                         )}
                       </div>
+                      {l.cantidad_solicitada != null && (
+                        <p className="text-xs text-alerta">
+                          Se pidieron {fmtCantidad(Number(l.cantidad_solicitada), l.unidad)}; Compras aprobó {fmtCantidad(l.cantidad, l.unidad)}.
+                          {l.motivo_ajuste && <span className="text-tenue"> Motivo: {l.motivo_ajuste}</span>}
+                        </p>
+                      )}
                       {l.precio != null && (
                         <p className="num text-right text-xs text-tenue"><Llave /> {fmtCostoUnitario(l.precio)} por {l.unidad} · {fmtUsd(l.subtotal)}</p>
                       )}
@@ -446,6 +534,22 @@ export function DetalleRequisicion() {
                 </ul>
                 {totalOc != null && <p className="num text-right text-sm"><Llave /> Total de la OC <b>{fmtUsd(totalOc)}</b></p>}
               </>
+            )}
+            {!comprando && !ajustando && r.quitadas.length > 0 && (
+              <div className="grid gap-1.5 pt-2">
+                <h3 className="text-sm font-semibold">Quitados al aprobar</h3>
+                <ul className="tarjeta divide-y divide-linea">
+                  {r.quitadas.map((q) => (
+                    <li key={q.id} className="grid gap-0.5 px-3 py-2 text-sm">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="min-w-0 text-tenue line-through">{q.material?.descripcion}</span>
+                        <span className="num shrink-0 font-mono text-tenue">{fmtCantidad(Number(q.cantidad), q.unidad)}</span>
+                      </div>
+                      <span className="text-xs text-tenue"><span className="font-mono">{q.material?.codigo}</span> · {q.quitador?.nombre} · {q.motivo}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </section>
         </div>

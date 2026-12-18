@@ -134,7 +134,7 @@ stateDiagram-v2
 |---|---|---|
 | Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades, unidad y frente opcional por línea. |
 | Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
-| Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
+| Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin). Puede **aprobar con cambios**: bajar la cantidad de una línea o quitarla, nunca subirla, y debe quedar al menos un material | Quién y cuándo. Si rechaza, el motivo. Si aprueba con cambios: lo pedido, lo aprobado y el motivo de cada línea; lo quitado queda aparte. |
 | Cotizar y elegir | Compras | Una oferta por proveedor, con precios en la unidad solicitada y sus condiciones. Guarda quién elige, cuándo y el motivo cuando corresponde. |
 | Comprar | Compras | Número de OC, proveedor, cantidades y precios definitivos. Vincula la cotización elegida si existe y actualiza el historial de precios por material y proveedor. |
 | Recibir | Bodeguero o residente, con una entrada ligada a la requisición | El estado pasa solo a «recibida» cuando no falta nada. |
@@ -248,3 +248,13 @@ flowchart TD
 ## Aviso de material recibido
 
 Un frente activo muestra **Material completo** si tiene al menos una línea comprada y todas sus líneas aprobadas o compradas quedaron sin pendiente de recibir. La regla es provisional. Una requisición nueva aprobada con pendiente retira el aviso. En Inicio, residente, gerente, bodega y Compras ven los frentes completos cuya última entrada fue en los últimos 14 días.
+
+## Todas las obras (18/12/2026)
+
+Desde **Mis proyectos → Ver todas las obras** (aparece con dos o más obras activas). Una sola pantalla con:
+
+- **¿Dónde hay?**: busca un material y muestra cuánto hay en cada obra, con el aviso de bajo mínimo. Sirve para pedir un traslado antes de comprar.
+- **Resumen por obra**: materiales bajo mínimo, requisiciones por aprobar y compras urgentes pendientes; con «ver costos», también en bodega, consumido, presupuesto y % consumido, con total.
+- **Indicadores de los últimos 30 días** por obra (tiempo de aprobación, entregas a tiempo, recepciones sin diferencias, herramientas devueltas a tiempo).
+
+No hay permisos nuevos: cada dato sale con las mismas reglas de la base, así que cada persona ve solo sus obras y los montos solo donde tiene «ver costos».
