@@ -54,7 +54,7 @@ function VistaMaterial({ material }: { material: Material }) {
         <Dato etiqueta="Categoría">{material.categoria}</Dato>
         <Dato etiqueta="Unidad base">{material.unidad_base}</Dato>
         <Dato etiqueta="Especificación">{material.especificacion ?? '—'}</Dato>
-        <Dato etiqueta="Existencia mínima">{fmtCantidad(Number(material.stock_minimo), material.unidad_base)}</Dato>
+        <Dato etiqueta="Existencia mínima por defecto">{fmtCantidad(Number(material.stock_minimo), material.unidad_base)}</Dato>
         <Dato etiqueta="Presentaciones de compra">
           {material.alternas.length ? material.alternas.map((a) => `1 ${a.unidad} = ${fmtCantidad(a.factor, material.unidad_base)}`).join(' · ') : '—'}
         </Dato>
@@ -220,9 +220,9 @@ function FormMaterial({ material, existentes }: { material?: Material; existente
           <span className="text-xs text-tenue">En esta unidad se cuenta la existencia. {nuevo ? '' : 'Solo se puede cambiar si el material todavía no tiene movimientos.'}</span>
         </label>
         <label className="grid gap-1">
-          <span className="etiqueta">Existencia mínima{unidadBase && ` (en ${unidadBase})`}</span>
+          <span className="etiqueta">Existencia mínima por defecto{unidadBase && ` (en ${unidadBase})`}</span>
           <input id="material-minimo" className="campo" inputMode="decimal" autoComplete="off" value={minimo} onChange={(e) => setMinimo(e.target.value)} />
-          <span className="text-xs text-tenue">Debajo de esta cantidad el material sale como «Bajo mínimo». 0 = sin aviso.</span>
+          <span className="text-xs text-tenue">Debajo de esta cantidad el material sale como «Bajo mínimo». 0 = sin aviso. Cada proyecto puede fijar el suyo desde Inventario.</span>
         </label>
       </div>
 

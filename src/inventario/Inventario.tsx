@@ -16,7 +16,7 @@ export function Inventario() {
   const [verSinExistencia, setVerSinExistencia] = useState(false);
 
   const clave = ['inventario', proyecto.id];
-  useCambiosEnVivo(proyecto.id, ['saldos'], [clave]);
+  useCambiosEnVivo(proyecto.id, ['saldos', 'minimos_proyecto'], [clave]);
 
   const datos = useQuery({
     queryKey: clave,

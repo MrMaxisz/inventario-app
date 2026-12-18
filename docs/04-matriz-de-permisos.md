@@ -41,6 +41,7 @@ Los frentes activos se pueden seleccionar según el permiso de cada flujo. El au
 | Asignar personas, roles y permisos | ✅ | — | — | — | — | — | — | — |
 | Consultar niveles, frentes y su consumo en unidades base | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Crear, editar, activar y desactivar frentes del proyecto activo | ✅ | — | ✅ | — | ✅ | — | — | — |
+| Fijar el mínimo de existencia de un material en el proyecto activo (o volver al del catálogo) | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Ver y descargar documentos del expediente (activo o archivado) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Subir documentos a un proyecto activo | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
 | Quitar documentos de un proyecto activo | ✅ | Solo propios | ✅ | Solo propios | Solo propios | Solo propios | Solo propios | — |
