@@ -96,6 +96,15 @@ npm run dev            # abre http://localhost:5173
    ```
    No hay que copiar ninguna clave: Supabase le da a cada función `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` como variables del servidor (verificado el 02/12/2026 con `npx supabase secrets list`). La clave `service_role` nunca sale de ahí. La función primero pregunta a la base, con el token de quien llama, si es administrador (`soy_admin`, que respeta la regla de 2FA), y solo entonces usa esa clave.
 
+7. **Solo en la demo: acceso de invitado.** El botón «Entrar como invitado (solo lectura)» usa la Edge Function `entrar-invitado`, que crea un usuario temporal de solo lectura (se borra a las 24 horas, máximo 30 nuevos por hora):
+   ```bash
+   npx supabase functions deploy entrar-invitado --no-verify-jwt
+   npx supabase secrets set INVITADO_HABILITADO=true
+   ```
+   Y en `.env.nube.local`: `VITE_DEMO=true` (muestra el aviso de datos ficticios y el botón). **En producción no hagas este paso**: sin el secreto, la función responde que el acceso de invitado no está habilitado. No se usa el ingreso anónimo de Supabase porque exige abrir el registro público.
+
+> **Administradores y 2FA:** desde el 10/12/2026 la verificación en dos pasos es obligatoria para administrar. Un admin sin ella ve primero la pantalla para activarla. Si un admin pierde el celular, otro admin (o quien tenga acceso al panel) le quita el factor en *Authentication → Users* y el admin la vuelve a activar al entrar.
+
 > **Primer administrador real (producción):** invita a la persona desde *Authentication → Users → Invite*. Luego, en *SQL Editor*, ejecuta `update perfiles set es_admin = true where correo = '<su correo>';`. Desde ahí, el admin invita a los demás desde la app.
 
 ---
@@ -110,7 +119,7 @@ npm run dev            # abre http://localhost:5173
 npm run publicar
 ```
 
-Compila con `.env.nube.local` (URL y clave pública del proyecto en la nube; no se sube al repo) y sube `dist` con Wrangler. Necesita `npx wrangler@4 login` una vez. Los teléfonos verán «Hay una versión nueva de la app». Un push a GitHub **no** publica solo.
+Compila con `.env.nube.local` (URL y clave pública del proyecto en la nube; no se sube al repo) y sube `dist` con Wrangler al proyecto de Pages de `PAGES_PROYECTO` (si falta, al de la demo). Para pasar a las cuentas de la empresa, ver `14-cuentas-empresa.md`. Necesita `npx wrangler@4 login` una vez. Los teléfonos verán «Hay una versión nueva de la app». Un push a GitHub **no** publica solo.
 
 **Cómo se hizo** (por si hay que repetirlo en otra cuenta):
 
@@ -162,5 +171,8 @@ Dos cosas a verificar cuando exista el repositorio: el plazo de inactividad tras
 
 ## 6. Pendiente de módulos siguientes
 
-- **Respaldo semanal con `pg_dump`** a un repositorio privado: Fase 2, antes de datos reales.
-- **Correos de Auth en español** (invitación y restablecer contraseña): hoy salen con el texto de Supabase, en inglés. Se cambian en *Authentication → Emails* junto con el SMTP de la empresa (Fase 2).
+- **Verificación en dos pasos en la nube:** en *Authentication → Multi-Factor*, confirmar que la app autenticadora (TOTP) esté habilitada para inscribir y verificar (verificar en el panel; en local está activa en `supabase/config.toml`). Opcional: activar que cambiar la contraseña exija la actual o una sesión reciente, si el panel lo ofrece (verificar).
+- **Celular perdido de alguien con 2FA:** el administrador quita el factor en *Authentication → Users → (persona) → Multi-Factor* del panel de Supabase. La app no lo hace porque necesitaría la clave de servicio.
+
+- **Respaldo semanal:** listo en `.github/workflows/respaldo.yml`. Falta crear los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE` y correrlo una vez a mano. Pasos completos y restauración en `12-respaldos.md`.
+- **Correos de Auth en español:** listos en `supabase/templates/` y en `config.toml`. En la nube **no se pueden aplicar hasta configurar el SMTP de la empresa**: el plan gratuito no permite plantillas propias con el correo incluido (confirmado el 05/12/2026). Después se aplican con `npx supabase config push`, respondiendo `y` solo a Auth. Todo está en `13-correos.md`.

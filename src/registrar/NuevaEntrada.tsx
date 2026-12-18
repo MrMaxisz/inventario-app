@@ -8,6 +8,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
+import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Vacio } from '../ui/Estados';
 import { LineasMaterial, cantidadBase, leerNumero, type Linea } from './LineasMaterial';
@@ -15,6 +16,8 @@ import { SelectorMaterial } from './SelectorMaterial';
 import { SelectorProveedor } from './SelectorProveedor';
 import { CampoFoto, type FotoLista } from './CampoFoto';
 import { numeroRequisicion } from '../requisiciones/comun';
+import { clavePorRecoger, useDescripcionesProveedor } from '../recepcion/api';
+import { TIPOS_DIFERENCIA, type TipoDiferencia } from '../recepcion/diferencias';
 
 const DOCUMENTOS: { valor: Enums['tipo_documento']; nombre: string }[] = [
   { valor: 'ccf', nombre: 'CCF' },
@@ -31,6 +34,7 @@ type LineaReq = {
   unidad: string;
   factor: number;
   pendienteBase: number;
+  frente: string | null;
 };
 
 type RequisicionComprada = {
@@ -47,15 +51,16 @@ let contador = 0;
 const nuevaClave = () => `l${++contador}`;
 
 /** Requisiciones compradas del proyecto con lo que falta recibir de cada línea. */
-function useRequisicionesCompradas(proyectoId: string) {
+function useRequisicionesCompradas(proyectoId: string, habilitado: boolean) {
   return useQuery({
     queryKey: ['requisiciones', proyectoId, 'compradas'],
+    enabled: habilitado,
     queryFn: async (): Promise<RequisicionComprada[]> => {
       const { data, error } = await supabase
         .from('requisiciones')
         .select(`id, numero, titulo, numero_oc, proveedor_id, proveedor:proveedores(nombre),
           lineas:requisicion_lineas(id, material_id, cantidad, unidad, factor, cantidad_base, cantidad_comprada_base,
-            recibido:movimiento_lineas(delta_base))`)
+            frente:frentes(nombre), recibido:movimiento_lineas(delta_base))`)
         .eq('proyecto_id', proyectoId)
         .eq('estado', 'comprada')
         .order('numero', { ascending: false });
@@ -77,6 +82,7 @@ function useRequisicionesCompradas(proyectoId: string) {
             unidad: l.unidad,
             factor: Number(l.factor),
             pendienteBase: Math.round((pedido - recibido) * 10_000) / 10_000,
+            frente: l.frente?.nombre ?? null,
           };
         }),
       }));
@@ -89,12 +95,13 @@ export function NuevaEntrada() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const enLinea = useEnLinea();
+  const envio = useClaveEnvio();
   const [params] = useSearchParams();
 
   const materiales = useMateriales();
   const existencias = useExistencias(proyecto.id);
-  const requisiciones = useRequisicionesCompradas(proyecto.id);
-  useCambiosEnVivo(proyecto.id, ['saldos', 'requisiciones'], [['inventario', proyecto.id], ['requisiciones', proyecto.id]]);
+  const requisiciones = useRequisicionesCompradas(proyecto.id, proyecto.permisos.bodega);
+  useCambiosEnVivo(proyecto.permisos.bodega ? proyecto.id : undefined, ['saldos', 'requisiciones', 'movimientos'], [['inventario', proyecto.id], ['requisiciones', proyecto.id]]);
 
   const [requisicionId, setRequisicionId] = useState('');
   const [proveedorId, setProveedorId] = useState('');
@@ -118,7 +125,7 @@ export function NuevaEntrada() {
     setRequisicionId(id);
     const req = requisiciones.data?.find((r) => r.id === id);
     if (!req) {
-      setLineas((ls) => ls.map(({ reqLinea: _omit, ...l }) => l));
+      setLineas((ls) => ls.map((l) => ({ ...l, reqLinea: undefined, diferencia: undefined })));
       return;
     }
     if (req.proveedor_id) setProveedorId(req.proveedor_id);
@@ -130,7 +137,7 @@ export function NuevaEntrada() {
         cantidad: String(Math.round((l.pendienteBase / l.factor) * 10_000) / 10_000),
         unidad: l.unidad,
         costo: '',
-        reqLinea: { id: l.id, pendienteBase: l.pendienteBase },
+        reqLinea: { id: l.id },
       }));
     setLineas(deOC);
   }
@@ -146,7 +153,7 @@ export function NuevaEntrada() {
 
   function agregarMaterial(m: MaterialCatalogo) {
     // Si el material está en la OC y aún no se agregó, se liga a su línea.
-    const deOC = requisicion?.lineas.find((l) => l.material_id === m.id && l.pendienteBase > 0);
+    const deOC = pendientesDeAgregar.find((l) => l.material_id === m.id);
     setLineas((ls) => [
       ...ls,
       {
@@ -155,24 +162,36 @@ export function NuevaEntrada() {
         cantidad: '',
         unidad: deOC?.unidad ?? m.unidades[m.unidades.length > 1 ? 1 : 0]!.unidad,
         costo: '',
-        reqLinea: deOC ? { id: deOC.id, pendienteBase: deOC.pendienteBase } : undefined,
+        reqLinea: deOC ? { id: deOC.id } : undefined,
       },
     ]);
   }
 
-  /** true si la línea no coincide con lo pendiente de la OC (o no venía en ella). */
-  function difiere(l: Linea): boolean {
-    if (!requisicion) return false;
-    if (!l.reqLinea) return true;
+  const lineasReq = new Map(requisicion?.lineas.map((l) => [l.id, l]) ?? []);
+  const idsMateriales = [...new Set(lineas.map((l) => l.material.id))].sort();
+  const nombresProveedor = useDescripcionesProveedor(requisicion?.id ?? '', proveedorId, idsMateriales, proyecto.permisos.bodega);
+
+  function sugerirDiferencia(l: Linea): TipoDiferencia | undefined {
+    if (!requisicion) return;
+    if (!l.reqLinea) return 'material_distinto';
     const base = cantidadBase(l);
-    return base != null && base !== l.reqLinea.pendienteBase;
+    const pendiente = Math.max(lineasReq.get(l.reqLinea.id)?.pendienteBase ?? 0, 0);
+    if (base == null || base === pendiente) return;
+    return base < pendiente ? 'faltante' : 'sobrante';
   }
 
-  const lineasReq = new Map(requisicion?.lineas.map((l) => [l.id, l]) ?? []);
-  const hayDiferencias = !!requisicion && lineas.some(difiere);
+  function cambiarDiferencia(l: Linea, cambio: Linea['diferencia']) {
+    setLineas((actuales) => actuales.map((actual) => actual.clave === l.clave ? { ...actual, diferencia: cambio } : actual));
+  }
+  const asignadas = new Set(lineas.map((l) => l.reqLinea?.id));
+  const pendientesDeAgregar = requisicion?.lineas.filter((l) => l.pendienteBase > 0 && !asignadas.has(l.id)) ?? [];
+  const excluir = new Set(lineas.map((l) => l.material.id));
+  pendientesDeAgregar.forEach((l) => excluir.delete(l.material_id));
+  const totalDiferencias = requisicion ? lineas.filter((l) => l.diferencia || sugerirDiferencia(l)).length : 0;
   const necesitaNumero = !requisicion?.numero_oc;
 
   const faltantes: string[] = [];
+  if (requisicionId && !requisicion) faltantes.push('una requisición que siga comprada');
   if (!proveedorId) faltantes.push('el proveedor');
   if (necesitaNumero && !docNumero.trim()) faltantes.push('el número de documento');
   if (lineas.length === 0) faltantes.push('al menos un material');
@@ -209,15 +228,22 @@ export function NuevaEntrada() {
           unidad: l.unidad,
           ...(proyecto.permisos.verCostos && l.costo.trim() ? { costo_unitario: leerNumero(l.costo) } : {}),
           ...(l.reqLinea ? { requisicion_linea_id: l.reqLinea.id } : {}),
+          ...(requisicion && l.diferencia ? {
+            diferencia_tipo: l.diferencia.tipo ?? sugerirDiferencia(l) ?? 'otro',
+            descripcion_hoja: l.diferencia.descripcionHoja?.trim(),
+            diferencia_nota: l.diferencia.nota?.trim(),
+          } : {}),
         })),
         ...(requisicion ? { p_requisicion: requisicion.id } : {}),
         ...(notas.trim() ? { p_notas: notas.trim() } : {}),
-      });
+      }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
       if (errorRpc) throw errorRpc;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
         queryClient.invalidateQueries({ queryKey: ['movimientos', proyecto.id] }),
         queryClient.invalidateQueries({ queryKey: ['requisiciones', proyecto.id] }),
+        queryClient.invalidateQueries({ queryKey: clavePorRecoger(proyecto.id) }),
+        queryClient.invalidateQueries({ queryKey: ['inicio', proyecto.id] }),
       ]);
       navigate(`/p/${proyecto.id}/movimientos/${movimientoId}`, { state: { recien: true } });
     } catch (err) {
@@ -300,25 +326,61 @@ export function NuevaEntrada() {
               deshabilitado={ocupado}
               info={(l) => {
                 const rl = l.reqLinea ? lineasReq.get(l.reqLinea.id) : null;
-                if (rl) return <>pendiente <b className="num text-tinta">{fmtCantidad(Math.round((rl.pendienteBase / rl.factor) * 10_000) / 10_000, rl.unidad)}</b></>;
+                const descripcion = nombresProveedor.data?.get(l.material.id);
                 const hay = existencias.data?.get(l.material.id);
-                return hay != null ? <>hay {fmtCantidad(hay, l.material.unidad_base)}</> : null;
+                return <>
+                  {descripcion && <span className="block">El proveedor lo llama: {descripcion}</span>}
+                  {rl ? <>
+                    {rl.frente && <span className="block">Frente: {rl.frente}</span>}
+                    Pendiente <b className="num text-tinta">{fmtCantidad(Math.max(rl.pendienteBase, 0) / rl.factor, rl.unidad, true)}</b>
+                  </> : hay != null && <>Hay {fmtCantidad(hay, l.material.unidad_base)}</>}
+                </>;
               }}
               ayudaCosto={(l) => (l.reqLinea ? 'Vacío = precio de la OC' : 'Vacío = costo estimado; Compras lo completa')}
-              aviso={(l) =>
-                difiere(l) ? (
-                  <Aviso tipo="alerta">
-                    {l.reqLinea ? 'No coincide con lo pendiente de la OC: la entrada quedará para revisión del gerente.' : 'Este material no venía en la OC: la entrada quedará para revisión del gerente.'}
-                  </Aviso>
-                ) : null
-              }
+              aviso={(l) => {
+                if (!requisicion) return null;
+                const sugerido = sugerirDiferencia(l);
+                const detalle = l.diferencia;
+                if (!sugerido && !detalle) return (
+                  <button type="button" className="boton justify-self-start" disabled={ocupado}
+                    onClick={() => cambiarDiferencia(l, {})}>Hay una diferencia</button>
+                );
+                return (
+                  <fieldset className="grid gap-2 rounded-md border border-linea p-3" disabled={ocupado}>
+                    <legend className="px-1 text-sm font-semibold">Diferencia con la OC</legend>
+                    <label className="grid gap-1">
+                      <span className="etiqueta">Tipo de diferencia</span>
+                      <select className="campo" value={detalle?.tipo ?? sugerido ?? 'otro'}
+                        onChange={(e) => cambiarDiferencia(l, { ...detalle, tipo: e.target.value as TipoDiferencia })}>
+                        {Object.entries(TIPOS_DIFERENCIA).map(([tipo, nombre]) => <option key={tipo} value={tipo}>{nombre}</option>)}
+                      </select>
+                    </label>
+                    <label className="grid gap-1">
+                      <span className="etiqueta">Cómo viene en la hoja del proveedor (opcional)</span>
+                      <input className="campo" value={detalle?.descripcionHoja ?? ''}
+                        onChange={(e) => cambiarDiferencia(l, { ...detalle, descripcionHoja: e.target.value })} />
+                    </label>
+                    <label className="grid gap-1">
+                      <span className="etiqueta">Nota (opcional)</span>
+                      <textarea className="campo" value={detalle?.nota ?? ''}
+                        onChange={(e) => cambiarDiferencia(l, { ...detalle, nota: e.target.value })} />
+                    </label>
+                    {detalle && !sugerido && <button type="button" className="boton justify-self-start"
+                      onClick={() => cambiarDiferencia(l, undefined)}>Quitar diferencia</button>}
+                  </fieldset>
+                );
+              }}
             />
+            {nombresProveedor.isError && <p className="text-sm text-tenue">
+              No se pudieron consultar los nombres del proveedor.{' '}
+              <button type="button" className="underline" onClick={() => void nombresProveedor.refetch()}>Reintentar</button>
+            </p>}
             <SelectorMaterial
               materiales={materiales.data!}
-              excluir={new Set(lineas.map((l) => l.material.id))}
+              excluir={excluir}
               existencias={existencias.data}
               alElegir={agregarMaterial}
-              etiqueta={requisicion ? 'Agregar material fuera de la OC' : 'Agregar material'}
+              etiqueta={requisicion && pendientesDeAgregar.length === 0 ? 'Agregar material fuera de la OC' : 'Agregar material'}
             />
           </section>
 
@@ -330,7 +392,9 @@ export function NuevaEntrada() {
 
         <aside className="grid content-start gap-3 xl:sticky xl:top-4">
           <CampoFoto etiqueta="Foto del comprobante (obligatoria)" foto={foto} cambiar={setFoto} deshabilitado={ocupado} />
-          {hayDiferencias && <Aviso tipo="alerta">Hay diferencias con la orden de compra. Puedes guardar: el gerente verá la entrada como «por revisar».</Aviso>}
+          {totalDiferencias > 0 && <Aviso tipo="alerta">
+            {totalDiferencias} {totalDiferencias === 1 ? 'línea con diferencia' : 'líneas con diferencia'}: se avisará al gerente y a Compras para revisarlas.
+          </Aviso>}
           {intento && faltantes.length > 0 && <Aviso tipo="error">Falta: {faltantes.join(', ')}.</Aviso>}
           {error && <Aviso tipo="error">{error}</Aviso>}
           {!enLinea && <Aviso tipo="error">Sin conexión. Cuando vuelva el internet podrás guardar; no se guarda nada en el teléfono.</Aviso>}

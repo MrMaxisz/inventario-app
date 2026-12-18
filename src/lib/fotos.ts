@@ -56,9 +56,10 @@ export async function comprimirFoto(archivo: File): Promise<Blob> {
   throw new Error('La foto es demasiado pesada. Toma otra con menos detalle.');
 }
 
-/** Sube la foto a <proyecto>/<año>/<uuid>.jpg y devuelve la ruta para la base. */
-export async function subirComprobante(proyectoId: string, foto: Blob): Promise<string> {
-  const ruta = `${proyectoId}/${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;
+/** Sube la foto al bucket privado, en la carpeta del proyecto. */
+export async function subirComprobante(proyectoId: string, foto: Blob, carpeta?: 'recolecciones'): Promise<string> {
+  const prefijo = carpeta ? `${proyectoId}/${carpeta}` : proyectoId;
+  const ruta = `${prefijo}/${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from(BUCKET).upload(ruta, foto, { contentType: 'image/jpeg', upsert: false });
   if (error) throw error;
   return ruta;

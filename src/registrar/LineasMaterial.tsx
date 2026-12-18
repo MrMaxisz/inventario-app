@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { factorDe, redondear4, type MaterialCatalogo } from '../lib/catalogo';
 import { fmtCantidad } from '../lib/formato';
 import { Llave } from '../ui/Estados';
+import type { TipoDiferencia } from '../recepcion/diferencias';
 
 export type Linea = {
   clave: string;
@@ -12,7 +13,10 @@ export type Linea = {
   /** Costo por unidad registrada (solo con «ver costos»). Vacío = lo calcula la base. */
   costo: string;
   /** Línea de la orden de compra que se está recibiendo. */
-  reqLinea?: { id: string; pendienteBase: number };
+  reqLinea?: { id: string };
+  diferencia?: { tipo?: TipoDiferencia; descripcionHoja?: string; nota?: string };
+  /** Nivel o frente al que se destina una línea de requisición. */
+  frenteId?: string;
   /** Solo en ajustes: 1 suma (sobrante), -1 resta (faltante o merma). */
   signo?: 1 | -1;
 };

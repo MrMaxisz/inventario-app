@@ -1,0 +1,36 @@
+# Revisión automática en cada push y pull request: tipos, compilación y pruebas de la base.
+# No publica nada ni usa secretos.
+name: Revisión
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valores de relleno: la compilación los necesita, pero no se conecta a nada.
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_ANON_KEY: clave-de-relleno
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Compilación
+        run: npx vite build
+      - name: Pruebas de la base (PostgreSQL 17 en Docker)
+        run: npm run db:pruebas
+      - name: Dependencias con vulnerabilidades conocidas (informativo)
+        run: npm audit --omit=dev
+        continue-on-error: true

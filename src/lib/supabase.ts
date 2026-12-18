@@ -17,3 +17,18 @@ export type Tablas = Database['public']['Tables'];
 export type Vistas = Database['public']['Views'];
 export type Enums = Database['public']['Enums'];
 export type RolProyecto = Enums['rol_proyecto'];
+
+/**
+ * Comprueba la contraseña actual sin tocar la sesión abierta: usa un cliente
+ * aparte que no guarda nada y cierra solo esa sesión de prueba.
+ */
+export async function contrasenaCorrecta(correo: string, contrasena: string): Promise<boolean> {
+  const temporal = createClient<Database>(url!, clave!, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'inventario-verificacion' },
+  });
+  const { error } = await temporal.auth.signInWithPassword({ email: correo, password: contrasena });
+  if (error?.message.includes('Invalid login credentials')) return false;
+  if (error) throw error;
+  await temporal.auth.signOut({ scope: 'local' });
+  return true;
+}

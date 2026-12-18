@@ -68,7 +68,7 @@ export function Requisiciones() {
         {puedeCrearRequisicion(proyecto) && <Link to={`/p/${proyecto.id}/requisiciones/nueva`} className="boton-principal">＋ Nueva requisición</Link>}
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Estado">
+      <div className="fila-chips" role="group" aria-label="Estado">
         {visibles.map((f) => (
           <button key={f.valor} className={`chip shrink-0 ${actual.valor === f.valor ? 'chip-activo' : ''}`} onClick={() => setFiltro(f.valor)}>
             {f.nombre}{f.estados && f.valor !== 'cerradas' && consulta.data ? ` (${cuenta(f.estados)})` : ''}

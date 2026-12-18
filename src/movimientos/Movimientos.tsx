@@ -39,7 +39,7 @@ export function Movimientos() {
   const [hasta, setHasta] = useState('');
 
   const base = ['movimientos', proyecto.id];
-  useCambiosEnVivo(proyecto.id, ['movimientos'], [base]);
+  useCambiosEnVivo(proyecto.id, ['movimientos', 'revisiones_entrada'], [base]);
 
   const consulta = useInfiniteQuery({
     queryKey: [...base, 'lista', filtro, desde, hasta],
@@ -98,21 +98,21 @@ export function Movimientos() {
       </div>
 
       <div className="grid gap-3">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Tipo de movimiento">
+        <div className="fila-chips" role="group" aria-label="Tipo de movimiento">
           {FILTROS.map((f) => (
             <button key={f.valor} className={`chip ${filtro === f.valor ? 'chip-activo' : ''}`} onClick={() => setFiltro(f.valor)}>{f.nombre}</button>
           ))}
         </div>
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
           <label className="grid gap-1">
             <span className="etiqueta">Desde</span>
-            <input type="date" className="campo w-auto" value={desde} max={hasta || undefined} onChange={(e) => setDesde(e.target.value)} />
+            <input type="date" className="campo sm:w-auto" value={desde} max={hasta || undefined} onChange={(e) => setDesde(e.target.value)} />
           </label>
           <label className="grid gap-1">
             <span className="etiqueta">Hasta</span>
-            <input type="date" className="campo w-auto" value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} />
+            <input type="date" className="campo sm:w-auto" value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} />
           </label>
-          {(desde || hasta) && <button className="boton border-linea" onClick={() => { setDesde(''); setHasta(''); }}>Quitar fechas</button>}
+          {(desde || hasta) && <button className="boton col-span-2 border-linea sm:col-span-1" onClick={() => { setDesde(''); setHasta(''); }}>Quitar fechas</button>}
         </div>
       </div>
 
@@ -122,7 +122,7 @@ export function Movimientos() {
         <ErrorDeCarga error={consulta.error} reintentar={() => void consulta.refetch()} />
       ) : filas.length === 0 ? (
         <Vacio titulo={filtro === 'por-revisar' ? 'No hay entradas por revisar' : 'No hay movimientos con estos filtros'}>
-          {filtro === 'por-revisar' ? 'Todas las entradas coinciden con su orden de compra o ya fueron revisadas.' : 'Prueba con otro tipo o rango de fechas.'}
+          {filtro === 'por-revisar' ? 'Todas las entradas con diferencias ya fueron revisadas o revertidas.' : 'Prueba con otro tipo o rango de fechas.'}
         </Vacio>
       ) : (
         <>
@@ -139,7 +139,7 @@ export function Movimientos() {
                       <b>{nombreTipoMovimiento(f.tipo)} <span className="font-mono text-sm font-normal text-tenue md:hidden">{numeroMovimiento(f.numero)}</span></b>
                       <span className="md:hidden">{porRevisar && <Pill tipo="alerta">Por revisar</Pill>}</span>
                     </span>
-                    <span className="min-w-0 truncate text-sm text-tenue">
+                    <span className="min-w-0 line-clamp-2 text-sm text-tenue">
                       <span className="md:hidden">{fmtFechaHora(f.fecha)} · </span>
                       {resumen(f)} · {nLineas} {nLineas === 1 ? 'material' : 'materiales'}
                       <span className="hidden md:inline"> · {f.registrado?.nombre}</span>

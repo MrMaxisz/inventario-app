@@ -1,0 +1,120 @@
+# Respaldo semanal de la base de datos de Supabase.
+#
+# Qué guarda: el esquema, los roles y todos los datos. Eso incluye los usuarios de
+# Auth (con sus contraseñas cifradas por Supabase) y la lista de archivos de Storage.
+# NO guarda las fotos de comprobantes: esas viven en Storage y van aparte.
+#
+# Dónde: como artefacto de esta ejecución, cifrado con AES-256 (gpg). Se conserva
+# 90 días, o sea unas 13 copias semanales. Hay que verificar el máximo y el espacio
+# que permite tu plan de GitHub.
+#
+# Secretos (Settings > Secrets and variables > Actions > New repository secret):
+#   SUPABASE_DB_URL  cadena de conexión del «Session pooler» de Supabase (botón Connect
+#                    del proyecto), con la contraseña de la base. Si la contraseña tiene
+#                    símbolos, deben ir codificados para URL. Se usa el pooler porque
+#                    GitHub Actions sale por IPv4 (verificar en el panel).
+#   RESPALDO_CLAVE   frase larga (20 caracteres o más) para cifrar. Guárdala en tu
+#                    gestor de contraseñas: sin ella el respaldo no se puede abrir.
+#
+# Restaurar: docs/12-respaldos.md y scripts/restaurar-respaldo.sh.
+name: Respaldo semanal de la base
+
+on:
+  schedule:
+    - cron: "30 8 * * 0"   # domingos, 2:30 a. m. de El Salvador (UTC-6)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    name: Volcar, cifrar y guardar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Verificar secretos
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          faltan=()
+          [ -n "$SUPABASE_DB_URL" ] || faltan+=("SUPABASE_DB_URL")
+          [ -n "$RESPALDO_CLAVE" ] || faltan+=("RESPALDO_CLAVE")
+          if [ ${#faltan[@]} -gt 0 ]; then
+            echo "::error::Faltan secretos del repositorio (Settings > Secrets and variables > Actions): ${faltan[*]}"
+            exit 1
+          fi
+          if [ ${#RESPALDO_CLAVE} -lt 20 ]; then
+            echo "::error::RESPALDO_CLAVE debe tener al menos 20 caracteres."
+            exit 1
+          fi
+          case "$SUPABASE_DB_URL" in
+            postgresql://*|postgres://*) ;;
+            *) echo "::error::SUPABASE_DB_URL debe empezar con postgresql://"; exit 1 ;;
+          esac
+
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar la CLI de Supabase
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+
+      - name: Volcar la base
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p respaldo
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f respaldo/esquema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f respaldo/roles.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f respaldo/datos.sql
+
+          # Comprobaciones mínimas: que no sea un archivo vacío o a medias.
+          grep -q 'CREATE TABLE IF NOT EXISTS "public"."movimientos"' respaldo/esquema.sql \
+            || { echo "::error::El esquema no trae la tabla de movimientos."; exit 1; }
+          grep -q '^COPY "public"."movimientos"' respaldo/datos.sql \
+            || { echo "::error::Los datos no traen los movimientos."; exit 1; }
+          grep -q '^COPY "auth"."users"' respaldo/datos.sql \
+            || { echo "::error::Los datos no traen los usuarios."; exit 1; }
+
+          {
+            echo "fecha_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "commit=$GITHUB_SHA"
+            echo "cli_supabase=2.122.1"
+            echo "tablas_con_datos=$(grep -c '^COPY ' respaldo/datos.sql)"
+          } > respaldo/INFO.txt
+          (cd respaldo && sha256sum esquema.sql roles.sql datos.sql INFO.txt > SHA256SUMS)
+          ls -la respaldo
+
+      - name: Cifrar
+        env:
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          set -euo pipefail
+          archivo="respaldo-inventario-$(TZ=America/El_Salvador date +%Y-%m-%d).tar.gz.gpg"
+          echo "ARCHIVO=$archivo" >> "$GITHUB_ENV"
+          tar -czf - -C respaldo . \
+            | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+                  --passphrase-fd 3 -o "$archivo" 3<<<"$RESPALDO_CLAVE"
+          rm -rf respaldo
+          # Se comprueba que se puede abrir antes de guardarlo.
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --decrypt "$archivo" 3<<<"$RESPALDO_CLAVE" 2>/dev/null \
+            | tar -tzf - | sort
+          ls -la "$archivo"
+
+      - name: Guardar el respaldo cifrado
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVO }}
+          path: ${{ env.ARCHIVO }}
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error

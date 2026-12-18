@@ -7,6 +7,7 @@ import { subirComprobante } from '../lib/fotos';
 import { mensajeDeError } from '../lib/errores';
 import { fmtUsd, hoySV } from '../lib/formato';
 import { useEnLinea } from '../lib/useEnLinea';
+import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Vacio } from '../ui/Estados';
 import { LineasMaterial, leerNumero, type Linea } from '../registrar/LineasMaterial';
@@ -33,6 +34,7 @@ export function NuevaCompraUrgente() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const enLinea = useEnLinea();
+  const envio = useClaveEnvio();
   const materiales = useMateriales();
   const proveedores = useProveedores();
 
@@ -97,7 +99,7 @@ export function NuevaCompraUrgente() {
         p_documento_tipo: docTipo,
         ...(docNumero.trim() ? { p_documento_numero: docNumero.trim() } : {}),
         p_fecha_compra: fecha,
-      });
+      }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
       if (errorRpc) throw errorRpc;
       await queryClient.invalidateQueries({ queryKey: ['urgentes', proyecto.id] });
       navigate(`/p/${proyecto.id}/compras-urgentes/${compraId}`, { state: { recien: true } });

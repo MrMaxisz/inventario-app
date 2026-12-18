@@ -11,12 +11,12 @@ export async function revertidos(ids: string[]): Promise<Set<string>> {
 }
 
 /**
- * Entradas que no coincidieron con la OC y que el gerente aún no revisa.
+ * Entradas con diferencias que aún están pendientes de revisión.
  * Una entrada revertida ya no necesita revisión.
  */
 export function usePorRevisar(proyectoId: string, activo: boolean) {
   const clave = ['movimientos', proyectoId, 'por-revisar'];
-  useCambiosEnVivo(activo ? proyectoId : undefined, ['movimientos'], [clave]);
+  useCambiosEnVivo(activo ? proyectoId : undefined, ['movimientos', 'revisiones_entrada'], [clave]);
   return useQuery({
     queryKey: clave,
     enabled: activo,

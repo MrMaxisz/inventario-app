@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "La interfaz solo llama a los comandos propios (guardar_archivo, abrir_archivo_guardado, abrir_comprobante, info_app): no necesita permisos de plugins ni de core.",
+  "windows": [
+    "main"
+  ],
+  "permissions": []
+}

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { PartidaDelRegistro } from '../presupuesto/Partidas';
 import { Link, useLocation, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -127,6 +128,7 @@ export function DetalleCompraUrgente() {
             <Dato etiqueta="Total del recibo"><b className="num">{fmtUsd(Number(c.total_usd))}</b></Dato>
             <div className="sm:col-span-2"><Dato etiqueta="Qué se compró y para qué">{c.motivo}</Dato></div>
           </dl>
+          <PartidaDelRegistro tipo="compra_urgente" id={c.id} partidaId={c.partida_id} />
 
           <section className="grid gap-2">
             <h2 className="font-semibold">Materiales</h2>

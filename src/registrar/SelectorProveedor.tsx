@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase, type Enums } from '../lib/supabase';
 import { useProveedores } from '../lib/catalogo';
@@ -18,10 +18,13 @@ type Props = {
   deshabilitado?: boolean;
   /** Si viene fijado por la requisición, no se puede cambiar. */
   bloqueado?: boolean;
+  nombreActual?: string;
+  mensajeBloqueado?: string;
 };
 
 /** Lista de proveedores con opción de agregar uno nuevo sin salir del formulario. */
-export function SelectorProveedor({ valor, cambiar, deshabilitado, bloqueado }: Props) {
+export function SelectorProveedor({ valor, cambiar, deshabilitado, bloqueado, nombreActual, mensajeBloqueado }: Props) {
+  const id = useId();
   const proveedores = useProveedores();
   const queryClient = useQueryClient();
   const [creando, setCreando] = useState(false);
@@ -58,9 +61,9 @@ export function SelectorProveedor({ valor, cambiar, deshabilitado, bloqueado }: 
 
   return (
     <div className="grid gap-1">
-      <label className="etiqueta" htmlFor="proveedor">Proveedor</label>
+      <label className="etiqueta" htmlFor={id}>Proveedor</label>
       <select
-        id="proveedor"
+        id={id}
         className="campo"
         value={creando ? NUEVO : valor}
         disabled={deshabilitado || bloqueado || proveedores.isPending}
@@ -74,10 +77,11 @@ export function SelectorProveedor({ valor, cambiar, deshabilitado, bloqueado }: 
         }}
       >
         <option value="">{proveedores.isPending ? 'Cargando…' : 'Elige el proveedor'}</option>
+        {nombreActual && valor && !proveedores.data?.some((p) => p.id === valor) && <option value={valor}>{nombreActual}</option>}
         {proveedores.data?.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
         <option value={NUEVO}>＋ Agregar proveedor nuevo…</option>
       </select>
-      {bloqueado && <p className="text-xs text-tenue">Viene de la orden de compra.</p>}
+      {bloqueado && <p className="text-xs text-tenue">{mensajeBloqueado ?? 'Viene de la orden de compra.'}</p>}
       {creando && (
         <div className="grid gap-2 rounded-md border border-linea bg-suave p-3">
           <label className="grid gap-1">

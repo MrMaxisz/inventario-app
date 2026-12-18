@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Tu enlace para entrar</title>
+</head>
+<body style="margin:0;padding:0;background:#eef2f5;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1c2631;">
+<!-- Plantilla de correo de Supabase Auth en español. Supabase llena las variables entre llaves dobles. -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f5;padding:24px 12px;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #d5dce3;border-radius:10px;">
+        <tr>
+          <td style="padding:20px 24px 0 24px;border-top:4px solid #e5a019;border-radius:10px 10px 0 0;">
+            <p style="margin:0;font-size:14px;font-weight:700;color:#5d6a77;">Inventario por proyecto</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:12px 24px 24px 24px;font-size:16px;line-height:1.5;">
+            <h1 style="margin:0 0 12px 0;font-size:20px;line-height:1.3;color:#1c2631;">Tu enlace para entrar</h1>
+            <p style="margin:0 0 12px 0;">Hola:</p>
+            <p style="margin:0 0 12px 0;">Toca el botón para entrar a Inventario por proyecto con tu cuenta <b>{{ .Email }}</b>.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0;">
+              <tr>
+                <td style="background:#e5a019;border-radius:6px;">
+                  <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-size:16px;font-weight:700;color:#1c2631;text-decoration:none;">Entrar</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:0 0 4px 0;font-size:13px;color:#5d6a77;">Si el botón no funciona, copia esta dirección en el navegador:</p>
+            <p style="margin:0;font-size:13px;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#4a5fa8;">{{ .ConfirmationURL }}</a></p>
+            <p style="margin:16px 0 0 0;">O escribe este código: <b style="font-size:18px;letter-spacing:3px;">{{ .Token }}</b></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 24px;border-top:1px solid #d5dce3;font-size:13px;line-height:1.5;color:#5d6a77;">
+            Si no esperabas este correo, ignóralo: nadie podrá entrar sin el enlace. Este correo se envió automáticamente; no lo respondas.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

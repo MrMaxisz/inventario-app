@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useMenu } from './useMenu';
 import type { ProyectoActual } from '../proyectos/proyecto';
 import { puedeCrearRequisicion } from '../requisiciones/comun';
+import { puedeCargarInicial } from '../carga/permiso';
 
 type Accion = { ruta: string; nombre: string; detalle: string };
 
@@ -20,6 +21,7 @@ export function accionesRegistro(p: ProyectoActual): Accion[] {
   if (puedeCrearRequisicion(p)) acciones.push({ ruta: 'requisiciones/nueva', nombre: 'Requisición a Compras', detalle: 'Pedir material para la obra' });
   if (p.permisos.comprasUrgentes) acciones.push({ ruta: 'registrar/compra-urgente', nombre: 'Compra urgente', detalle: 'Compra de emergencia en ferretería, con recibo' });
   if (p.permisos.ajustes) acciones.push({ ruta: 'registrar/salida?tipo=ajuste', nombre: 'Ajuste de inventario', detalle: 'Por conteo, merma o faltante, con motivo' });
+  if (puedeCargarInicial(p)) acciones.push({ ruta: 'registrar/carga-inicial', nombre: 'Carga inicial desde Excel', detalle: 'Subir lo que ya hay en bodega con la plantilla' });
   return acciones;
 }
 

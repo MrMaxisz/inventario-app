@@ -23,7 +23,8 @@ begin
   if v is null then
     raise exception 'Falta el usuario de demostración %. Créalo antes de cargar los datos.', p_correo;
   end if;
-  perform set_config('request.jwt.claims', json_build_object('sub', v, 'role', 'authenticated', 'aal', 'aal1')::text, false);
+  -- aal2: la siembra actúa como si cada sesión estuviera verificada (el admin necesita 2FA para administrar).
+  perform set_config('request.jwt.claims', json_build_object('sub', v, 'role', 'authenticated', 'aal', 'aal2')::text, false);
   perform set_config('request.jwt.claim.sub', v::text, false);
   return v;
 end $$;
@@ -145,6 +146,11 @@ from (values
   ('DEMO-C', 'lectura@demo.test',   'lectura',   false, false, false, false, false)
 ) as t(p, c, r, vc, cu, aj, ap, ex);
 
+-- La cuenta de Transporte se crea con el seed local.
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol)
+select pg_temp.proy('DEMO-A'), u.id, 'transporte'
+from public.perfiles u where u.correo = 'transporte@demo.test';
+
 update public.proyectos set encargado_bodega_id = pg_temp.usr('bodega@demo.test')    where codigo in ('DEMO-A', 'DEMO-C');
 update public.proyectos set encargado_bodega_id = pg_temp.usr('residente@demo.test') where codigo = 'DEMO-B';
 
@@ -212,12 +218,17 @@ begin
     ) as q(codigo, cant) on q.codigo = t.codigo),
     'Inventario inicial de la obra (ficticio)');
 
-  -- Requisición 1: completa y recibida.
+  -- Requisición 1: el frente queda completo al recibir sus dos líneas.
   perform pg_temp.como('residente@demo.test');
+  insert into public.frentes (proyecto_id, nombre, tipo, orden)
+  values (a, 'Nivel 3 (ficticio)', 'nivel', 3);
   insert into public.requisiciones (proyecto_id, titulo, necesaria_para)
   values (a, 'Cable y tubería para nivel 3', current_date - 40) returning id into r;
-  insert into public.requisicion_lineas (requisicion_id, material_id, cantidad, unidad) values
-    (r, pg_temp.mat('CAB-THHN-12N'), 5, 'rollo'), (r, pg_temp.mat('TUB-EMT-34'), 40, 'tubo');
+  insert into public.requisicion_lineas (requisicion_id, material_id, cantidad, unidad, frente_id)
+  select r, datos.material, datos.cantidad, datos.unidad, f.id
+  from (values (pg_temp.mat('CAB-THHN-12N'), 5, 'rollo'), (pg_temp.mat('TUB-EMT-34'), 40, 'tubo'))
+    as datos(material, cantidad, unidad)
+  cross join public.frentes f where f.proyecto_id = a and f.nombre = 'Nivel 3 (ficticio)';
   perform public.enviar_requisicion(r);
   perform pg_temp.como('compras@demo.test');
   perform public.decidir_requisicion(r, true);
@@ -268,10 +279,16 @@ begin
   perform public.enviar_requisicion(r);
   perform pg_temp.como('compras@demo.test');
   perform public.decidir_requisicion(r, true);
-  perform public.marcar_requisicion_comprada(r, 'OC-2026-0117', p_ilu, (
-    select jsonb_agg(jsonb_build_object('linea_id', id, 'precio_unitario',
+  perform public.elegir_cotizacion(public.guardar_cotizacion(r,
+    jsonb_build_object('proveedor_id', p_ilu, 'transporte', 'recoger', 'credito_dias', 0,
+      'entrega_dias', 1, 'costo_transporte_usd', 0),
+    (select jsonb_agg(jsonb_build_object('linea_id', id, 'precio_unitario',
       case when material_id = pg_temp.mat('LUM-LED-2X4') then 36.50 else 74.00 end))
-    from public.requisicion_lineas where requisicion_id = r));
+     from public.requisicion_lineas where requisicion_id = r)));
+  perform public.marcar_requisicion_comprada(r, 'OC-2026-0117', p_ilu);
+  update public.material_proveedores
+  set descripcion_proveedor = 'Panel rectangular LED 24 × 48 pulgadas (ficticio)'
+  where material_id = pg_temp.mat('LUM-LED-2X4') and proveedor_id = p_ilu and sku is null;
   perform pg_temp.como('bodega@demo.test');
   perform public.registrar_entrada(a, p_ilu, 'ccf', 'CCF-000388', a::text || '/demo/ccf-000388.jpg', (
     select jsonb_agg(jsonb_build_object('material_id', material_id,
@@ -418,6 +435,8 @@ alter table public.movimientos enable trigger auditar;
 alter table public.compras_urgentes enable trigger auditar;
 alter table public.requisiciones enable trigger auditar;
 alter table public.proyectos enable trigger auditar;
+
+-- Niveles con monto, herramientas, expediente e imprevistos: seed/03_demo_complemento.sql.
 
 -- Limpia la identidad simulada de esta sesión.
 select set_config('request.jwt.claims', '', false), set_config('request.jwt.claim.sub', '', false);

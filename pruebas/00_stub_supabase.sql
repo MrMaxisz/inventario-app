@@ -13,6 +13,7 @@ create schema auth;
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text unique,
+  raw_app_meta_data jsonb default '{}'::jsonb,
   raw_user_meta_data jsonb default '{}'::jsonb,
   invited_at timestamptz,
   email_confirmed_at timestamptz,
@@ -22,7 +23,8 @@ create type auth.factor_status as enum ('unverified', 'verified');
 create table auth.mfa_factors (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users (id),
-  status auth.factor_status not null
+  status auth.factor_status not null,
+  created_at timestamptz not null default now()
 );
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
@@ -42,7 +44,9 @@ create table storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text references storage.buckets (id),
   name text,
-  owner uuid default auth.uid()
+  owner uuid default auth.uid(),
+  owner_id text default (auth.uid()::text),
+  metadata jsonb
 );
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$

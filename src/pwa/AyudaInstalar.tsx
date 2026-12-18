@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { esAppInstalada, esIOS, instalar, usePuedeInstalar } from './instalar';
+import { esEscritorio } from '../escritorio/escritorio';
 
 const CLAVE = 'inventario:instalar-oculto';
 
@@ -9,7 +10,8 @@ export function AyudaInstalar() {
   const [oculto, setOculto] = useState(() => localStorage.getItem(CLAVE) === '1');
   const ios = esIOS();
 
-  if (oculto || esAppInstalada() || (!evento && !ios)) return null;
+  // En el escritorio la app ya está instalada (es el programa de Windows).
+  if (oculto || esEscritorio() || esAppInstalada() || (!evento && !ios)) return null;
 
   const ocultar = () => {
     localStorage.setItem(CLAVE, '1');

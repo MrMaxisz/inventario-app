@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { PartidaDelRegistro } from '../presupuesto/Partidas';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -7,12 +8,16 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtCantidad, fmtCostoUnitario, fmtFechaHora, fmtUsd, nombreTipoMovimiento } from '../lib/formato';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useEnLinea } from '../lib/useEnLinea';
+import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
 import { numeroRequisicion } from '../requisiciones/comun';
 import { numeroMovimiento, uno } from './Movimientos';
 import { puedeValorizar } from '../inicio/costos';
 import { leerNumero } from '../registrar/LineasMaterial';
+import { abrirFotoComprobante, esEscritorio } from '../escritorio/escritorio';
+import { puedeRevisarEntrada } from '../recepcion/api';
+import { nombreDiferencia } from '../recepcion/diferencias';
 
 const OTRO: Record<string, string> = { entrada: 'otra', salida: 'otra', devolucion: 'otra', traslado: 'otro', ajuste: 'otro' };
 const DOCUMENTO: Record<string, string> = { ccf: 'CCF', factura: 'Factura', remision: 'Remisión', ticket: 'Ticket', otro: 'Documento' };
@@ -31,7 +36,15 @@ export function FotoComprobante({ ruta }: { ruta: string }) {
   if (url.isPending) return <div className="grid min-h-40 place-items-center rounded-md bg-suave text-sm text-tenue">Cargando foto…</div>;
   if (url.isError) return <Aviso tipo="error">{mensajeDeError(url.error)}</Aviso>;
   return (
-    <a href={url.data} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border border-linea bg-suave" title="Abrir la foto en tamaño completo">
+    <a
+      href={url.data}
+      target="_blank"
+      rel="noreferrer"
+      // En el escritorio no se abren ventanas nuevas: la foto se abre en el navegador.
+      onClick={esEscritorio() ? (e) => { e.preventDefault(); void abrirFotoComprobante(url.data); } : undefined}
+      className="block overflow-hidden rounded-md border border-linea bg-suave"
+      title="Abrir la foto en tamaño completo"
+    >
       <img src={url.data} alt="Foto del comprobante" className="max-h-96 w-full object-contain" />
     </a>
   );
@@ -97,12 +110,13 @@ export function DetalleMovimiento() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const enLinea = useEnLinea();
+  const envio = useClaveEnvio();
   const recien = (useLocation().state as { recien?: boolean } | null)?.recien;
 
   // Rutas absolutas: «..» en React Router sube por rutas, no por la URL.
   const raiz = `/p/${proyecto.id}`;
   const clave = ['movimientos', proyecto.id, 'detalle', movimientoId];
-  useCambiosEnVivo(proyecto.id, ['movimientos'], [clave]);
+  useCambiosEnVivo(proyecto.id, ['movimientos', 'entrada_diferencias', 'revisiones_entrada'], [clave]);
 
   const datos = useQuery({
     queryKey: clave,
@@ -115,6 +129,10 @@ export function DetalleMovimiento() {
             persona:perfiles!movimientos_persona_usuario_id_fkey(nombre),
             requisicion:requisiciones(id, numero, titulo),
             compra:compras_urgentes(id, numero),
+            frente:frentes(nombre),
+            asignacion:movimiento_partida(partida_id),
+            diferencias:entrada_diferencias(id, tipo, cantidad_pedida_base, cantidad_recibida_base,
+              descripcion_hoja, nota, material:materiales(codigo, descripcion, unidad_base)),
             revision:revisiones_entrada(comentario, revisado_en, revisor:perfiles!revisiones_entrada_revisado_por_fkey(nombre))`)
           .eq('id', movimientoId!)
           .eq('proyecto_id', proyecto.id)
@@ -173,7 +191,7 @@ export function DetalleMovimiento() {
   const revision = uno(mov.revision);
   // Una entrada revertida ya no necesita revisión.
   const porRevisar = mov.requiere_revision && !revision && !revertidoPor;
-  const esGerente = proyecto.permisos.esAdmin || proyecto.permisos.rol === 'gerente';
+  const puedeRevisar = puedeRevisarEntrada(proyecto.permisos);
   const activo = proyecto.estado === 'activo';
   const puedeRevertir = proyecto.permisos.ajustes && activo && mov.tipo !== 'reversion' && !revertidoPor;
   const conCostos = proyecto.permisos.verCostos && costos.size > 0;
@@ -198,7 +216,10 @@ export function DetalleMovimiento() {
       return;
     }
     setComentario('');
-    await queryClient.invalidateQueries({ queryKey: ['movimientos', proyecto.id] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['movimientos', proyecto.id] }),
+      queryClient.invalidateQueries({ queryKey: ['inicio', proyecto.id] }),
+    ]);
   }
 
   async function revertir() {
@@ -208,7 +229,7 @@ export function DetalleMovimiento() {
     }
     setEnviando('revertir');
     setError(null);
-    const { data: nuevo, error: e } = await supabase.rpc('revertir_movimiento', { p_movimiento: mov.id, p_motivo: motivo.trim() });
+    const { data: nuevo, error: e } = await supabase.rpc('revertir_movimiento', { p_movimiento: mov.id, p_motivo: motivo.trim() }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
     setEnviando(null);
     if (e) {
       setError(mensajeDeError(e));
@@ -244,7 +265,7 @@ export function DetalleMovimiento() {
       {recien && (
         <Aviso tipo="ok">
           {mov.tipo === 'reversion' ? 'Reversión registrada. El inventario ya se corrigió.' : 'Registro guardado. El inventario ya se actualizó.'}
-          {porRevisar && ' Quedó marcada para revisión del gerente.'}
+          {porRevisar && ' Quedó marcada para revisión del gerente y Compras.'}
           {otraRuta && <> <Link to={otraRuta} className="font-semibold underline">Registrar {OTRO[mov.tipo] ?? 'otro'} {nombreTipoMovimiento(mov.tipo).toLowerCase()}</Link></>}
         </Aviso>
       )}
@@ -264,12 +285,17 @@ export function DetalleMovimiento() {
             {mov.tipo === 'compra_urgente' && !mov.proveedor && mov.notas && <Dato etiqueta="Proveedor">{mov.notas}</Dato>}
             {persona && <Dato etiqueta={mov.tipo === 'devolucion' ? 'Devolvió' : mov.tipo === 'compra_urgente' ? 'Compró' : 'Retiró'}>{persona}</Dato>}
             {mov.destino && <Dato etiqueta={mov.tipo === 'devolucion' ? 'De dónde regresa' : mov.tipo === 'traslado' ? 'A dónde va' : 'Para qué'}>{mov.destino}</Dato>}
+            {mov.frente && <Dato etiqueta="Nivel o frente">{mov.frente.nombre}</Dato>}
             {mov.ubicacion_obra && <Dato etiqueta="Ubicación en obra">{mov.ubicacion_obra}</Dato>}
             {mov.motivo && <Dato etiqueta="Motivo">{mov.motivo}</Dato>}
             {original && <Dato etiqueta="Revierte a"><Link className="font-medium underline" to={`${raiz}/movimientos/${original.id}`}>{nombreTipoMovimiento(original.tipo)} {numeroMovimiento(original.numero)}</Link></Dato>}
             {revertidoPor && <Dato etiqueta="Revertido por"><Link className="font-medium underline" to={`${raiz}/movimientos/${revertidoPor.id}`}>Reversión {numeroMovimiento(revertidoPor.numero)}</Link></Dato>}
             {mov.notas && !(mov.tipo === 'compra_urgente' && !mov.proveedor) && <div className="sm:col-span-2"><Dato etiqueta="Notas">{mov.notas}</Dato></div>}
           </dl>
+          {/* La partida de una entrada sin requisición se elige aquí; las demás la heredan de su requisición o compra urgente. */}
+          {mov.tipo === 'entrada' && !mov.requisicion && (
+            <PartidaDelRegistro tipo="movimiento" id={mov.id} partidaId={(Array.isArray(mov.asignacion) ? mov.asignacion[0] : mov.asignacion)?.partida_id ?? null} />
+          )}
 
           <section className="grid gap-2">
             <h2 className="font-semibold">Materiales</h2>
@@ -316,6 +342,7 @@ export function DetalleMovimiento() {
                           queryClient.invalidateQueries({ queryKey: ['movimientos', proyecto.id] }),
                           queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
                           queryClient.invalidateQueries({ queryKey: ['inicio', proyecto.id] }),
+                          queryClient.invalidateQueries({ queryKey: ['frentes', proyecto.id, 'estado'] }),
                         ]);
                       }} />
                     )}
@@ -325,6 +352,39 @@ export function DetalleMovimiento() {
             </ul>
             {conCostos && <p className="text-right text-sm text-tenue">Valor del movimiento: <b className="num text-tinta">{fmtUsd(totalValor)}</b> <Llave /></p>}
           </section>
+          {mov.diferencias.length > 0 && (
+            <section className="tarjeta grid min-w-0 gap-3 p-4">
+              <h2 className="font-semibold" id="titulo-diferencias">Diferencias con la orden de compra</h2>
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="titulo-diferencias">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-linea text-tenue">
+                    <tr>
+                      <th scope="col" className="p-2">Material</th>
+                      <th scope="col" className="p-2">Tipo</th>
+                      <th scope="col" className="p-2" title="Lo que faltaba por recibir de la OC al momento de esta entrada">Esperado</th>
+                      <th scope="col" className="p-2">Recibido</th>
+                      <th scope="col" className="p-2">Cómo venía en la hoja</th>
+                      <th scope="col" className="p-2">Nota</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-linea">
+                    {mov.diferencias.map((d) => (
+                      <tr key={d.id} className="align-top">
+                        <th scope="row" className="min-w-32 p-2 font-medium">
+                          {d.material?.codigo}<span className="block font-normal">{d.material?.descripcion}</span>
+                        </th>
+                        <td className="p-2">{nombreDiferencia(d.tipo)}</td>
+                        <td className="num whitespace-nowrap p-2">{fmtCantidad(d.cantidad_pedida_base, d.material?.unidad_base ?? '', true)}</td>
+                        <td className="num whitespace-nowrap p-2">{fmtCantidad(d.cantidad_recibida_base, d.material?.unidad_base ?? '', true)}</td>
+                        <td className="min-w-32 p-2">{d.descripcion_hoja ?? '—'}</td>
+                        <td className="min-w-32 p-2">{d.nota ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
         </div>
 
         <aside className="grid content-start gap-4">
@@ -337,7 +397,7 @@ export function DetalleMovimiento() {
 
           {mov.requiere_revision && (
             <section className="tarjeta grid gap-2 p-4">
-              <h2 className="font-semibold">Revisión del gerente</h2>
+              <h2 className="font-semibold">Revisión de la entrada</h2>
               {revertidoPor && !revision ? (
                 <p className="text-sm text-tenue">Esta entrada fue revertida: ya no necesita revisión.</p>
               ) : revision ? (
@@ -347,8 +407,8 @@ export function DetalleMovimiento() {
                 </>
               ) : (
                 <>
-                  <Aviso tipo="alerta">Esta entrada no coincide con la orden de compra (entrega parcial, cantidad distinta o material que no venía en la OC).</Aviso>
-                  {esGerente ? (
+                  <Aviso tipo="alerta">Esta entrada quedó marcada para revisión por diferencias con la orden de compra.</Aviso>
+                  {puedeRevisar ? (
                     <>
                       <label className="grid gap-1">
                         <span className="etiqueta">Comentario</span>
@@ -360,7 +420,7 @@ export function DetalleMovimiento() {
                       </button>
                     </>
                   ) : (
-                    <p className="text-xs text-tenue">El gerente del proyecto la revisa y deja un comentario.</p>
+                    <p className="text-xs text-tenue">El gerente o Compras revisa la entrada y deja un comentario.</p>
                   )}
                 </>
               )}
