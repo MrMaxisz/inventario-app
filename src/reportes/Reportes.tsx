@@ -5,13 +5,15 @@ import { RepExistencias } from './Existencias';
 import { RepMovimientos } from './Movimientos';
 import { RepConsumo } from './Consumo';
 import { RepCostos } from './Costos';
+import { RepIndicadores } from './Indicadores';
 
-type Reporte = 'existencias' | 'movimientos' | 'consumo' | 'costos';
+type Reporte = 'indicadores' | 'existencias' | 'movimientos' | 'consumo' | 'costos';
 
 export function Reportes() {
   const proyecto = useProyecto();
   const [params, setParams] = useSearchParams();
   const REPORTES: { valor: Reporte; nombre: string; detalle: string; costos?: boolean }[] = [
+    { valor: 'indicadores', nombre: 'Indicadores', detalle: 'Rendimiento por área contra el periodo anterior' },
     { valor: 'existencias', nombre: 'Existencias', detalle: 'Cantidades actuales y bajo mínimo' },
     { valor: 'movimientos', nombre: 'Movimientos por fechas', detalle: 'Entradas, salidas y ajustes en un rango' },
     { valor: 'consumo', nombre: 'Consumo por proyecto', detalle: 'Incluye proyectos archivados' },
@@ -29,7 +31,7 @@ export function Reportes() {
         </p>
       </div>
 
-      <nav className="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Reportes">
+      <nav className="grid grid-cols-2 gap-2 lg:grid-cols-5" aria-label="Reportes">
         {visibles.map((r) => (
           <button key={r.valor} type="button" aria-current={actual.valor === r.valor ? 'page' : undefined}
             onClick={() => setParams({ r: r.valor }, { replace: true })}
@@ -40,6 +42,7 @@ export function Reportes() {
         ))}
       </nav>
 
+      {actual.valor === 'indicadores' && <RepIndicadores />}
       {actual.valor === 'existencias' && <RepExistencias />}
       {actual.valor === 'movimientos' && <RepMovimientos />}
       {actual.valor === 'consumo' && <RepConsumo />}

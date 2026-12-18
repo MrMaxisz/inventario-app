@@ -2055,6 +2055,9 @@ isOneToOne: false
 "guardar_imprevisto":
 { Args: { "p_descripcion"?: string,"p_fecha"?: string,"p_frente"?: string,"p_id"?: string,"p_monto"?: number,"p_partida"?: string,"p_proyecto"?: string }; Returns: string
                            },
+"indicadores_proyecto":
+{ Args: { "p_desde": string,"p_hasta": string,"p_proyecto": string }; Returns: Json
+                           },
 "latido":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
