@@ -8,6 +8,7 @@ import { useSesion } from '../auth/sesion';
 import { textoBodega, useProyecto, type ProyectoActual } from '../proyectos/proyecto';
 import { Cargando, ErrorDeCarga, Llave, Pill } from '../ui/Estados';
 import { numeroTraslado, useTrasladosEnVivo } from '../traslados/api';
+import { numeroConteo } from '../conteo/api';
 import { numeroMovimiento } from '../movimientos/Movimientos';
 import { lineasPorValorizar, puedeValorizar } from './costos';
 import { revertidos } from '../movimientos/usePorRevisar';
@@ -101,6 +102,20 @@ function usePendientes(proyecto: ProyectoActual, usuarioId: string | undefined) 
         }
       }
 
+      // Conteo físico en curso: bodega sigue contando y quien hace ajustes lo aplica.
+      if (activo && (p.bodega || p.esAdmin || p.ajustes)) {
+        const { data, error } = await supabase.from('conteos')
+          .select('id, numero, lineas:conteo_lineas(contado)')
+          .eq('proyecto_id', proyecto.id).eq('estado', 'en_curso').maybeSingle();
+        if (error) throw error;
+        if (data) {
+          const contados = data.lineas.filter((l) => l.contado != null).length;
+          items.push({ clave: `cf-${data.id}`, etiqueta: p.bodega ? 'Contar' : 'Aplicar', tipo: p.bodega ? 'neutro' : 'alerta',
+            ruta: `${raiz}/conteo/${data.id}`,
+            texto: <>Conteo físico {numeroConteo(data.numero)} en curso · {contados} de {data.lineas.length} contados</> });
+        }
+      }
+
       // Entradas con costo estimado: Compras registra el costo real.
       if (puedeValorizar(proyecto)) {
         const lineas = await lineasPorValorizar(proyecto.id);
@@ -163,6 +178,7 @@ function InicioProyecto() {
   const verCostos = proyecto.permisos.verCostos;
   useCambiosEnVivo(proyecto.id, ['saldos', 'movimientos', 'compras_urgentes', 'requisiciones', 'revisiones_entrada'], [['inicio', proyecto.id]]);
   useTrasladosEnVivo(proyecto.id, [['inicio', proyecto.id]]);
+  useCambiosEnVivo(proyecto.id, ['conteos'], [['inicio', proyecto.id]]);
 
   const resumen = useQuery({
     queryKey: ['inicio', proyecto.id, 'resumen'],

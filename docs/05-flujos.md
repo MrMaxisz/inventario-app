@@ -283,3 +283,27 @@ Reglas:
 - El envío no se revierte desde Movimientos (se cancela desde Traslados) y la llegada tampoco (se corrige con un ajuste).
 - En los costos, **Trasladado** es neto: lo enviado a otras obras o bodegas menos lo recibido de otras obras.
 - Sigue existiendo **Fuera de la app** para la bodega de la empresa u otro lugar: solo resta en esta obra.
+
+## Conteo físico guiado (18/12/2026)
+
+Se cuenta la bodega sin ver lo que dice la app y las diferencias se corrigen con un solo ajuste. Está en el menú **Conteo físico** y en **Inventario → Conteo físico**.
+
+```mermaid
+flowchart LR
+  A[Bodega inicia el conteo<br/>toda la bodega o categorías] --> B[Se cuenta a ciegas<br/>material por material]
+  B --> C[Diferencias:<br/>en la app vs. contado]
+  C --> D{¿Quién tiene «ajustes»?}
+  D -- Aplica con motivo --> E[Un solo ajuste<br/>CF-0001]
+  C -- Cancelar con motivo --> F[Sin cambios en el inventario]
+```
+
+1. **Iniciar.** El bodeguero o el residente elige **toda la bodega** o **algunas categorías** (útil para contar una parte cada semana). La lista trae los materiales que han pasado por la bodega, también los que hoy están en cero. Solo hay un conteo en curso por obra.
+2. **Contar.** Cada material se anota con lo que se ve, sin mostrar lo que dice la app. Se puede contar en una unidad alterna (rollo, caja…); se guarda en la unidad base. Si aparece un material que no estaba en la lista, se agrega. Varias personas pueden contar a la vez: el avance se actualiza al instante.
+3. **Diferencias.** Muestra, para cada material contado, lo que decía la app **cuando se anotó** y lo contado. Por eso una salida registrada mientras se cuenta no descuadra el conteo.
+4. **Aplicar.** Quien tiene el permiso **ajustes** (o el admin) escribe el motivo y aplica: se registra **un solo ajuste** con todas las diferencias (lo que falta resta; lo que sobra entra al costo promedio). Los materiales sin contar no se tocan. Si no hubo diferencias, el conteo se cierra sin cambiar el inventario.
+5. **Cancelar.** Mientras esté en curso, bodega o quien hace ajustes lo cancela con motivo; el inventario queda igual.
+
+Reglas:
+- El ajuste de un conteo no se revierte desde Movimientos: si algo quedó mal, se hace otro conteo o un ajuste.
+- Si después de contar un material salió más de lo que el conteo resta, al aplicar la app pide volver a contarlo.
+- Una obra con un conteo en curso no se puede archivar.
