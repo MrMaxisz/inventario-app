@@ -11,6 +11,7 @@ import { useEnLinea } from '../lib/useEnLinea';
 import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
+import { PillEstadoTraslado, numeroTraslado } from '../traslados/api';
 import { VisorFoto } from '../ui/VisorFoto';
 import { numeroRequisicion } from '../requisiciones/comun';
 import { numeroMovimiento, uno } from './Movimientos';
@@ -124,7 +125,7 @@ export function DetalleMovimiento() {
   const datos = useQuery({
     queryKey: clave,
     queryFn: async () => {
-      const [mov, lineas, reversion] = await Promise.all([
+      const [mov, lineas, reversion, traslado] = await Promise.all([
         supabase
           .from('movimientos')
           .select(`*, proveedor:proveedores(nombre),
@@ -149,10 +150,15 @@ export function DetalleMovimiento() {
             valorizacion:valorizaciones(costo_nuevo, delta_valor, aplicado_a, registrado_en, nota, autor:perfiles!valorizaciones_registrado_por_fkey(nombre))`)
           .eq('movimiento_id', movimientoId!),
         supabase.from('movimientos').select('id, numero').eq('movimiento_revertido_id', movimientoId!).maybeSingle(),
+        // Envío, llegada o cancelación de un traslado entre obras.
+        supabase.from('traslados').select('id, numero, estado')
+          .or(`movimiento_salida_id.eq.${movimientoId},movimiento_entrada_id.eq.${movimientoId},movimiento_cancelacion_id.eq.${movimientoId}`)
+          .maybeSingle(),
       ]);
       if (mov.error) throw mov.error;
       if (lineas.error) throw lineas.error;
       if (reversion.error) throw reversion.error;
+      if (traslado.error) throw traslado.error;
       if (!mov.data) return null;
       let original: { id: string; numero: number; tipo: string } | null = null;
       if (mov.data.movimiento_revertido_id) {
@@ -169,6 +175,7 @@ export function DetalleMovimiento() {
         })),
         revertidoPor: reversion.data,
         original,
+        traslado: traslado.data,
       };
     },
   });
@@ -190,13 +197,15 @@ export function DetalleMovimiento() {
     );
   }
 
-  const { mov, lineas, costos, revertidoPor, original } = datos.data;
+  const { mov, lineas, costos, revertidoPor, original, traslado } = datos.data;
   const revision = uno(mov.revision);
   // Una entrada revertida ya no necesita revisión.
   const porRevisar = mov.requiere_revision && !revision && !revertidoPor;
   const puedeRevisar = puedeRevisarEntrada(proyecto.permisos);
   const activo = proyecto.estado === 'activo';
-  const puedeRevertir = proyecto.permisos.ajustes && activo && mov.tipo !== 'reversion' && !revertidoPor;
+  // Un traslado entre obras se cancela desde Traslados; su llegada se corrige con un ajuste.
+  const puedeRevertir = proyecto.permisos.ajustes && activo && mov.tipo !== 'reversion' && !revertidoPor && !traslado;
+  const llegaDe = mov.tipo === 'traslado' && mov.destino?.startsWith('Llega de ') ? mov.destino.slice('Llega de '.length) : null;
   const conCostos = proyecto.permisos.verCostos && costos.size > 0;
   const persona = mov.persona?.nombre ?? mov.persona_nombre;
   const totalValor = lineas.reduce((s, l) => {
@@ -287,7 +296,13 @@ export function DetalleMovimiento() {
             {mov.compra && <Dato etiqueta="Compra urgente"><Link className="font-medium underline" to={`${raiz}/compras-urgentes/${mov.compra.id}`}>{numeroMovimiento(mov.compra.numero)}</Link></Dato>}
             {mov.tipo === 'compra_urgente' && !mov.proveedor && mov.notas && <Dato etiqueta="Proveedor">{mov.notas}</Dato>}
             {persona && <Dato etiqueta={mov.tipo === 'devolucion' ? 'Devolvió' : mov.tipo === 'compra_urgente' ? 'Compró' : 'Retiró'}>{persona}</Dato>}
-            {mov.destino && <Dato etiqueta={mov.tipo === 'devolucion' ? 'De dónde regresa' : mov.tipo === 'traslado' ? 'A dónde va' : 'Para qué'}>{mov.destino}</Dato>}
+            {llegaDe ? <Dato etiqueta="De dónde llega">{llegaDe}</Dato>
+              : mov.destino && <Dato etiqueta={mov.tipo === 'devolucion' ? 'De dónde regresa' : mov.tipo === 'traslado' ? 'A dónde va' : 'Para qué'}>{mov.destino}</Dato>}
+            {traslado && (
+              <Dato etiqueta="Traslado entre obras">
+                <Link className="font-medium underline" to={`${raiz}/traslados/${traslado.id}`}>{numeroTraslado(traslado.numero)}</Link> · <PillEstadoTraslado estado={traslado.estado} />
+              </Dato>
+            )}
             {mov.frente && <Dato etiqueta="Nivel o frente">{mov.frente.nombre}</Dato>}
             {mov.ubicacion_obra && <Dato etiqueta="Ubicación en obra">{mov.ubicacion_obra}</Dato>}
             {mov.motivo && <Dato etiqueta="Motivo">{mov.motivo}</Dato>}

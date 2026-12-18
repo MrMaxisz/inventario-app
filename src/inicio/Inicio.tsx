@@ -7,6 +7,7 @@ import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useSesion } from '../auth/sesion';
 import { textoBodega, useProyecto, type ProyectoActual } from '../proyectos/proyecto';
 import { Cargando, ErrorDeCarga, Llave, Pill } from '../ui/Estados';
+import { numeroTraslado, useTrasladosEnVivo } from '../traslados/api';
 import { numeroMovimiento } from '../movimientos/Movimientos';
 import { lineasPorValorizar, puedeValorizar } from './costos';
 import { revertidos } from '../movimientos/usePorRevisar';
@@ -87,6 +88,19 @@ function usePendientes(proyecto: ProyectoActual, usuarioId: string | undefined) 
         }
       }
 
+      // Traslados de otras obras en camino hacia esta: bodega confirma lo que llegó.
+      if (activo && p.bodega) {
+        const { data, error } = await supabase.from('traslados')
+          .select('id, numero, origen_nombre, enviado_en, lineas:traslado_lineas(count)')
+          .eq('proyecto_destino', proyecto.id).eq('estado', 'en_camino').order('enviado_en');
+        if (error) throw error;
+        for (const t of data) {
+          const n = t.lineas[0]?.count ?? 0;
+          items.push({ clave: `tr-${t.id}`, etiqueta: 'Recibir', tipo: 'alerta', ruta: `${raiz}/traslados/${t.id}`,
+            texto: <>Traslado {numeroTraslado(t.numero)} de {t.origen_nombre} · {n} {n === 1 ? 'material' : 'materiales'} · {fmtFecha(t.enviado_en)}</> });
+        }
+      }
+
       // Entradas con costo estimado: Compras registra el costo real.
       if (puedeValorizar(proyecto)) {
         const lineas = await lineasPorValorizar(proyecto.id);
@@ -148,6 +162,7 @@ function InicioProyecto() {
   const raiz = `/p/${proyecto.id}`;
   const verCostos = proyecto.permisos.verCostos;
   useCambiosEnVivo(proyecto.id, ['saldos', 'movimientos', 'compras_urgentes', 'requisiciones', 'revisiones_entrada'], [['inicio', proyecto.id]]);
+  useTrasladosEnVivo(proyecto.id, [['inicio', proyecto.id]]);
 
   const resumen = useQuery({
     queryKey: ['inicio', proyecto.id, 'resumen'],
@@ -199,7 +214,7 @@ function InicioProyecto() {
   const filasCosto: { nombre: string; valor: number; nota?: string }[] = c ? [
     { nombre: 'Recibido', valor: recibido, nota: 'Entradas, compras urgentes y carga inicial' },
     { nombre: 'Consumido', valor: consumido, nota: 'Salidas a obra menos devoluciones' },
-    { nombre: 'Trasladado', valor: Number(c.trasladado_usd ?? 0), nota: 'Sobrante enviado a otra bodega' },
+    { nombre: 'Trasladado', valor: Number(c.trasladado_usd ?? 0), nota: 'Enviado a otras obras o bodegas, menos lo recibido de otras obras' },
     { nombre: 'Ajustes', valor: Number(c.ajustes_usd ?? 0), nota: 'Conteos, mermas y faltantes' },
     { nombre: 'En bodega', valor: Number(c.existencia_usd ?? 0), nota: 'Valor de la existencia al costo promedio' },
   ] : [];

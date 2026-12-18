@@ -20,7 +20,7 @@ export type TipoSalida = 'salida' | 'devolucion' | 'traslado' | 'ajuste';
 const TIPOS: { valor: TipoSalida; nombre: string; titulo: string; ayuda: string }[] = [
   { valor: 'salida', nombre: 'Salida', titulo: 'Nueva salida', ayuda: 'Material que se despacha a la obra. Resta del inventario y cuenta como consumo.' },
   { valor: 'devolucion', nombre: 'Devolución', titulo: 'Nueva devolución', ayuda: 'Material que regresa de la obra a la bodega. Suma al inventario y descuenta del consumo.' },
-  { valor: 'traslado', nombre: 'Traslado', titulo: 'Nuevo traslado', ayuda: 'Sobrante que sale del proyecto hacia la bodega de la empresa u otro proyecto. Resta, pero no cuenta como consumo.' },
+  { valor: 'traslado', nombre: 'Traslado', titulo: 'Nuevo traslado', ayuda: 'Material que sale hacia otra obra (allá confirman lo que llegó y les entra al mismo costo) o hacia la bodega de la empresa. Resta, pero no cuenta como consumo.' },
   { valor: 'ajuste', nombre: 'Ajuste', titulo: 'Nuevo ajuste', ayuda: 'Corrección por conteo físico, merma o faltante. Cada línea suma o resta.' },
 ];
 
@@ -57,12 +57,14 @@ function useEquipo(proyectoId: string) {
   });
 }
 
-function useOtrosProyectos(proyectoId: string) {
+/** Obras activas a las que se puede enviar (incluye las que la persona no ve). */
+function useObrasDestino(proyectoId: string, activo: boolean) {
   return useQuery({
-    queryKey: ['proyectos', 'otros', proyectoId],
+    queryKey: ['proyectos', 'destinos-traslado', proyectoId],
+    enabled: activo,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('proyectos').select('id, codigo, nombre').eq('estado', 'activo').neq('id', proyectoId).order('nombre');
+      const { data, error } = await supabase.rpc('obras_para_traslado', { p_proyecto: proyectoId });
       if (error) throw error;
       return data;
     },
@@ -86,7 +88,7 @@ export function NuevaSalida() {
   const materiales = useMateriales();
   const existencias = useExistencias(proyecto.id);
   const equipo = useEquipo(proyecto.id);
-  const otros = useOtrosProyectos(proyecto.id);
+  const obras = useObrasDestino(proyecto.id, tipo === 'traslado');
   const usaFrente = tipo === 'salida' || tipo === 'devolucion';
   const frentes = useFrentes(proyecto.id, usaFrente);
   // Lo disponible se actualiza al instante si alguien más despacha a la vez.
@@ -98,6 +100,8 @@ export function NuevaSalida() {
   const [ubicacion, setUbicacion] = useState('');
   const [frente, setFrente] = useState('');
   const [motivo, setMotivo] = useState('');
+  const [modoElegido, setModoElegido] = useState<'obra' | 'fuera' | null>(null);
+  const [obraDestino, setObraDestino] = useState('');
   const [notas, setNotas] = useState('');
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [guardando, setGuardando] = useState(false);
@@ -135,6 +139,9 @@ export function NuevaSalida() {
     return base != null && base > hay ? hay : null;
   }
 
+  // Traslado: a otra obra de la app (con confirmación) o fuera de la app (bodega de la empresa).
+  const modo = modoElegido ?? ((obras.data?.length ?? 0) > 0 ? 'obra' : 'fuera');
+  const aObra = tipo === 'traslado' && modo === 'obra';
   const conPersona = tipo === 'salida' || tipo === 'devolucion';
   const conMotivo = tipo === 'traslado' || tipo === 'ajuste';
   const otraPersona = persona === OTRA;
@@ -142,7 +149,8 @@ export function NuevaSalida() {
   const faltantes: string[] = [];
   if (conPersona && !persona) faltantes.push(tipo === 'salida' ? 'quién retira' : 'quién devuelve');
   if (conPersona && otraPersona && !personaNombre.trim()) faltantes.push('el nombre de la persona');
-  if (tipo !== 'ajuste' && !destino.trim()) faltantes.push(tipo === 'salida' ? 'para qué' : tipo === 'devolucion' ? 'de dónde regresa' : 'a dónde va');
+  if (aObra && !obraDestino) faltantes.push('la obra que recibe');
+  if (tipo !== 'ajuste' && !aObra && !destino.trim()) faltantes.push(tipo === 'salida' ? 'para qué' : tipo === 'devolucion' ? 'de dónde regresa' : 'a dónde va');
   if (conMotivo && !motivo.trim()) faltantes.push('el motivo');
   if (lineas.length === 0) faltantes.push('al menos un material');
   if (lineas.some((l) => (leerNumero(l.cantidad) ?? 0) <= 0)) faltantes.push('las cantidades');
@@ -172,6 +180,18 @@ export function NuevaSalida() {
     const p_frente = frente || undefined;
     setGuardando(true);
     try {
+      if (aObra) {
+        const { data, error: err } = await supabase.rpc('enviar_traslado', { p_proyecto: proyecto.id, p_destino: obraDestino, p_lineas, p_motivo: motivo.trim(), p_notas })
+          .setHeader(CABECERA_CLAVE_ENVIO, envio.clave);
+        if (err) throw err;
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['inventario', proyecto.id] }),
+          queryClient.invalidateQueries({ queryKey: ['movimientos', proyecto.id] }),
+          queryClient.invalidateQueries({ queryKey: ['traslados', proyecto.id] }),
+        ]);
+        navigate(`/p/${proyecto.id}/traslados/${data}`);
+        return;
+      }
       const respuesta =
         tipo === 'salida'
           ? await supabase.rpc('registrar_salida', { p_proyecto: proyecto.id, p_lineas, p_destino: destino.trim(), ...quien, p_ubicacion_obra: ubicacion.trim() || undefined, p_notas, p_frente }).setHeader(CABECERA_CLAVE_ENVIO, envio.clave)
@@ -209,7 +229,7 @@ export function NuevaSalida() {
   if (materiales.isError) return <ErrorDeCarga error={materiales.error} reintentar={() => void materiales.refetch()} />;
   if (existencias.isError) return <ErrorDeCarga error={existencias.error} reintentar={() => void existencias.refetch()} />;
 
-  const etiquetaBoton = { salida: 'Confirmar salida', devolucion: 'Guardar devolución', traslado: 'Confirmar traslado', ajuste: 'Guardar ajuste' }[tipo];
+  const etiquetaBoton = aObra ? 'Enviar a la otra obra' : { salida: 'Confirmar salida', devolucion: 'Guardar devolución', traslado: 'Confirmar traslado', ajuste: 'Guardar ajuste' }[tipo];
 
   return (
     <form className="grid gap-5" onSubmit={(e) => void guardar(e)} noValidate>
@@ -268,13 +288,40 @@ export function NuevaSalida() {
               </div>
             )}
 
-            {tipo !== 'ajuste' && (
+            {tipo === 'traslado' && (
+              <fieldset className="grid gap-2">
+                <legend className="etiqueta mb-1">A dónde va</legend>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="A dónde va">
+                  {([['obra', 'A otra obra'], ['fuera', 'Fuera de la app']] as const).map(([m, texto]) => (
+                    <button key={m} type="button" role="radio" aria-checked={modo === m} disabled={guardando}
+                      className={`chip ${modo === m ? 'chip-activo' : ''}`} onClick={() => setModoElegido(m)}>
+                      {texto}
+                    </button>
+                  ))}
+                </div>
+                {aObra ? (
+                  <>
+                    <select className={`campo ${intento && !obraDestino ? 'border-error' : ''}`} aria-label="Obra que recibe"
+                      value={obraDestino} disabled={guardando || obras.isPending} onChange={(e) => setObraDestino(e.target.value)}>
+                      <option value="">{obras.isPending ? 'Cargando…' : 'Elige la obra que recibe'}</option>
+                      {obras.data?.map((o) => <option key={o.id} value={o.id}>{o.codigo} · {o.nombre}</option>)}
+                    </select>
+                    {obras.isError && <ErrorDeCarga error={obras.error} reintentar={() => void obras.refetch()} />}
+                    <p className="text-xs text-tenue">Sale de aquí al enviarlo. Entra a la otra obra cuando allá confirmen lo que llegó, al mismo costo.</p>
+                  </>
+                ) : (
+                  <p className="text-xs text-tenue">Para la bodega de la empresa u otro lugar fuera de la app: solo resta de esta obra.</p>
+                )}
+              </fieldset>
+            )}
+
+            {tipo !== 'ajuste' && !aObra && (
               <label className="grid gap-1">
                 <span className="etiqueta">{tipo === 'salida' ? 'Para qué' : tipo === 'devolucion' ? 'De dónde regresa o por qué' : 'A dónde va'}</span>
                 <input
                   className={`campo ${intento && !destino.trim() ? 'border-error' : ''}`}
                   list={tipo === 'traslado' ? idDestinos : undefined}
-                  placeholder={tipo === 'salida' ? 'Ej.: circuitos de alumbrado nivel 2' : tipo === 'devolucion' ? 'Ej.: sobró del tablero TD-2' : 'Bodega de la empresa u otro proyecto'}
+                  placeholder={tipo === 'salida' ? 'Ej.: circuitos de alumbrado nivel 2' : tipo === 'devolucion' ? 'Ej.: sobró del tablero TD-2' : 'Bodega de la empresa u otro lugar'}
                   value={destino}
                   disabled={guardando}
                   onChange={(e) => setDestino(e.target.value)}
@@ -282,7 +329,6 @@ export function NuevaSalida() {
                 {tipo === 'traslado' && (
                   <datalist id={idDestinos}>
                     <option value={BODEGA_EMPRESA} />
-                    {otros.data?.map((p) => <option key={p.id} value={`${p.codigo} · ${p.nombre}`} />)}
                   </datalist>
                 )}
               </label>
