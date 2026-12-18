@@ -15,7 +15,7 @@ export function accionesRegistro(p: ProyectoActual): Accion[] {
       { ruta: 'registrar/entrada', nombre: 'Entrada de material', detalle: 'Con proveedor, factura u OC y foto' },
       { ruta: 'registrar/salida?tipo=salida', nombre: 'Salida a obra', detalle: 'Quién retira, para qué y dónde' },
       { ruta: 'registrar/salida?tipo=devolucion', nombre: 'Devolución de obra', detalle: 'Material que regresa a bodega' },
-      { ruta: 'registrar/salida?tipo=traslado', nombre: 'Traslado de sobrante', detalle: 'A la bodega de la empresa u otro proyecto' },
+      { ruta: 'registrar/salida?tipo=traslado', nombre: 'Traslado', detalle: 'A otra obra o a la bodega de la empresa' },
     );
   }
   if (puedeCrearRequisicion(p)) acciones.push({ ruta: 'requisiciones/nueva', nombre: 'Requisición a Compras', detalle: 'Pedir material para la obra' });

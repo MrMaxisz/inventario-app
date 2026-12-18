@@ -70,6 +70,8 @@ const router = createBrowserRouter([
           { path: 'requisiciones/nueva', lazy: () => import('./requisiciones/EditarRequisicion').then((m) => ({ Component: m.EditarRequisicion })) },
           { path: 'requisiciones/:requisicionId', lazy: () => import('./requisiciones/DetalleRequisicion').then((m) => ({ Component: m.DetalleRequisicion })) },
           { path: 'requisiciones/:requisicionId/editar', lazy: () => import('./requisiciones/EditarRequisicion').then((m) => ({ Component: m.EditarRequisicion })) },
+          { path: 'traslados', lazy: () => import('./traslados/Traslados').then((m) => ({ Component: m.Traslados })) },
+          { path: 'traslados/:trasladoId', lazy: () => import('./traslados/DetalleTraslado').then((m) => ({ Component: m.DetalleTraslado })) },
           { path: 'compras-urgentes', lazy: () => import('./urgentes/ComprasUrgentes').then((m) => ({ Component: m.ComprasUrgentes })) },
           { path: 'compras-urgentes/:compraId', lazy: () => import('./urgentes/DetalleCompraUrgente').then((m) => ({ Component: m.DetalleCompraUrgente })) },
           { path: 'movimientos', lazy: () => import('./movimientos/Movimientos').then((m) => ({ Component: m.Movimientos })) },

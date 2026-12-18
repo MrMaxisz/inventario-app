@@ -11,6 +11,7 @@ import { MenuRegistrar, accionesRegistro } from './MenuRegistrar';
 import { usePorRevisar } from '../movimientos/usePorRevisar';
 import { useComprasPorDecidir } from '../urgentes/ComprasUrgentes';
 import { useRequisicionesPorAtender } from '../requisiciones/comun';
+import { usePorRecibir } from '../traslados/api';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { usePendientes, useVencidas } from '../herramientas/api';
 import { veCierre } from '../proyectos/cierre';
@@ -25,6 +26,7 @@ const SECCIONES = [
   { ruta: 'movimientos', nombre: 'Movimientos', icono: 'M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3' },
   { ruta: 'requisiciones', nombre: 'Requisiciones', icono: 'M9 4h6l1 2h3v15H5V6h3zM9 4v3h6V4M8 11h8M8 15h5' },
   { ruta: 'compras-urgentes', nombre: 'Compras urgentes', icono: 'M5 6h15l-2 8H7L5 3H2M9 20a1 1 0 100-2 1 1 0 000 2zM17 20a1 1 0 100-2 1 1 0 000 2z' },
+  { ruta: 'traslados', nombre: 'Traslados', icono: 'M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4' },
   { ruta: 'herramientas', nombre: 'Herramientas', icono: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z' },
   { ruta: 'frentes', nombre: 'Niveles y frentes', icono: 'M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4' },
   { ruta: 'presupuesto', nombre: 'Presupuesto', icono: 'M4 5h16v14H4zM4 10h16M9 10v9M15 10v9', soloCostos: true },
@@ -114,6 +116,7 @@ export function ProyectoLayout() {
   const porRevisar = usePorRevisar(p0?.id ?? '', veRevisiones);
   const porDecidir = useComprasPorDecidir(p0 ?? undefined, perfil?.id);
   const porAtender = useRequisicionesPorAtender(p0 ?? undefined);
+  const porRecibir = usePorRecibir(transporte ? undefined : p0 ?? undefined);
   // Préstamos de herramientas vencidos: los atiende bodega.
   const vencidas = useVencidas(p0 && p0.permisos.bodega ? p0.id : undefined);
   // Solicitudes de herramientas por despachar (bodega), al instante.
@@ -131,6 +134,7 @@ export function ProyectoLayout() {
     movimientos: veRevisiones ? porRevisar.data : undefined,
     requisiciones: porAtender.data,
     'compras-urgentes': porDecidir.data,
+    traslados: porRecibir.data,
     herramientas: (vencidas.data ?? 0) + (pendientes.data ?? 0) || undefined,
   };
 

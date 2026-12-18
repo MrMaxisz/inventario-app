@@ -106,7 +106,7 @@ flowchart TD
 
 **Flujos hermanos** (misma pantalla, otra opción):
 - **Devolución de obra:** el material que regresa a bodega suma al stock y descuenta del consumo. Si se elige un frente, el descuento se refleja en su consumo.
-- **Traslado de sobrante:** material que sale del proyecto (a la bodega de la empresa o a otro proyecto). Resta, exige motivo y **no** cuenta como consumo.
+- **Traslado:** material que sale del proyecto. Resta, exige motivo y **no** cuenta como consumo. Si va **a otra obra de la app**, la otra obra confirma lo que llegó (ver *Traslados entre obras*); si va a la bodega de la empresa u otro lugar fuera de la app, solo resta aquí.
 - **Ajuste:** corrección por conteo o merma. Suma o resta, exige motivo y requiere el permiso de ajustes.
 
 ---
@@ -258,3 +258,28 @@ Desde **Mis proyectos → Ver todas las obras** (aparece con dos o más obras ac
 - **Indicadores de los últimos 30 días** por obra (tiempo de aprobación, entregas a tiempo, recepciones sin diferencias, herramientas devueltas a tiempo).
 
 No hay permisos nuevos: cada dato sale con las mismas reglas de la base, así que cada persona ve solo sus obras y los montos solo donde tiene «ver costos».
+
+## Traslados entre obras (18/12/2026)
+
+Material que pasa de una obra a otra, con confirmación de quien recibe. Lo hacen bodeguero y residente (y el admin) de cada obra.
+
+```mermaid
+flowchart LR
+  A[Obra que envía:<br/>＋ Registrar → Traslado → A otra obra] --> B[Sale del inventario<br/>TR-0001 «En camino»]
+  B --> C{¿Qué pasa?}
+  C -- Llega --> D[Obra que recibe:<br/>Inicio → Recibir<br/>confirma cantidades]
+  D --> E[Entra al inventario<br/>al mismo costo]
+  C -- Error al enviar --> F[Obra que envía:<br/>Cancelar con motivo]
+  F --> G[Vuelve al inventario]
+```
+
+1. **Enviar.** En **＋ Registrar → Traslado**, elige **A otra obra**, la obra que recibe, el motivo y los materiales. Al guardar, el material sale del inventario de inmediato (no se puede usar mientras va en camino) y queda el traslado **TR-0001 · En camino**.
+2. **Recibir.** La obra que recibe lo ve en **Inicio** («Recibir») y en el menú **Traslados → Por recibir**. Las cantidades vienen llenas con lo enviado. Si llegó menos, se corrige la cantidad y se explica la diferencia (obligatorio). Al confirmar, entra al inventario al **mismo costo unitario** con que salió.
+3. **Cancelar.** Solo la obra que envía, solo mientras va en camino y con motivo. El material vuelve a su inventario con una reversión.
+
+Reglas:
+- No se envía a la misma obra ni a una obra archivada. Una obra con traslados en camino (de salida o de llegada) **no se puede archivar**.
+- Lo que no llegó queda como diferencia anotada en el traslado; no vuelve solo al origen. Si apareció después, la obra que envía lo corrige con un ajuste.
+- El envío no se revierte desde Movimientos (se cancela desde Traslados) y la llegada tampoco (se corrige con un ajuste).
+- En los costos, **Trasladado** es neto: lo enviado a otras obras o bodegas menos lo recibido de otras obras.
+- Sigue existiendo **Fuera de la app** para la bodega de la empresa u otro lugar: solo resta en esta obra.

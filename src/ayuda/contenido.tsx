@@ -50,12 +50,25 @@ export const TAREAS: Tarea[] = [
     quien: 'Bodeguero y residente',
     roles: ['bodeguero', 'residente'],
     pasos: [
-      <>Toca <b>＋ Registrar</b> y elige <b>Salida a obra</b>, <b>Devolución de obra</b> o <b>Traslado de sobrante</b>.</>,
+      <>Toca <b>＋ Registrar</b> y elige <b>Salida a obra</b>, <b>Devolución de obra</b> o <b>Traslado</b>.</>,
       'Agrega los materiales: la pantalla muestra lo disponible en ese momento.',
       'En una salida, indica quién retira y para qué. Si aplica, elige el nivel o frente y anota la ubicación en obra, como el local o circuito.',
       'Guarda. El saldo se actualiza al instante en todas las pantallas.',
     ],
     nota: 'Si no alcanza el material, la app no deja guardar y te dice cuánto hay.',
+  },
+  {
+    id: 'traslado-obra',
+    titulo: 'Enviar o recibir material de otra obra',
+    quien: 'Bodeguero y residente',
+    roles: ['bodeguero', 'residente'],
+    pasos: [
+      <>Para enviar: <b>＋ Registrar → Traslado</b>, elige <b>A otra obra</b>, la obra que recibe, el motivo y los materiales. Sale del inventario al guardar.</>,
+      <>Para recibir: en <b>Inicio</b> o en <b>Traslados → Por recibir</b>, abre el traslado. Las cantidades vienen llenas con lo enviado.</>,
+      'Si llegó menos, cambia la cantidad y explica la diferencia. Toca «Confirmar lo que llegó»: entra al inventario al mismo costo.',
+      'Si lo enviaste por error y todavía no lo reciben, ábrelo en Traslados y cancélalo con el motivo: el material vuelve a tu obra.',
+    ],
+    nota: 'Una obra con traslados en camino no se puede archivar.',
   },
   {
     id: 'requisicion',
