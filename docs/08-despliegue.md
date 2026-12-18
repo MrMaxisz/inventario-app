@@ -176,3 +176,28 @@ Dos cosas a verificar cuando exista el repositorio: el plazo de inactividad tras
 
 - **Respaldo semanal:** listo en `.github/workflows/respaldo.yml`. Falta crear los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE` y correrlo una vez a mano. Pasos completos y restauración en `12-respaldos.md`.
 - **Correos de Auth en español:** listos en `supabase/templates/` y en `config.toml`. En la nube **no se pueden aplicar hasta configurar el SMTP de la empresa**: el plan gratuito no permite plantillas propias con el correo incluido (confirmado el 05/12/2026). Después se aplican con `npx supabase config push`, respondiendo `y` solo a Auth. Todo está en `13-correos.md`.
+
+## App con datos reales (desde el 18/12/2026)
+
+Además de la demo hay un proyecto **solo para datos reales**:
+
+| | Demo (capacitar) | Real (trabajar) |
+|---|---|---|
+| Supabase | `xzangbrqytvnqrahpdmq` (`[remotes.nube]`) | `jriltvvttggomxpesmln` (`[remotes.real]`), región us-west-2 |
+| Pages | `inventario-demo-f5c.pages.dev` | `inventario-obras.pages.dev` |
+| Variables | `.env.nube.local` | `.env.real.local` (no se sube al repositorio) |
+| Publicar | `npm run publicar` | `npm run publicar:real` |
+
+La carpeta queda **vinculada a la demo**. Para llevar una migración nueva al proyecto real:
+
+```powershell
+npx supabase link --project-ref jriltvvttggomxpesmln
+npx supabase db push --linked
+npx supabase link --project-ref xzangbrqytvnqrahpdmq
+```
+
+Si cambia la función `admin-usuarios`: `npx supabase functions deploy admin-usuarios --project-ref jriltvvttggomxpesmln`.
+
+**Correos:** con el plan gratuito y el correo incluido de Supabase no se pueden cambiar las plantillas, así que las invitaciones salen en inglés y con un límite bajo por hora (verificar). Al configurar el SMTP (`13-correos.md`) se suben las plantillas en español con `npx supabase config push --project-ref jriltvvttggomxpesmln`. Hasta entonces, ese comando falla en las plantillas: para cambiar solo lo demás de Auth hay que usar una copia de `config.toml` sin las secciones `auth.email.template` ni `auth.email.notification` (con `--workdir`). Tampoco se aplicaron los cambios de pooler ni de storage vector.
+
+**Primer administrador:** se invitó por la API de Auth y se marcó `es_admin` el 18/12/2026. Los demás se invitan desde la app, en **Usuarios**.

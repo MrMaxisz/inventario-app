@@ -465,3 +465,11 @@ project_id = "xzangbrqytvnqrahpdmq"
 [remotes.nube.auth]
 site_url = "https://inventario-demo-f5c.pages.dev"
 additional_redirect_urls = ["https://inventario-demo-f5c.pages.dev/**", "http://localhost:5175/**"]
+
+# Proyecto con datos reales (creado el 18/12/2026). Mismo uso que el de la demo.
+[remotes.real]
+project_id = "jriltvvttggomxpesmln"
+
+[remotes.real.auth]
+site_url = "https://inventario-obras.pages.dev"
+additional_redirect_urls = ["https://inventario-obras.pages.dev/**"]
