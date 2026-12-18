@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { supabase, type Enums } from '../lib/supabase';
-import { fmtFechaHora, nombreTipoMovimiento } from '../lib/formato';
+import { fmtFechaHora, hoySV, nombreTipoMovimiento } from '../lib/formato';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useProyecto } from '../proyectos/proyecto';
 import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
@@ -25,6 +25,24 @@ const inicioDia = (fecha: string) => `${fecha}T00:00:00-06:00`;
 const finDia = (fecha: string) => `${fecha}T23:59:59.999-06:00`;
 
 export const numeroMovimiento = (n: number) => `#${n}`;
+
+/** Resta días a una fecha AAAA-MM-DD (sin depender de la zona horaria del teléfono). */
+function restarDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - dias);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Atajos de fecha: ahorran abrir el calendario del teléfono. */
+function rangosRapidos(): { nombre: string; desde: string; hasta: string }[] {
+  const hoy = hoySV();
+  return [
+    { nombre: 'Hoy', desde: hoy, hasta: hoy },
+    { nombre: 'Ayer', desde: restarDias(hoy, 1), hasta: restarDias(hoy, 1) },
+    { nombre: 'Últimos 7 días', desde: restarDias(hoy, 6), hasta: hoy },
+    { nombre: 'Este mes', desde: `${hoy.slice(0, 8)}01`, hasta: hoy },
+  ];
+}
 
 /** Una relación uno a uno puede llegar como objeto o como lista de un elemento. */
 export function uno<T>(x: T | T[] | null | undefined): T | null {
@@ -102,6 +120,17 @@ export function Movimientos() {
           {FILTROS.map((f) => (
             <button key={f.valor} className={`chip ${filtro === f.valor ? 'chip-activo' : ''}`} onClick={() => setFiltro(f.valor)}>{f.nombre}</button>
           ))}
+        </div>
+        <div className="fila-chips" role="group" aria-label="Periodo">
+          {rangosRapidos().map((r) => {
+            const activo = desde === r.desde && hasta === r.hasta;
+            return (
+              <button key={r.nombre} className={`chip ${activo ? 'chip-activo' : ''}`} aria-pressed={activo}
+                onClick={() => { if (activo) { setDesde(''); setHasta(''); } else { setDesde(r.desde); setHasta(r.hasta); } }}>
+                {r.nombre}
+              </button>
+            );
+          })}
         </div>
         <div className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
           <label className="grid gap-1">

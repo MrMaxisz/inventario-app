@@ -11,6 +11,7 @@ import { useEnLinea } from '../lib/useEnLinea';
 import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
+import { VisorFoto } from '../ui/VisorFoto';
 import { numeroRequisicion } from '../requisiciones/comun';
 import { numeroMovimiento, uno } from './Movimientos';
 import { puedeValorizar } from '../inicio/costos';
@@ -33,20 +34,22 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode })
 
 export function FotoComprobante({ ruta }: { ruta: string }) {
   const url = useQuery({ queryKey: ['foto', ruta], staleTime: 50 * 60_000, queryFn: () => urlComprobante(ruta) });
+  const [abierta, setAbierta] = useState(false);
   if (url.isPending) return <div className="grid min-h-40 place-items-center rounded-md bg-suave text-sm text-tenue">Cargando foto…</div>;
   if (url.isError) return <Aviso tipo="error">{mensajeDeError(url.error)}</Aviso>;
   return (
-    <a
-      href={url.data}
-      target="_blank"
-      rel="noreferrer"
-      // En el escritorio no se abren ventanas nuevas: la foto se abre en el navegador.
-      onClick={esEscritorio() ? (e) => { e.preventDefault(); void abrirFotoComprobante(url.data); } : undefined}
-      className="block overflow-hidden rounded-md border border-linea bg-suave"
-      title="Abrir la foto en tamaño completo"
-    >
-      <img src={url.data} alt="Foto del comprobante" className="max-h-96 w-full object-contain" />
-    </a>
+    <>
+      <button type="button" onClick={() => setAbierta(true)} title="Ver la foto en grande"
+        className="relative block w-full overflow-hidden rounded-md border border-linea bg-suave">
+        <img src={url.data} alt="Foto del comprobante" className="max-h-96 w-full object-contain" />
+        <span className="absolute bottom-2 right-2 rounded-full bg-tinta/80 px-2.5 py-1 text-xs font-medium text-white">Ver en grande</span>
+      </button>
+      {abierta && (
+        <VisorFoto url={url.data} alt="Foto del comprobante" cerrar={() => setAbierta(false)}
+          // En el escritorio no se abren ventanas nuevas: la foto se abre en el navegador.
+          abrirOriginal={() => { if (esEscritorio()) void abrirFotoComprobante(url.data); else window.open(url.data, '_blank', 'noopener'); }} />
+      )}
+    </>
   );
 }
 

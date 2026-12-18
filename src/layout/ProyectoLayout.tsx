@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { useMenu } from './useMenu';
 import { useCargarProyecto, ProyectoProvider, textoBodega } from '../proyectos/proyecto';
@@ -133,6 +134,17 @@ export function ProyectoLayout() {
     herramientas: (vencidas.data ?? 0) + (pendientes.data ?? 0) || undefined,
   };
 
+  // Alto del encabezado del celular: lo usan las barras que quedan fijas debajo (p. ej. el buscador).
+  const encabezado = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    const raiz = document.documentElement;
+    const medir = () => raiz.style.setProperty('--alto-encabezado', `${el.offsetHeight}px`);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => { obs.disconnect(); raiz.style.removeProperty('--alto-encabezado'); };
+  }, []);
+
   if (consulta.isPending) return <Cargando pantallaCompleta />;
   if (consulta.isError) return <div className="p-6"><ErrorDeCarga error={consulta.error} reintentar={() => void consulta.refetch()} /></div>;
   if (!consulta.data) {
@@ -189,11 +201,11 @@ export function ProyectoLayout() {
 
         <div className="flex min-h-dvh min-w-0 flex-col">
           {/* Encabezado (celular) */}
-          <header className="sticky top-0 z-20 border-b border-linea bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
-            <div className="flex items-center justify-between gap-3 px-4 py-2">
-              <Link to="/" className="min-w-0">
-                <p className="truncate font-semibold leading-tight">{p.nombre}</p>
-                <p className="truncate text-xs text-tenue">Bodega: {textoBodega(p.bodega)} · cambiar ▾</p>
+          {/* Una sola línea para dejar más alto a la pantalla. Los encargados de bodega se ven en Inicio. */}
+          <header ref={encabezado} className="sticky top-0 z-20 border-b border-linea bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+            <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-1">
+              <Link to="/" className="min-w-0 truncate text-sm font-semibold" title="Cambiar de proyecto">
+                <span className="font-mono text-xs font-normal text-tenue">{p.codigo}</span> {p.nombre} <span className="text-tenue" aria-hidden="true">▾</span>
               </Link>
               <EstadoConexion />
             </div>

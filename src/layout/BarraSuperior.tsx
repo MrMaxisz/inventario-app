@@ -44,8 +44,9 @@ export function FranjaSinConexion() {
     <div ref={caja} className="z-30 md:sticky md:top-0">
       <a href="#contenido" className="saltar" onClick={saltarAlContenido}>Saltar al contenido</a>
       {esInvitado && (
-        <div className="bg-alerta-fondo px-4 py-2 text-center text-sm font-semibold text-alerta">
-          Entraste como invitado: solo puedes consultar. Los datos son ficticios.
+        <div className="bg-alerta-fondo px-4 py-1.5 text-center text-xs font-semibold text-alerta sm:py-2 sm:text-sm">
+          <span className="sm:hidden">Invitado: solo consulta · datos ficticios</span>
+          <span className="max-sm:hidden">Entraste como invitado: solo puedes consultar. Los datos son ficticios.</span>
         </div>
       )}
       {!enLinea && (
