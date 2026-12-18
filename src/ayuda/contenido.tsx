@@ -71,6 +71,19 @@ export const TAREAS: Tarea[] = [
     nota: 'Una obra con traslados en camino no se puede archivar.',
   },
   {
+    id: 'conteo-fisico',
+    titulo: 'Hacer un conteo físico de la bodega',
+    quien: 'Bodeguero y residente; lo aplica quien tiene permiso de ajustes',
+    roles: ['bodeguero', 'residente', 'gerente'],
+    pasos: [
+      <>Entra a <b>Conteo físico</b> (en el menú o en Inventario) y elige <b>Toda la bodega</b> o <b>Algunas categorías</b>. Toca <b>Iniciar conteo</b>.</>,
+      'Cuenta cada material y anota la cantidad. La app no muestra cuánto debería haber. Puedes contar en rollos o cajas: se convierte sola.',
+      'Si encuentras un material que no está en la lista, agrégalo abajo. Usa «Sin contar» para ver lo que falta.',
+      <>En <b>Diferencias</b> se ve lo contado contra lo que decía la app. Quien tiene permiso de ajustes escribe el motivo y toca <b>Aplicar ajuste</b>.</>,
+    ],
+    nota: 'Lo que no cuentes no se toca. Mientras no se aplique, el conteo se puede cancelar y el inventario queda igual.',
+  },
+  {
     id: 'requisicion',
     titulo: 'Pedir material a Compras (requisición)',
     quien: 'Residente o supervisor, gerente, bodeguero y administrador',

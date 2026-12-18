@@ -100,6 +100,10 @@ Reglas que aplica la base para todos: la **unidad base** de un material no cambi
 | Revertir un movimiento (con motivo) | ✅ | — | 🔑 ajustes | 🔑 ajustes | 🔑 ajustes | — | — | — |
 | Enviar traslado a otra obra; cancelarlo mientras va en camino (obra que envía) | ✅ | — | — | ✅ | ✅ | — | — | — |
 | Recibir traslado y confirmar cantidades (obra que recibe) | ✅ | — | — | ✅ | ✅ | — | — | — |
+| Iniciar un conteo físico y contar | ✅ | — | — | ✅ | ✅ | — | — | — |
+| Aplicar un conteo físico (registra el ajuste) | ✅ | — | 🔑 ajustes | 🔑 ajustes | 🔑 ajustes | — | — | — |
+| Cancelar un conteo en curso | ✅ | — | 🔑 ajustes | ✅ | ✅ | — | — | — |
+| Ver conteos y sus diferencias | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Ver traslados de su obra (que salen o que llegan) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Editar o borrar un movimiento | — | — | — | — | — | — | — | — |
 | Subir fotos de facturas y recibos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |

@@ -81,6 +81,9 @@ export function Inventario() {
             {bajos > 0 && <> · <span className="text-alerta">{bajos} bajo mínimo</span></>}
           </p>
         </div>
+        {proyecto.estado === 'activo' && proyecto.permisos.bodega && (
+          <Link to={`/p/${proyecto.id}/conteo`} className="boton">Conteo físico</Link>
+        )}
       </div>
 
       {/* Fijo al bajar: en ventanilla se busca un material tras otro sin volver arriba. */}

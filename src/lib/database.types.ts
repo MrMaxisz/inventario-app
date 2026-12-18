@@ -113,6 +113,112 @@ isOneToOne: false
       referencedColumns: ["proyecto_id"]
     }
                   ]
+                },"conteo_lineas": {
+                  Row: {
+                    "agregado": boolean,"contado": number | null,"contado_en": string | null,"contado_por": string | null,"conteo_id": string,"diferencia": number | null,"esperado_al_contar": number | null,"esperado_inicio": number,"id": string,"material_id": string,"nota": string | null,"proyecto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agregado"?: boolean,"contado"?: number | null,"contado_en"?: string | null,"contado_por"?: string | null,"conteo_id": string,"diferencia"?: never,"esperado_al_contar"?: number | null,"esperado_inicio": number,"id"?: string,"material_id": string,"nota"?: string | null,"proyecto_id": string
+                  }
+                  Update: {
+                    "agregado"?: boolean,"contado"?: number | null,"contado_en"?: string | null,"contado_por"?: string | null,"conteo_id"?: string,"diferencia"?: never,"esperado_al_contar"?: number | null,"esperado_inicio"?: number,"id"?: string,"material_id"?: string,"nota"?: string | null,"proyecto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conteo_lineas_contado_por_fkey"
+      columns: ["contado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteo_lineas_conteo_id_fkey"
+      columns: ["conteo_id"]
+isOneToOne: false
+      referencedRelation: "conteos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteo_lineas_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteo_lineas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteo_lineas_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
+                },"conteos": {
+                  Row: {
+                    "aplicado_en": string | null,"aplicado_por": string | null,"cancelado_en": string | null,"cancelado_por": string | null,"categorias": (string)[] | null,"estado": Database["public"]['Enums']["estado_conteo"],"id": string,"iniciado_en": string,"iniciado_por": string,"motivo": string | null,"motivo_cancelacion": string | null,"movimiento_id": string | null,"notas": string | null,"numero": number,"proyecto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aplicado_en"?: string | null,"aplicado_por"?: string | null,"cancelado_en"?: string | null,"cancelado_por"?: string | null,"categorias"?: (string)[] | null,"estado"?: Database["public"]['Enums']["estado_conteo"],"id"?: string,"iniciado_en"?: string,"iniciado_por"?: string,"motivo"?: string | null,"motivo_cancelacion"?: string | null,"movimiento_id"?: string | null,"notas"?: string | null,"numero"?: never,"proyecto_id": string
+                  }
+                  Update: {
+                    "aplicado_en"?: string | null,"aplicado_por"?: string | null,"cancelado_en"?: string | null,"cancelado_por"?: string | null,"categorias"?: (string)[] | null,"estado"?: Database["public"]['Enums']["estado_conteo"],"id"?: string,"iniciado_en"?: string,"iniciado_por"?: string,"motivo"?: string | null,"motivo_cancelacion"?: string | null,"movimiento_id"?: string | null,"notas"?: string | null,"numero"?: never,"proyecto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conteos_aplicado_por_fkey"
+      columns: ["aplicado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteos_cancelado_por_fkey"
+      columns: ["cancelado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteos_iniciado_por_fkey"
+      columns: ["iniciado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteos_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: true
+      referencedRelation: "movimientos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteos_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: true
+      referencedRelation: "v_kardex"
+      referencedColumns: ["movimiento_id"]
+    },{
+      foreignKeyName: "conteos_movimiento_id_fkey"
+      columns: ["movimiento_id"]
+isOneToOne: true
+      referencedRelation: "v_lineas_movimiento"
+      referencedColumns: ["movimiento_id"]
+    },{
+      foreignKeyName: "conteos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conteos_proyecto_id_fkey"
+      columns: ["proyecto_id"]
+isOneToOne: false
+      referencedRelation: "v_costos_proyecto"
+      referencedColumns: ["proyecto_id"]
+    }
+                  ]
                 },"cotizacion_lineas": {
                   Row: {
                     "cotizacion_id": string,"linea_id": string,"notas": string | null,"precio_unitario": number,"proyecto_id": string
@@ -2241,6 +2347,12 @@ isOneToOne: false
               "activo": boolean,"correo": string,"creado_en": string,"es_admin": boolean,"id": string,"invitado_en": string,"nombre": string,"pendiente": boolean,"proyectos": number,"telefono": string,"ultimo_ingreso": string
             }[]
                            },
+"agregar_a_conteo":
+{ Args: { "p_conteo": string,"p_material": string }; Returns: string
+                           },
+"aplicar_conteo":
+{ Args: { "p_conteo": string,"p_motivo": string }; Returns: string
+                           },
 "archivar_proyecto":
 { Args: { "p_nota"?: string,"p_proyecto": string }; Returns: undefined
                            },
@@ -2250,6 +2362,9 @@ isOneToOne: false
 "cambiar_herramienta":
 { Args: { "p_estado": Database["public"]['Enums']["estado_herramienta"],"p_herramienta": string,"p_motivo": string,"p_proyecto": string }; Returns: undefined
                            },
+"cancelar_conteo":
+{ Args: { "p_conteo": string,"p_motivo": string }; Returns: undefined
+                           },
 "cancelar_solicitud_herramienta":
 { Args: { "p_solicitud": string }; Returns: undefined
                            },
@@ -2258,6 +2373,11 @@ isOneToOne: false
                            },
 "cargar_inventario_inicial":
 { Args: { "p_lineas": Json,"p_notas"?: string,"p_nuevos": Json,"p_proyecto": string }; Returns: string
+                           },
+"categorias_para_conteo":
+{ Args: { "p_proyecto": string }; Returns: {
+              "categoria": string,"materiales": number
+            }[]
                            },
 "cerrar_imprevisto":
 { Args: { "p_estado": string,"p_id": string,"p_nota": string }; Returns: undefined
@@ -2271,6 +2391,9 @@ isOneToOne: false
 { Args: { "p_ids": (string)[] }; Returns: {
               "correo": string,"id": string,"telefono": string
             }[]
+                           },
+"contar_material":
+{ Args: { "p_cantidad": number,"p_linea": string,"p_nota"?: string,"p_unidad"?: string }; Returns: undefined
                            },
 "decidir_compra_urgente":
 { Args: { "p_aceptar": boolean,"p_compra": string,"p_nota"?: string }; Returns: string
@@ -2332,6 +2455,9 @@ isOneToOne: false
                            },
 "indicadores_proyecto":
 { Args: { "p_desde": string,"p_hasta": string,"p_proyecto": string }; Returns: Json
+                           },
+"iniciar_conteo":
+{ Args: { "p_categorias"?: (string)[],"p_notas"?: string,"p_proyecto": string }; Returns: string
                            },
 "latido":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -2437,7 +2563,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","estado_solicitud_herramienta": "pendiente"|"despachada"|"rechazada"|"cancelada","estado_traslado": "en_camino"|"recibido"|"cancelado","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura"|"transporte","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_sugerencia": "pregunta"|"sugerencia"|"problema","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
+            "condicion_herramienta": "buena"|"danada"|"extraviada","estado_compra_urgente": "pendiente"|"confirmada"|"aprobada"|"rechazada","estado_conteo": "en_curso"|"aplicado"|"cancelado","estado_herramienta": "disponible"|"prestada"|"mantenimiento"|"danada"|"extraviada"|"baja","estado_proyecto": "activo"|"archivado","estado_requisicion": "borrador"|"enviada"|"aprobada"|"rechazada"|"comprada"|"recibida","estado_solicitud_herramienta": "pendiente"|"despachada"|"rechazada"|"cancelada","estado_traslado": "en_camino"|"recibido"|"cancelado","rol_proyecto": "compras"|"gerente"|"bodeguero"|"residente"|"tecnico"|"lectura"|"transporte","tipo_documento": "factura"|"ccf"|"ticket"|"remision"|"otro","tipo_movimiento": "carga_inicial"|"entrada"|"compra_urgente"|"salida"|"devolucion"|"traslado"|"ajuste"|"reversion","tipo_proveedor": "empresa"|"ferreteria"|"persona","tipo_sugerencia": "pregunta"|"sugerencia"|"problema","tipo_unidad": "conteo"|"longitud"|"peso"|"volumen"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2553,7 +2679,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"estado_solicitud_herramienta": ["pendiente", "despachada", "rechazada", "cancelada"],"estado_traslado": ["en_camino", "recibido", "cancelado"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura", "transporte"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_sugerencia": ["pregunta", "sugerencia", "problema"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
+            "condicion_herramienta": ["buena", "danada", "extraviada"],"estado_compra_urgente": ["pendiente", "confirmada", "aprobada", "rechazada"],"estado_conteo": ["en_curso", "aplicado", "cancelado"],"estado_herramienta": ["disponible", "prestada", "mantenimiento", "danada", "extraviada", "baja"],"estado_proyecto": ["activo", "archivado"],"estado_requisicion": ["borrador", "enviada", "aprobada", "rechazada", "comprada", "recibida"],"estado_solicitud_herramienta": ["pendiente", "despachada", "rechazada", "cancelada"],"estado_traslado": ["en_camino", "recibido", "cancelado"],"rol_proyecto": ["compras", "gerente", "bodeguero", "residente", "tecnico", "lectura", "transporte"],"tipo_documento": ["factura", "ccf", "ticket", "remision", "otro"],"tipo_movimiento": ["carga_inicial", "entrada", "compra_urgente", "salida", "devolucion", "traslado", "ajuste", "reversion"],"tipo_proveedor": ["empresa", "ferreteria", "persona"],"tipo_sugerencia": ["pregunta", "sugerencia", "problema"],"tipo_unidad": ["conteo", "longitud", "peso", "volumen"]
           }
         }
 } as const

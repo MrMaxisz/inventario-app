@@ -12,6 +12,7 @@ import { CABECERA_CLAVE_ENVIO, useClaveEnvio } from '../lib/claveEnvio';
 import { useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
 import { PillEstadoTraslado, numeroTraslado } from '../traslados/api';
+import { numeroConteo } from '../conteo/api';
 import { VisorFoto } from '../ui/VisorFoto';
 import { numeroRequisicion } from '../requisiciones/comun';
 import { numeroMovimiento, uno } from './Movimientos';
@@ -125,7 +126,7 @@ export function DetalleMovimiento() {
   const datos = useQuery({
     queryKey: clave,
     queryFn: async () => {
-      const [mov, lineas, reversion, traslado] = await Promise.all([
+      const [mov, lineas, reversion, traslado, conteo] = await Promise.all([
         supabase
           .from('movimientos')
           .select(`*, proveedor:proveedores(nombre),
@@ -154,11 +155,14 @@ export function DetalleMovimiento() {
         supabase.from('traslados').select('id, numero, estado')
           .or(`movimiento_salida_id.eq.${movimientoId},movimiento_entrada_id.eq.${movimientoId},movimiento_cancelacion_id.eq.${movimientoId}`)
           .maybeSingle(),
+        // Ajuste que salió de un conteo físico.
+        supabase.from('conteos').select('id, numero').eq('movimiento_id', movimientoId!).maybeSingle(),
       ]);
       if (mov.error) throw mov.error;
       if (lineas.error) throw lineas.error;
       if (reversion.error) throw reversion.error;
       if (traslado.error) throw traslado.error;
+      if (conteo.error) throw conteo.error;
       if (!mov.data) return null;
       let original: { id: string; numero: number; tipo: string } | null = null;
       if (mov.data.movimiento_revertido_id) {
@@ -176,6 +180,7 @@ export function DetalleMovimiento() {
         revertidoPor: reversion.data,
         original,
         traslado: traslado.data,
+        conteo: conteo.data,
       };
     },
   });
@@ -197,14 +202,14 @@ export function DetalleMovimiento() {
     );
   }
 
-  const { mov, lineas, costos, revertidoPor, original, traslado } = datos.data;
+  const { mov, lineas, costos, revertidoPor, original, traslado, conteo } = datos.data;
   const revision = uno(mov.revision);
   // Una entrada revertida ya no necesita revisión.
   const porRevisar = mov.requiere_revision && !revision && !revertidoPor;
   const puedeRevisar = puedeRevisarEntrada(proyecto.permisos);
   const activo = proyecto.estado === 'activo';
-  // Un traslado entre obras se cancela desde Traslados; su llegada se corrige con un ajuste.
-  const puedeRevertir = proyecto.permisos.ajustes && activo && mov.tipo !== 'reversion' && !revertidoPor && !traslado;
+  // Un traslado entre obras se cancela desde Traslados y su llegada se corrige con un ajuste; el ajuste de un conteo tampoco se revierte.
+  const puedeRevertir = proyecto.permisos.ajustes && activo && mov.tipo !== 'reversion' && !revertidoPor && !traslado && !conteo;
   const llegaDe = mov.tipo === 'traslado' && mov.destino?.startsWith('Llega de ') ? mov.destino.slice('Llega de '.length) : null;
   const conCostos = proyecto.permisos.verCostos && costos.size > 0;
   const persona = mov.persona?.nombre ?? mov.persona_nombre;
@@ -298,6 +303,11 @@ export function DetalleMovimiento() {
             {persona && <Dato etiqueta={mov.tipo === 'devolucion' ? 'Devolvió' : mov.tipo === 'compra_urgente' ? 'Compró' : 'Retiró'}>{persona}</Dato>}
             {llegaDe ? <Dato etiqueta="De dónde llega">{llegaDe}</Dato>
               : mov.destino && <Dato etiqueta={mov.tipo === 'devolucion' ? 'De dónde regresa' : mov.tipo === 'traslado' ? 'A dónde va' : 'Para qué'}>{mov.destino}</Dato>}
+            {conteo && (
+              <Dato etiqueta="Conteo físico">
+                <Link className="font-medium underline" to={`${raiz}/conteo/${conteo.id}`}>{numeroConteo(conteo.numero)}</Link>
+              </Dato>
+            )}
             {traslado && (
               <Dato etiqueta="Traslado entre obras">
                 <Link className="font-medium underline" to={`${raiz}/traslados/${traslado.id}`}>{numeroTraslado(traslado.numero)}</Link> · <PillEstadoTraslado estado={traslado.estado} />
