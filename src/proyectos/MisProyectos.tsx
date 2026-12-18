@@ -56,7 +56,10 @@ export function MisProyectos() {
             <h1 className="text-2xl font-bold">Mis proyectos</h1>
             <p className="text-tenue">Hola, {perfil?.nombre}. Elige un proyecto para ver su inventario.</p>
           </div>
-          {esAdmin && !creando && <button type="button" className="boton-principal" onClick={() => setCreando(true)}>＋ Proyecto</button>}
+          <div className="flex flex-wrap gap-2">
+            {cuenta('activo') > 1 && <Link to="/obras" className="boton">Ver todas las obras</Link>}
+            {esAdmin && !creando && <button type="button" className="boton-principal" onClick={() => setCreando(true)}>＋ Proyecto</button>}
+          </div>
         </div>
 
         {esAdmin && creando && <NuevoProyecto cerrar={() => setCreando(false)} />}
