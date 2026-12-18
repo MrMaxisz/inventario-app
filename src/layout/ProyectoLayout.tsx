@@ -4,7 +4,7 @@ import { useMenu } from './useMenu';
 import { useCargarProyecto, ProyectoProvider, textoBodega } from '../proyectos/proyecto';
 import { useSesion } from '../auth/sesion';
 import { nombreRol } from '../lib/formato';
-import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
+import { Cargando, ErrorDeCarga, Pill, Rangos, Vacio } from '../ui/Estados';
 import { Logo } from '../ui/Logo';
 import { EnlaceAyuda, EstadoConexion, FranjaSinConexion } from './BarraSuperior';
 import { MenuRegistrar, accionesRegistro } from './MenuRegistrar';
@@ -45,7 +45,8 @@ const ICONO_AYUDA = 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 114 2c-.9
 const EN_BARRA = ['inicio', 'inventario', 'movimientos'];
 
 /** Menú «Más» de la barra inferior (celular): secciones restantes, cambiar de proyecto y salir. */
-function MenuMas({ contadores, salir, esAdmin, cierre, verCostos, veRecoleccion, veExpediente }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; cierre: string | null; verCostos: boolean; veRecoleccion: boolean; veExpediente: boolean }) {
+function MenuMas({ contadores, salir, esAdmin, rol, cierre, verCostos, veRecoleccion, veExpediente }: { contadores: Record<string, number | undefined>; salir: () => void; esAdmin: boolean; rol: string | null; cierre: string | null; verCostos: boolean; veRecoleccion: boolean; veExpediente: boolean }) {
+  const { perfil } = useSesion();
   const { abierto, setAbierto, caja } = useMenu<HTMLDivElement>();
   const resto = SECCIONES.filter((s) => !EN_BARRA.includes(s.ruta) && (!s.soloCostos || verCostos) && (s.ruta !== 'recoger' || veRecoleccion) && (s.ruta !== 'expediente' || veExpediente));
   const total = resto.reduce((n, s) => n + (contadores[s.ruta] ?? 0), 0);
@@ -61,6 +62,10 @@ function MenuMas({ contadores, salir, esAdmin, cierre, verCostos, veRecoleccion,
       </button>
       {abierto && (
         <ul className="tarjeta absolute bottom-full right-2 z-40 mb-2 grid w-60 gap-0.5 p-1 shadow-lg">
+          <li className="grid gap-1 border-b border-linea px-3 pb-2 pt-1.5">
+            <span className="truncate text-sm font-semibold">{perfil?.nombre}</span>
+            <Rangos esAdmin={!!perfil?.es_admin} rol={rol} />
+          </li>
           {resto.map((s) => (
             <li key={s.ruta}>
               <NavLink to={s.ruta} className={({ isActive }) => `flex items-center gap-2 rounded-md px-3 py-2.5 hover:bg-suave ${isActive ? 'font-semibold' : ''}`}>
@@ -161,7 +166,7 @@ export function ProyectoLayout() {
     );
   }
   const p = consulta.data;
-  const rol = p.permisos.rol ? nombreRol(p.permisos.rol) : p.permisos.esAdmin ? 'Administrador' : '';
+  const rol = p.permisos.rol ? nombreRol(p.permisos.rol) : null;
   const etiquetaCierre = p.estado === 'archivado' ? 'Ver cierre del proyecto' : veCierre(p) ? 'Cerrar proyecto' : null;
   const veExpediente = puedeVerExpediente(p.permisos);
   const secciones = SECCIONES.filter((s) => transporte ? s.ruta === 'inicio' || s.ruta === 'recoger' :
@@ -193,8 +198,10 @@ export function ProyectoLayout() {
             </NavLink>
           ))}
           <div className="mt-3 grid gap-1.5 border-t border-linea px-2 pt-3 text-sm">
-            {transporte ? <span className="font-medium">{perfil?.nombre}</span> : <Link to="/cuenta" className="font-medium hover:underline" title="Mi cuenta">{perfil?.nombre}</Link>}
-            {rol && <span className="text-xs text-tenue">{rol} en este proyecto</span>}
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              {transporte ? <span className="font-medium">{perfil?.nombre}</span> : <Link to="/cuenta" className="font-medium hover:underline" title="Mi cuenta">{perfil?.nombre}</Link>}
+              <Rangos esAdmin={!!perfil?.es_admin} rol={rol} />
+            </div>
             <EstadoConexion />
             {!transporte && etiquetaCierre && <Link to="cerrar" className="justify-self-start text-tenue hover:text-tinta">{etiquetaCierre}</Link>}
             {!transporte && <Link to="/catalogo" className="justify-self-start text-tenue hover:text-tinta">Catálogo</Link>}
@@ -240,7 +247,7 @@ export function ProyectoLayout() {
             ))}
             {transporte ? (
               <EnlaceAyuda className="!grid justify-items-center gap-0.5 py-2 text-xs text-tenue"><Icono d={ICONO_AYUDA} />Ayuda</EnlaceAyuda>
-            ) : <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} cierre={etiquetaCierre} verCostos={p.permisos.verCostos} veRecoleccion={veRecoleccion} veExpediente={veExpediente} />}
+            ) : <MenuMas contadores={contadores} salir={() => void salir()} esAdmin={p.permisos.esAdmin} rol={rol} cierre={etiquetaCierre} verCostos={p.permisos.verCostos} veRecoleccion={veRecoleccion} veExpediente={veExpediente} />}
           </nav>
         </div>
       </div>

@@ -22,7 +22,7 @@ export function Equipo() {
   const equipo = useQuery({
     queryKey: ['equipo', proyecto.id],
     queryFn: async () => {
-      const miembros = await supabase.from('proyecto_miembros').select('*, perfil:perfiles!proyecto_miembros_usuario_id_fkey(id, nombre, activo)').eq('proyecto_id', proyecto.id);
+      const miembros = await supabase.from('proyecto_miembros').select('*, perfil:perfiles!proyecto_miembros_usuario_id_fkey(id, nombre, activo, es_admin)').eq('proyecto_id', proyecto.id);
       if (miembros.error) throw miembros.error;
       const contactos = await contactosDe(miembros.data.map((m) => m.usuario_id));
       return miembros.data.map((m) => ({ ...m, contacto: contactos.get(m.usuario_id) ?? null })).sort((a, b) => ORDEN.indexOf(a.rol) - ORDEN.indexOf(b.rol) || a.perfil.nombre.localeCompare(b.perfil.nombre, 'es'));
@@ -60,6 +60,7 @@ export function Equipo() {
                 titulo={
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {esAdmin ? <Link to={`/admin/usuarios/${m.usuario_id}`} className="font-semibold hover:underline">{m.perfil.nombre}</Link> : <span className="font-semibold">{m.perfil.nombre}</span>}
+                    {m.perfil.es_admin && <Pill tipo="rango">Administrador</Pill>}
                     {m.usuario_id === perfil?.id && <span className="text-xs text-tenue">(tú)</span>}
                     {!m.perfil.activo && <Pill tipo="error">Desactivado</Pill>}
                     <span className="w-full truncate text-xs text-tenue">{m.contacto?.correo}{m.contacto?.telefono ? ` · ${m.contacto.telefono}` : ''}</span>

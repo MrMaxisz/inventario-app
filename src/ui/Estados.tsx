@@ -56,10 +56,22 @@ const PILL = {
   alerta: 'bg-alerta-fondo text-alerta',
   error: 'bg-error-fondo text-error',
   neutro: 'bg-suave text-tenue border border-linea',
+  rango: 'bg-tinta text-superficie',
 } as const;
 
 export function Pill({ tipo = 'neutro', children }: { tipo?: keyof typeof PILL; children: ReactNode }) {
   return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${PILL[tipo]}`}>{children}</span>;
+}
+
+/** Rango de la persona a la par de su nombre: «Administrador» y su rol en el proyecto, si tiene. */
+export function Rangos({ esAdmin, rol }: { esAdmin: boolean; rol?: string | null }) {
+  if (!esAdmin && !rol) return null;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1 align-middle">
+      {esAdmin && <Pill tipo="rango">Administrador</Pill>}
+      {rol && <Pill>{rol}</Pill>}
+    </span>
+  );
 }
 
 /** Marca un dato que solo aparece con el permiso «ver costos». */

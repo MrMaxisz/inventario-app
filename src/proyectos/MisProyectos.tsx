@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { fmtUsd } from '../lib/formato';
 import { useSesion } from '../auth/sesion';
-import { Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados';
+import { Cargando, ErrorDeCarga, Llave, Pill, Rangos, Vacio } from '../ui/Estados';
 import { BarraSuperior } from '../layout/BarraSuperior';
 import { AyudaInstalar } from '../pwa/AyudaInstalar';
 import { SELECT_BODEGA, encargadosBodega, textoBodega } from './proyecto';
@@ -54,7 +54,7 @@ export function MisProyectos() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="grid gap-1">
             <h1 className="text-2xl font-bold">Mis proyectos</h1>
-            <p className="text-tenue">Hola, {perfil?.nombre}. Elige un proyecto para ver su inventario.</p>
+            <p className="text-tenue">Hola, {perfil?.nombre} <Rangos esAdmin={!!perfil?.es_admin} />. Elige un proyecto para ver su inventario.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {cuenta('activo') > 1 && <Link to="/obras" className="boton">Ver todas las obras</Link>}

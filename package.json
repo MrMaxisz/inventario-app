@@ -16,6 +16,7 @@
     "db:pruebas": "bash pruebas/correr_pruebas.sh",
     "db:fotos-demo": "node scripts/subir-fotos-demo.mjs",
     "publicar": "node scripts/publicar.mjs",
+    "publicar:real": "node scripts/publicar.mjs --real",
     "tauri": "tauri",
     "escritorio:dev": "tauri dev",
     "escritorio:build": "tauri build"
