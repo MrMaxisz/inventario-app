@@ -6,7 +6,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtFechaHora } from '../lib/formato';
 import { useSesion } from '../auth/sesion';
 import { BarraSuperior } from '../layout/BarraSuperior';
-import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
+import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio, rangoGlobal } from '../ui/Estados';
 import { adminUsuarios, estadoUsuario, useUsuarios, type EstadoUsuario } from './api';
 import { EditorAsignacion, guardarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import type { Asignacion } from './permisos';
@@ -96,7 +96,7 @@ export function Usuarios() {
             <li key={u.id}>
               <Link to={`/admin/usuarios/${u.id}`} className="tarjeta flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-3 hover:border-tinta">
                 <span className="grid min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 font-semibold">{u.nombre}{u.es_admin && <Pill>Administrador</Pill>}</span>
+                  <span className="flex flex-wrap items-center gap-2 font-semibold">{u.nombre}{rangoGlobal(u) && <Pill tipo="rango">{rangoGlobal(u)}</Pill>}</span>
                   <span className="truncate text-sm text-tenue">{u.correo}</span>
                 </span>
                 <span className="grid justify-items-start gap-1 text-xs text-tenue sm:justify-items-end sm:text-right">

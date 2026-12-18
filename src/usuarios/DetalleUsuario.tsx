@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { mensajeDeError } from '../lib/errores';
 import { fmtFechaHora } from '../lib/formato';
 import { useSesion } from '../auth/sesion';
-import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
+import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio, rangoGlobal } from '../ui/Estados';
 import { adminUsuarios, estadoUsuario, useUsuarios, type Usuario } from './api';
 import { EditorAsignacion, TarjetaAsignacion, guardarAsignacion, quitarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import { deFila, type Asignacion } from './permisos';
@@ -38,7 +38,7 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
   const [editando, setEditando] = useState(false);
   const [nombre, setNombre] = useState(u.nombre);
   const [telefono, setTelefono] = useState(u.telefono ?? '');
-  const [confirmar, setConfirmar] = useState<'desactivar' | 'admin' | null>(null);
+  const [confirmar, setConfirmar] = useState<'desactivar' | 'admin' | 'ceo' | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'error' | 'alerta'; texto: string } | null>(null);
 
@@ -90,7 +90,7 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
           <p className="truncate text-tenue">{u.correo}{u.telefono ? ` · ${u.telefono}` : ''}</p>
           <div className="flex flex-wrap items-center gap-2 text-xs text-tenue">
             <PillEstadoUsuario estado={estado} />
-            {u.es_admin && <Pill>Administrador</Pill>}
+            {rangoGlobal(u) && <Pill tipo="rango">{rangoGlobal(u)}</Pill>}
             <span>{u.ultimo_ingreso ? `Último ingreso: ${fmtFechaHora(u.ultimo_ingreso)}` : u.invitado_en ? `Invitado el ${fmtFechaHora(u.invitado_en)}; aún no entra` : 'Aún no entra'}</span>
           </div>
         </div>
@@ -129,11 +129,27 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
                 <button className="boton" onClick={() => setConfirmar(null)}>Cancelar</button>
               </div>
             </div>
+          ) : confirmar === 'ceo' ? (
+            <div className="grid gap-2 rounded-md bg-alerta-fondo p-3">
+              <p className="text-sm text-alerta">
+                {u.es_ceo
+                  ? <>¿Quitar a <b>{u.nombre}</b> la etiqueta de CEO? Sigue siendo administrador.</>
+                  : <>¿Hacer CEO a <b>{u.nombre}</b>? Es un administrador: verá todas las obras con sus costos y podrá administrar usuarios y equipos. A la par de su nombre dirá «CEO».</>}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button className="boton" disabled={!!ocupado} onClick={() => void correr('ceo', async () => {
+                  const { error: err } = await supabase.rpc('admin_marcar_ceo', { p_usuario: u.id, p_es_ceo: !u.es_ceo });
+                  if (err) throw err;
+                  return u.es_ceo ? 'Ya no es CEO; sigue como administrador.' : 'Ahora es CEO.';
+                })}>{ocupado === 'ceo' ? 'Guardando…' : u.es_ceo ? 'Sí, quitar CEO' : 'Sí, hacer CEO'}</button>
+                <button className="boton" onClick={() => setConfirmar(null)}>Cancelar</button>
+              </div>
+            </div>
           ) : confirmar === 'admin' ? (
             <div className="grid gap-2 rounded-md bg-alerta-fondo p-3">
               <p className="text-sm text-alerta">
                 {u.es_admin
-                  ? <>¿Quitar a <b>{u.nombre}</b> el rol de administrador? Solo verá los proyectos donde está asignado, con su rol en cada uno.</>
+                  ? <>¿Quitar a <b>{u.nombre}</b> el rol de administrador{u.es_ceo ? ' (también deja de ser CEO)' : ''}? Solo verá los proyectos donde está asignado, con su rol en cada uno.</>
                   : <>¿Hacer administrador a <b>{u.nombre}</b>? Verá todos los proyectos con sus costos y podrá administrar usuarios y equipos.</>}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -152,6 +168,7 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
                 ? <button className="boton border-error text-error" onClick={() => setConfirmar('desactivar')}>Desactivar</button>
                 : <button className="boton-principal" disabled={!!ocupado} onClick={() => void cambiarActivo(true)}>{ocupado === 'reactivar' ? 'Reactivando…' : 'Reactivar'}</button>}
               {u.activo && <button className="boton" onClick={() => setConfirmar('admin')}>{u.es_admin ? 'Quitar administrador' : 'Hacer administrador'}</button>}
+              {u.activo && <button className="boton" onClick={() => setConfirmar('ceo')}>{u.es_ceo ? 'Quitar CEO' : 'Hacer CEO'}</button>}
             </div>
           )}
         </div>

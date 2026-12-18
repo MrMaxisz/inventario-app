@@ -61,6 +61,9 @@ psqlc -q < pruebas/92_pruebas_traslados.sql | tail -8
 echo "== Conteo físico guiado"
 psqlc -q < pruebas/93_pruebas_conteo.sql | tail -8
 
+echo "== Rango CEO"
+psqlc -q < pruebas/94_pruebas_ceo.sql | tail -8
+
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null
 select pruebas.usuario('bodeguero'); set role authenticated;

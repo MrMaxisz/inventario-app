@@ -64,7 +64,7 @@ function MenuMas({ contadores, salir, esAdmin, rol, cierre, verCostos, veRecolec
         <ul className="tarjeta absolute bottom-full right-2 z-40 mb-2 grid w-60 gap-0.5 p-1 shadow-lg">
           <li className="grid gap-1 border-b border-linea px-3 pb-2 pt-1.5">
             <span className="truncate text-sm font-semibold">{perfil?.nombre}</span>
-            <Rangos esAdmin={!!perfil?.es_admin} rol={rol} />
+            <Rangos esAdmin={!!perfil?.es_admin} esCeo={!!perfil?.es_ceo} rol={rol} />
           </li>
           {resto.map((s) => (
             <li key={s.ruta}>
@@ -200,7 +200,7 @@ export function ProyectoLayout() {
           <div className="mt-3 grid gap-1.5 border-t border-linea px-2 pt-3 text-sm">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
               {transporte ? <span className="font-medium">{perfil?.nombre}</span> : <Link to="/cuenta" className="font-medium hover:underline" title="Mi cuenta">{perfil?.nombre}</Link>}
-              <Rangos esAdmin={!!perfil?.es_admin} rol={rol} />
+              <Rangos esAdmin={!!perfil?.es_admin} esCeo={!!perfil?.es_ceo} rol={rol} />
             </div>
             <EstadoConexion />
             {!transporte && etiquetaCierre && <Link to="cerrar" className="justify-self-start text-tenue hover:text-tinta">{etiquetaCierre}</Link>}

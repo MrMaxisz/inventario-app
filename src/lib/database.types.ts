@@ -1101,14 +1101,14 @@ isOneToOne: false
                   ]
                 },"perfiles": {
                   Row: {
-                    "activo": boolean,"correo": string,"creado_en": string,"es_admin": boolean,"es_invitado": boolean,"id": string,"nombre": string,"telefono": string | null
+                    "activo": boolean,"correo": string,"creado_en": string,"es_admin": boolean,"es_ceo": boolean,"es_invitado": boolean,"id": string,"nombre": string,"telefono": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"correo": string,"creado_en"?: string,"es_admin"?: boolean,"es_invitado"?: boolean,"id": string,"nombre": string,"telefono"?: string | null
+                    "activo"?: boolean,"correo": string,"creado_en"?: string,"es_admin"?: boolean,"es_ceo"?: boolean,"es_invitado"?: boolean,"id": string,"nombre": string,"telefono"?: string | null
                   }
                   Update: {
-                    "activo"?: boolean,"correo"?: string,"creado_en"?: string,"es_admin"?: boolean,"es_invitado"?: boolean,"id"?: string,"nombre"?: string,"telefono"?: string | null
+                    "activo"?: boolean,"correo"?: string,"creado_en"?: string,"es_admin"?: boolean,"es_ceo"?: boolean,"es_invitado"?: boolean,"id"?: string,"nombre"?: string,"telefono"?: string | null
                   }
                   Relationships: [
                     
@@ -2344,8 +2344,11 @@ isOneToOne: false
                            },
 "admin_listar_usuarios":
 { Args: Record<PropertyKey, never>; Returns: {
-              "activo": boolean,"correo": string,"creado_en": string,"es_admin": boolean,"id": string,"invitado_en": string,"nombre": string,"pendiente": boolean,"proyectos": number,"telefono": string,"ultimo_ingreso": string
+              "activo": boolean,"correo": string,"creado_en": string,"es_admin": boolean,"es_ceo": boolean,"id": string,"invitado_en": string,"nombre": string,"pendiente": boolean,"proyectos": number,"telefono": string,"ultimo_ingreso": string
             }[]
+                           },
+"admin_marcar_ceo":
+{ Args: { "p_es_ceo": boolean,"p_usuario": string }; Returns: undefined
                            },
 "agregar_a_conteo":
 { Args: { "p_conteo": string,"p_material": string }; Returns: string

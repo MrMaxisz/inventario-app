@@ -76,7 +76,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     staleTime: 0,
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('perfiles').select('id, nombre, es_admin, activo, creado_en, es_invitado').eq('id', usuarioId!).maybeSingle();
+      const { data, error } = await supabase.from('perfiles').select('id, nombre, es_admin, es_ceo, activo, creado_en, es_invitado').eq('id', usuarioId!).maybeSingle();
       if (error) throw error;
       if (!data) return null;
       // Correo y teléfono vienen aparte: la tabla ya no los entrega directo.

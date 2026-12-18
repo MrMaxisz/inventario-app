@@ -63,12 +63,17 @@ export function Pill({ tipo = 'neutro', children }: { tipo?: keyof typeof PILL; 
   return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${PILL[tipo]}`}>{children}</span>;
 }
 
-/** Rango de la persona a la par de su nombre: «Administrador» y su rol en el proyecto, si tiene. */
-export function Rangos({ esAdmin, rol }: { esAdmin: boolean; rol?: string | null }) {
-  if (!esAdmin && !rol) return null;
+/** Rango global: el CEO es un administrador que se muestra como «CEO». */
+export const rangoGlobal = (p: { es_admin?: boolean | null; es_ceo?: boolean | null } | null | undefined) =>
+  p?.es_ceo ? 'CEO' : p?.es_admin ? 'Administrador' : null;
+
+/** Rango de la persona a la par de su nombre: «CEO» o «Administrador» y su rol en el proyecto, si tiene. */
+export function Rangos({ esAdmin, esCeo = false, rol }: { esAdmin: boolean; esCeo?: boolean; rol?: string | null }) {
+  const global = rangoGlobal({ es_admin: esAdmin, es_ceo: esCeo });
+  if (!global && !rol) return null;
   return (
     <span className="inline-flex flex-wrap items-center gap-1 align-middle">
-      {esAdmin && <Pill tipo="rango">Administrador</Pill>}
+      {global && <Pill tipo="rango">{global}</Pill>}
       {rol && <Pill>{rol}</Pill>}
     </span>
   );

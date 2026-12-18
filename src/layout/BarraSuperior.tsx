@@ -90,7 +90,7 @@ export function BarraSuperior() {
           {/* En el celular, cada enlace mide al menos 44 px de alto para tocarlo con guantes. */}
           <div className="flex items-center gap-3 sm:gap-4">
             <EstadoConexion />
-            <Link to="/cuenta" className={`${ENLACE} gap-1.5`} title="Mi cuenta"><span className="hidden sm:inline">{perfil?.nombre}</span><span className="hidden sm:inline"><Rangos esAdmin={!!perfil?.es_admin} /></span><span className="sm:hidden">Cuenta</span></Link>
+            <Link to="/cuenta" className={`${ENLACE} gap-1.5`} title="Mi cuenta"><span className="hidden sm:inline">{perfil?.nombre}</span><span className="hidden sm:inline"><Rangos esAdmin={!!perfil?.es_admin} esCeo={!!perfil?.es_ceo} /></span><span className="sm:hidden">Cuenta</span></Link>
             <Link to="/catalogo" className={ENLACE}>Catálogo</Link>
             <EnlaceAyuda className={ENLACE} />
             {perfil?.es_admin && <Link to="/admin/usuarios" className={ENLACE}>Usuarios</Link>}
