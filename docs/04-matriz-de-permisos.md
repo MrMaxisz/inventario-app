@@ -163,8 +163,12 @@ Una herramienta prestada no cambia de estado ni se traslada hasta registrar la d
 |---|---|---|---|---|---|---|---|---|
 | Existencias, movimientos por fechas y consumo (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Costos por proyecto y consumo contra presupuesto | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
+| Indicadores por área: cantidades, tiempos y porcentajes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Indicadores con montos e imprevistos | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Exportar a Excel | ✅ | 🔑 exportar | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Ver bitácora de auditoría | ✅ todo | — | ✅ su proyecto | — | — | — | — | — |
+
+En Indicadores, los de cotizaciones siguen las reglas de la pantalla de cotizaciones (no los ven bodeguero, residente ni técnico) y «Niveles sobre su monto» las del presupuesto por nivel (ver costos, sin bodeguero ni residente). Lo que alguien no puede ver no aparece. Los calcula `indicadores_proyecto()` con los datos que ya registra la app; no hay metas fijas.
 
 ### Ayuda, preguntas y sugerencias
 
