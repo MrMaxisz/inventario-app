@@ -134,7 +134,7 @@ stateDiagram-v2
 |---|---|---|
 | Crear y editar | Residente o supervisor (rol Residente), gerente, bodeguero o administrador; solo su autor la edita | Título, fecha en que se necesita, materiales, cantidades, unidad y frente opcional por línea. |
 | Enviar | Su autor | Fecha de envío. Desde aquí ya no se edita. |
-| Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin) | Quién y cuándo. Si rechaza, el motivo. |
+| Aprobar o rechazar | **Solo Compras** con el permiso «aprobar requisiciones» (ni el gerente ni el admin). Puede **aprobar con cambios**: bajar la cantidad de una línea o quitarla, nunca subirla, y debe quedar al menos un material | Quién y cuándo. Si rechaza, el motivo. Si aprueba con cambios: lo pedido, lo aprobado y el motivo de cada línea; lo quitado queda aparte. |
 | Cotizar y elegir | Compras | Una oferta por proveedor, con precios en la unidad solicitada y sus condiciones. Guarda quién elige, cuándo y el motivo cuando corresponde. |
 | Comprar | Compras | Número de OC, proveedor, cantidades y precios definitivos. Vincula la cotización elegida si existe y actualiza el historial de precios por material y proveedor. |
 | Recibir | Bodeguero o residente, con una entrada ligada a la requisición | El estado pasa solo a «recibida» cuando no falta nada. |

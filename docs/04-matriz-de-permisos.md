@@ -124,6 +124,7 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 | Ver requisiciones y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Crear, editar en borrador y enviar | ✅ (solo las suyas) | — | ✅ (solo las suyas) | ✅ (solo las suyas) | ✅ (solo las suyas) | — | — | — |
 | Aprobar o rechazar | — | 🔑 aprobar req. | — | — | — | — | — | — |
+| Aprobar con cambios (bajar cantidades o quitar materiales, con motivo) | — | 🔑 aprobar req. | — | — | — | — | — | — |
 | Registrar la compra (OC, proveedor, cantidades, precios) | — | ✅ | — | — | — | — | — | — |
 | Ver precios negociados de una OC sin cotización | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
 | Ver precios negociados de una OC con cotización | ✅ | 🔑 ver costos | 🔑 ver costos | — | — | — | 🔑 ver costos | — |

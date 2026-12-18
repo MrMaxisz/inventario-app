@@ -52,6 +52,9 @@ psqlc -q < pruebas/80_pruebas_indicadores.sql | tail -8
 echo "== Mínimo por proyecto"
 psqlc -q < pruebas/90_pruebas_minimos.sql | tail -8
 
+echo "== Aprobación parcial de requisiciones"
+psqlc -q < pruebas/91_pruebas_aprobacion_parcial.sql | tail -8
+
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null
 select pruebas.usuario('bodeguero'); set role authenticated;
