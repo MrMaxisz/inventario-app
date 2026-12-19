@@ -7,6 +7,7 @@ import { fmtFechaHora } from '../lib/formato';
 import { useSesion } from '../auth/sesion';
 import { BarraSuperior } from '../layout/BarraSuperior';
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio, rangoGlobal } from '../ui/Estados';
+import { EnlaceParaCompartir } from './EnlaceParaCompartir';
 import { adminUsuarios, estadoUsuario, useUsuarios, type EstadoUsuario } from './api';
 import { EditorAsignacion, guardarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import type { Asignacion } from './permisos';
@@ -122,7 +123,9 @@ function FormInvitar({ cerrar }: { cerrar: () => void }) {
   const [proyectoId, setProyectoId] = useState('');
   const [asignacion, setAsignacion] = useState<Asignacion | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [listo, setListo] = useState<{ correo: string; id: string; aviso?: string } | null>(null);
+  const [listo, setListo] = useState<{ correo: string; id: string; nombre: string; enlace?: string; aviso?: string } | null>(null);
+  // Por defecto, enlace para mandar por WhatsApp o Teams: el correo incluido de Supabase no llega a todos.
+  const [modo, setModo] = useState<'enlace' | 'correo'>('enlace');
   const [enviando, setEnviando] = useState(false);
 
   const proyectos = useQuery({
@@ -140,14 +143,14 @@ function FormInvitar({ cerrar }: { cerrar: () => void }) {
     setEnviando(true);
     setError(null);
     try {
-      const { id } = await adminUsuarios<{ id: string }>({ accion: 'invitar', correo, nombre });
+      const { id, enlace } = await adminUsuarios<{ id: string; enlace?: string }>({ accion: 'invitar', correo, nombre, modo });
       let aviso: string | undefined;
       if (proyectoId && asignacion) {
         // La cuenta ya existe aunque esto falle: se avisa para asignarla desde su ficha.
         try { await guardarAsignacion(proyectoId, id, asignacion); } catch (err) { aviso = `No se pudo asignar al proyecto: ${mensajeDeError(err)}. Hazlo desde su ficha.`; }
       }
       await refrescarEquipos(qc);
-      setListo({ correo: correo.trim().toLowerCase(), id, aviso });
+      setListo({ correo: correo.trim().toLowerCase(), id, nombre: nombre.trim(), enlace, aviso });
     } catch (err) {
       setError(err instanceof Error ? err.message : mensajeDeError(err));
     } finally {
@@ -158,7 +161,14 @@ function FormInvitar({ cerrar }: { cerrar: () => void }) {
   if (listo) {
     return (
       <section className="tarjeta grid gap-3 p-4">
-        <Aviso tipo="ok">Se envió la invitación a <b>{listo.correo}</b>. Con el enlace del correo crea su contraseña y entra. Si el enlace vence, usa «Reenviar invitación» en su ficha.</Aviso>
+        {listo.enlace ? (
+          <>
+            <Aviso tipo="ok">Se creó la cuenta de <b>{listo.correo}</b>. No se envió correo: mándale este enlace para que cree su contraseña.</Aviso>
+            <EnlaceParaCompartir enlace={listo.enlace} nombre={listo.nombre} tipo="invitacion" />
+          </>
+        ) : (
+          <Aviso tipo="ok">Se envió la invitación a <b>{listo.correo}</b>. Con el enlace del correo crea su contraseña y entra. Si no le llega, en su ficha usa «Obtener enlace de invitación».</Aviso>
+        )}
         {listo.aviso && <Aviso tipo="alerta">{listo.aviso}</Aviso>}
         <div className="flex flex-wrap gap-2">
           <Link to={`/admin/usuarios/${listo.id}`} className="boton">Ver su ficha</Link>
@@ -193,9 +203,20 @@ function FormInvitar({ cerrar }: { cerrar: () => void }) {
         </select>
       </label>
       {proyectoId && <EditorAsignacion id="invitar" valor={asignacion} cambiar={setAsignacion} />}
-      <p className="text-xs text-tenue">Le llega un correo con un enlace para crear su contraseña. Mientras no tenga un proyecto asignado, entra pero no ve nada.</p>
+      <fieldset className="grid gap-1.5">
+        <legend className="etiqueta mb-1">Cómo le llega la invitación</legend>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="radio" name="invitar-modo" className="mt-1" checked={modo === 'enlace'} onChange={() => setModo('enlace')} />
+          <span><b>Te doy un enlace</b> y tú se lo mandas por WhatsApp, Teams u otro medio.</span>
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="radio" name="invitar-modo" className="mt-1" checked={modo === 'correo'} onChange={() => setModo('correo')} />
+          <span><b>Por correo.</b> Solo si el correo de la app ya está configurado; si no, puede no llegar.</span>
+        </label>
+      </fieldset>
+      <p className="text-xs text-tenue">Con el enlace crea su contraseña. Mientras no tenga un proyecto asignado, entra pero no ve nada.</p>
       {error && <Aviso tipo="error">{error}</Aviso>}
-      <div><button className="boton-principal" type="submit" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar invitación'}</button></div>
+      <div><button className="boton-principal" type="submit" disabled={enviando}>{enviando ? 'Creando…' : modo === 'enlace' ? 'Crear cuenta y obtener enlace' : 'Enviar invitación'}</button></div>
     </form>
   );
 }

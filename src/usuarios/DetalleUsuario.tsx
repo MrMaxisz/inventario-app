@@ -6,6 +6,7 @@ import { mensajeDeError } from '../lib/errores';
 import { fmtFechaHora } from '../lib/formato';
 import { useSesion } from '../auth/sesion';
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio, rangoGlobal } from '../ui/Estados';
+import { EnlaceParaCompartir } from './EnlaceParaCompartir';
 import { adminUsuarios, estadoUsuario, useUsuarios, type Usuario } from './api';
 import { EditorAsignacion, TarjetaAsignacion, guardarAsignacion, quitarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import { deFila, type Asignacion } from './permisos';
@@ -41,6 +42,7 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
   const [confirmar, setConfirmar] = useState<'desactivar' | 'admin' | 'ceo' | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'error' | 'alerta'; texto: string } | null>(null);
+  const [enlace, setEnlace] = useState<{ enlace: string; tipo: 'invitacion' | 'restablecer' } | null>(null);
 
   async function correr(nombreAccion: string, fn: () => Promise<string | void>) {
     setOcupado(nombreAccion);
@@ -75,6 +77,12 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
     const r = await adminUsuarios<{ aviso?: string }>({ accion: activo ? 'reactivar' : 'desactivar', usuario_id: u.id });
     if (r.aviso) throw new Error(r.aviso);
     return activo ? `${u.nombre} puede volver a entrar. Conserva sus proyectos.` : `${u.nombre} ya no puede ver datos ni entrar, aunque tenga la app abierta.`;
+  });
+
+  const obtenerEnlace = () => correr('obtener', async () => {
+    setEnlace(null);
+    const r = await adminUsuarios<{ enlace: string; tipo: 'invitacion' | 'restablecer' }>({ accion: 'generar_enlace', usuario_id: u.id });
+    setEnlace(r);
   });
 
   const enviarEnlace = () => correr('enlace', async () => {
@@ -116,6 +124,7 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
       )}
 
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+      {enlace && <EnlaceParaCompartir enlace={enlace.enlace} nombre={u.nombre} tipo={enlace.tipo} />}
 
       {esYo ? (
         <p className="border-t border-linea pt-3 text-sm text-tenue">Es tu propia cuenta: no puedes desactivarte ni quitarte el rol de administrador.</p>
@@ -160,8 +169,13 @@ function Encabezado({ u, esYo }: { u: Usuario; esYo: boolean }) {
           ) : (
             <div className="flex flex-wrap gap-2">
               {u.activo && (
+                <button className="boton" disabled={!!ocupado} onClick={() => void obtenerEnlace()}>
+                  {ocupado === 'obtener' ? 'Generando…' : estado === 'pendiente' ? 'Obtener enlace de invitación' : 'Obtener enlace para cambiar contraseña'}
+                </button>
+              )}
+              {u.activo && (
                 <button className="boton" disabled={!!ocupado} onClick={() => void enviarEnlace()}>
-                  {ocupado === 'enlace' ? 'Enviando…' : estado === 'pendiente' ? 'Reenviar invitación' : 'Enviar enlace para cambiar contraseña'}
+                  {ocupado === 'enlace' ? 'Enviando…' : estado === 'pendiente' ? 'Reenviar invitación por correo' : 'Enviar enlace por correo'}
                 </button>
               )}
               {u.activo

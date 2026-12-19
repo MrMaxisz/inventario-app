@@ -30,6 +30,15 @@ El comando muestra qué cambia y pregunta por cada servicio:
 
 Además, el servicio incluido tiene un límite bajo de correos por hora y puede que solo envíe a los miembros del equipo del proyecto (verificar en el panel). Por eso, para usar la app con el personal hace falta el SMTP de la empresa.
 
+## Invitar sin correo: enlace para compartir (19/12/2026)
+
+Mientras no haya SMTP, el correo incluido de Supabase solo entrega a los miembros del equipo de Supabase (lo dice su documentación), así que las invitaciones al personal no llegan. Por eso la app ofrece **enlaces**:
+
+- **Usuarios → Invitar persona → «Te doy un enlace»** (opción por defecto): crea la cuenta sin enviar correo y muestra un mensaje con el enlace para copiarlo, abrir WhatsApp o compartirlo.
+- En la ficha de cada persona: **Obtener enlace de invitación** (si nunca entró) u **Obtener enlace para cambiar contraseña** (si ya tiene cuenta).
+
+Cada enlace sirve una sola vez y vence en 24 horas (`otp_expiry = 86400`). Generar uno nuevo invalida el anterior. Da acceso a la cuenta: se manda solo a esa persona, nunca a un grupo. Lo genera la Edge Function `admin-usuarios` (acciones `invitar` con `modo: "enlace"` y `generar_enlace`), solo para administradores con 2FA.
+
 ## SMTP de la empresa (pendiente)
 
 Para que los correos salgan desde una dirección de la empresa (por ejemplo `inventario@<dominio>`), sin el límite del servicio incluido, la empresa debe dar estos datos:

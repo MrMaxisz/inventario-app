@@ -109,7 +109,7 @@ El instalador lleva dentro la dirección del proyecto de Supabase. Hay que gener
 
 1. **Catálogo:** materiales, unidades y proveedores en **Catálogo**. También se pueden traer en la carga inicial desde Excel.
 2. **Proyectos y equipos:** los crea el administrador y asigna a cada persona su rol y permisos.
-3. **Usuarios:** **Usuarios → Invitar**. Cada quien crea su contraseña con el correo.
+3. **Usuarios:** **Usuarios → Invitar persona**. Sin SMTP, elige «Te doy un enlace» y mándalo por WhatsApp o Teams; cada quien crea su contraseña con ese enlace.
 4. **Inventario inicial** de cada obra: **＋ Registrar → Carga inicial desde Excel**.
 5. **Herramientas:** alta en cada proyecto.
 

@@ -26,8 +26,8 @@ export function useUsuarios(habilitado = true) {
 }
 
 type Pedido =
-  | { accion: 'invitar'; correo: string; nombre: string }
-  | { accion: 'enviar_enlace' | 'desactivar' | 'reactivar'; usuario_id: string };
+  | { accion: 'invitar'; correo: string; nombre: string; modo?: 'correo' | 'enlace' }
+  | { accion: 'enviar_enlace' | 'generar_enlace' | 'desactivar' | 'reactivar'; usuario_id: string };
 
 /** Llama a la Edge Function admin-usuarios y devuelve su respuesta o lanza un error en español. */
 export async function adminUsuarios<T = Record<string, unknown>>(pedido: Pedido): Promise<T> {

@@ -237,7 +237,8 @@ max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# 24 horas: los enlaces de invitación se mandan por WhatsApp o Teams y no siempre se abren al momento.
+otp_expiry = 86400
 
 # Correo SMTP de la empresa (pendiente: lo da la empresa). Pasos en docs/13-correos.md.
 # La contraseña nunca va aquí: se lee de la variable de entorno SMTP_CONTRASENA.

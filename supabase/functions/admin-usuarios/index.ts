@@ -1,6 +1,8 @@
 // Edge Function admin-usuarios: lo que la app no puede hacer con la clave pública.
-//   invitar       crea la cuenta y envía el correo de invitación
-//   enviar_enlace reenvía la invitación o envía el enlace para cambiar la contraseña
+//   invitar        crea la cuenta y envía el correo de invitación; con modo «enlace»
+//                  no envía correo y devuelve el enlace para mandarlo por otro medio
+//   enviar_enlace  reenvía la invitación o envía el enlace para cambiar la contraseña
+//   generar_enlace lo mismo, sin correo: devuelve el enlace (vence y sirve una sola vez)
 //   desactivar    corta el acceso al instante (perfil inactivo + bloqueo en Auth)
 //   reactivar     lo devuelve
 //
@@ -28,6 +30,8 @@ type Pedido = {
   correo?: string;
   nombre?: string;
   usuario_id?: string;
+  /** «enlace»: crear la cuenta sin enviar correo y devolver el enlace. */
+  modo?: string;
   /** Página de la app donde la persona crea su contraseña (debe estar permitida en Auth). */
   volver_a?: string;
 };
@@ -80,9 +84,29 @@ Deno.serve(async (req) => {
       const { data: existe } = await admin.from('perfiles').select('id').eq('correo', correo).maybeSingle();
       if (existe) return fallar('Ya existe un usuario con ese correo. Búscalo en la lista.');
       // El perfil lo crea un trigger de la base con el nombre que va en «data».
+      if (pedido.modo === 'enlace') {
+        const { data, error } = await admin.auth.admin.generateLink({ type: 'invite', email: correo, options: { data: { nombre }, redirectTo: volverA } });
+        if (error) return fallar(traducir(error.message));
+        return responder({ id: data.user.id, enlace: data.properties.action_link });
+      }
       const { data, error } = await admin.auth.admin.inviteUserByEmail(correo, { data: { nombre }, redirectTo: volverA });
       if (error) return fallar(traducir(error.message));
       return responder({ id: data.user.id });
+    }
+
+    case 'generar_enlace': {
+      const { data, error } = await admin.auth.admin.getUserById(pedido.usuario_id ?? '');
+      if (error || !data.user?.email) return fallar('El usuario no existe.');
+      const u = data.user;
+      if (u.banned_until && new Date(u.banned_until) > new Date()) return fallar('El usuario está desactivado. Reactívalo primero.');
+      // Si nunca entró, enlace de invitación; si ya tiene cuenta, enlace para crear una contraseña nueva.
+      const pendiente = !u.last_sign_in_at && !u.email_confirmed_at;
+      const { data: enlace, error: errEnlace } = await admin.auth.admin.generateLink(
+        pendiente
+          ? { type: 'invite', email: u.email, options: { redirectTo: volverA } }
+          : { type: 'recovery', email: u.email, options: { redirectTo: volverA } });
+      if (errEnlace) return fallar(traducir(errEnlace.message));
+      return responder({ tipo: pendiente ? 'invitacion' : 'restablecer', enlace: enlace.properties.action_link });
     }
 
     case 'enviar_enlace': {
