@@ -94,7 +94,7 @@ function Encargados({ obra, bodega, esAdmin }: { obra: string[]; bodega: string[
         <h2 className="font-semibold">Encargados de bodega</h2>
         <p className="text-sm">{bodega.length ? textoBodega(bodega) : 'Nadie todavía.'}</p>
         <p className="text-xs text-tenue">
-          Bodegueros, residentes y suplentes: registran entradas, salidas y préstamos.
+          Jefe de bodega, bodegueros, residentes y suplentes: registran entradas, salidas y préstamos.
           {esAdmin ? ' Para cambiarlos, cambia el rol de la persona abajo.' : ''}
         </p>
       </div>

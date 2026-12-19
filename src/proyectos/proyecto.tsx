@@ -5,7 +5,7 @@ import { useSesion } from '../auth/sesion';
 
 export type Permisos = {
   esAdmin: boolean;
-  /** Rol para decidir permisos: el residente suplente cuenta como residente. */
+  /** Rol para decidir permisos: el residente suplente cuenta como residente y el jefe de bodega como bodeguero. */
   rol: RolProyecto | null;
   /** Rol tal como está asignado, para mostrarlo. */
   rolAsignado: RolProyecto | null;
@@ -69,7 +69,7 @@ export function useCargarProyecto(proyectoId: string | undefined) {
           ajustes: esAdmin || !!m?.ajustes,
           aprobarRequisiciones: !!m?.aprobar_requisiciones,
           exportar: esAdmin || !!m?.exportar,
-          bodega: esAdmin || m?.rol === 'bodeguero' || rolEfectivo(m?.rol) === 'residente',
+          bodega: esAdmin || rolEfectivo(m?.rol) === 'bodeguero' || rolEfectivo(m?.rol) === 'residente',
         },
       };
     },
@@ -81,9 +81,9 @@ export const SELECT_BODEGA = 'bodega:proyecto_miembros!proyecto_miembros_proyect
 
 type MiembroBodega = { rol: string; perfil: { nombre: string; activo: boolean } | null };
 
-/** El residente suplente tiene los mismos permisos que el residente (la base hace lo mismo). */
+/** El residente suplente tiene los permisos del residente y el jefe de bodega los del bodeguero (la base hace lo mismo). */
 export const rolEfectivo = (r: RolProyecto | null | undefined): RolProyecto | null =>
-  r === 'residente_suplente' ? 'residente' : r ?? null;
+  r === 'residente_suplente' ? 'residente' : r === 'jefe_bodega' ? 'bodeguero' : r ?? null;
 
 /** Los encargados de la obra son sus residentes activos (los suplentes solo cubren). */
 export function encargadosObra(miembros: MiembroBodega[] | null | undefined): string[] {
@@ -93,9 +93,9 @@ export function encargadosObra(miembros: MiembroBodega[] | null | undefined): st
     .sort((a, b) => a.localeCompare(b, 'es'));
 }
 
-/** Los encargados de bodega son quienes tienen rol de bodeguero, residente o residente suplente (y están activos). */
+/** Los encargados de bodega son el jefe de bodega, los bodegueros, residentes y residentes suplentes activos. */
 export function encargadosBodega(miembros: MiembroBodega[] | null | undefined): string[] {
-  const orden = ['bodeguero', 'residente', 'residente_suplente'];
+  const orden = ['jefe_bodega', 'bodeguero', 'residente', 'residente_suplente'];
   return (miembros ?? [])
     .filter((m) => orden.includes(m.rol) && m.perfil?.activo)
     .sort((a, b) => orden.indexOf(a.rol) - orden.indexOf(b.rol) || a.perfil!.nombre.localeCompare(b.perfil!.nombre, 'es'))

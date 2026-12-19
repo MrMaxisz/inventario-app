@@ -36,7 +36,7 @@ export const CONDICIONES: { valor: CondicionHerramienta; nombre: string }[] = [
 ];
 export const nombreCondicion = (c: string) => CONDICIONES.find((x) => x.valor === c)?.nombre ?? c;
 
-const ROLES_FICHA = ['gerente', 'bodeguero', 'residente', 'residente_suplente'];
+const ROLES_FICHA = ['gerente', 'jefe_bodega', 'bodeguero', 'residente', 'residente_suplente'];
 
 /** Dar de alta en este proyecto: admin, o supervisor general, bodeguero o residente del proyecto activo. */
 export const puedeDarDeAlta = (p: ProyectoActual) =>

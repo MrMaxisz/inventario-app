@@ -78,7 +78,8 @@ export function DetalleCompraUrgente() {
 
   const { compra: c, lineas, movimiento } = datos.data;
   const pendiente = c.estado === 'pendiente';
-  const esGerente = proyecto.permisos.esAdmin || proyecto.permisos.rol === 'gerente';
+  // Aprueban (no solo confirman) el supervisor general, el jefe de bodega y el admin.
+  const esGerente = proyecto.permisos.esAdmin || proyecto.permisos.rol === 'gerente' || proyecto.permisos.rolAsignado === 'jefe_bodega';
   const propia = c.comprado_por === perfil?.id && !proyecto.permisos.esAdmin;
   const puedeDecidir = pendiente && puedeDecidirCompras(proyecto) && !propia;
   const verbo = esGerente ? 'Aprobar' : 'Confirmar';
@@ -183,7 +184,7 @@ export function DetalleCompraUrgente() {
             ) : propia && puedeDecidirCompras(proyecto) ? (
               <Aviso tipo="alerta">No puedes confirmar tu propia compra. Otra persona de bodega o el supervisor general debe decidirla.</Aviso>
             ) : !puedeDecidir ? (
-              <p className="text-sm text-tenue">Pendiente: la confirma el bodeguero o el residente cuando recibe el material, o la aprueba el supervisor general.</p>
+              <p className="text-sm text-tenue">Pendiente: la confirma el bodeguero o el residente cuando recibe el material, o la aprueba el supervisor general o el jefe de bodega.</p>
             ) : (
               <>
                 <p className="text-sm text-tenue">

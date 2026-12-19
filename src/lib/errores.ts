@@ -10,7 +10,7 @@ const RESTRICCIONES: Record<string, string> = {
   compra_con_proveedor: 'Indica dónde se hizo la compra.',
   prestamo_con_responsable: 'Indica a quién se le presta la herramienta.',
   aprobar_solo_compras: 'Solo el rol Compras puede aprobar requisiciones.',
-  ajustes_solo_bodega: 'Solo el supervisor general, el bodeguero, el residente o el residente suplente pueden hacer ajustes.',
+  ajustes_solo_bodega: 'Solo el supervisor general, el jefe de bodega, el bodeguero, el residente o el residente suplente pueden hacer ajustes.',
   lectura_sin_compras: 'El rol Solo lectura no registra compras urgentes.',
 };
 

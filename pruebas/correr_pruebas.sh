@@ -64,8 +64,8 @@ psqlc -q < pruebas/93_pruebas_conteo.sql | tail -8
 echo "== Rango CEO"
 psqlc -q < pruebas/94_pruebas_ceo.sql | tail -8
 
-echo "== Residente suplente"
-psqlc -q < pruebas/95_pruebas_residente_suplente.sql | tail -8
+echo "== Residente suplente y jefe de bodega"
+psqlc -q < pruebas/95_pruebas_roles_nuevos.sql | tail -8
 
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null

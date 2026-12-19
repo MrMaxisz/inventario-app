@@ -6,9 +6,10 @@ Esta matriz describe lo que **ya hace cumplir la base de datos** (RLS y funcione
 
 - **Administrador:** es una marca global de la persona (`perfiles.es_admin`), no un rol por proyecto. Ve todos los proyectos.
 - **CEO** (desde el 18/12/2026): es un administrador con otra etiqueta (`perfiles.es_ceo`, que la base solo permite si también es admin). Puede todo lo del admin en todas las obras, también las nuevas, y la app muestra «CEO» a la par de su nombre. Lo asigna un administrador en **Usuarios → (persona) → Hacer CEO**. Quitarle administrador también le quita CEO.
-- **Residente, Residente suplente y Supervisor general** (desde el 19/12/2026):
+- **Residente, Residente suplente, Jefe de bodega y Supervisor general** (desde el 19/12/2026):
   - El **Residente** es el encargado de la obra; la app lo muestra así en Inicio, en Mis proyectos y en Equipo. Puede haber más de uno por obra.
   - El **Residente suplente** cubre al Residente: tiene sus mismos permisos en todo (la base lo trata como residente con `interno.rol_equivalente`), pero no aparece como encargado de la obra. En las tablas de abajo, la columna Residente vale también para él.
+  - El **Jefe de bodega** manda en la bodega: tiene todo lo del Bodeguero (la base lo trata como bodeguero), además **aprueba** compras urgentes (como el Supervisor general; el bodeguero solo las confirma) y la app le propone «Ajustes y reversiones», con el que aplica los conteos físicos. Aparece primero entre los encargados de bodega. En las tablas de abajo, la columna Bodeguero vale también para él.
   - El **Supervisor general** es el rol que antes se llamaba Gerente: mismos permisos. En la base sigue siendo `gerente`; solo cambió el nombre que muestra la app, y la app traduce los mensajes de la base que dicen «gerente».
 - **Los demás roles se asignan por proyecto:** una persona puede ser Bodeguero en un proyecto y Técnico en otro. En cada proyecto tiene un solo rol, y quien no está asignado a un proyecto no lo ve.
 - **Cinco permisos se activan por separado** en cada asignación. Algunos solo se permiten a ciertos roles (lo exige la base):

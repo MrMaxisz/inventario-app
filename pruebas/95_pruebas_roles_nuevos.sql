@@ -1,4 +1,4 @@
--- Residente suplente: los mismos permisos que el residente, en su obra.
+-- Residente suplente (= residente en su obra) y jefe de bodega (= bodeguero, y aprueba compras urgentes).
 -- Usa los proyectos y usuarios ficticios de 10_pruebas_flujos.sql.
 \set ON_ERROR_STOP on
 begin;
@@ -54,6 +54,42 @@ select pruebas.ok('si el suplente cambia a un rol sin bodega, deja de ser encarg
 select pruebas.ok('la ayuda interna no se llama desde la app',
   not has_function_privilege('authenticated', 'interno.rol_equivalente(public.rol_proyecto, public.rol_proyecto[])', 'execute'));
 
+-- ------------------------------------------------------------------ jefe de bodega
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000a2', 'jefe.bodega@demo.test', '{"nombre":"Jefe de Bodega Demo"}');
+select pruebas.guardar('jefe', '00000000-0000-0000-0000-0000000000a2');
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol, compras_urgentes, ajustes)
+values (pruebas.v('pa'), pruebas.v('jefe'), 'jefe_bodega', true, true);
+select pruebas.ok('el jefe de bodega puede tener «ajustes»', true);
+
+select pruebas.usuario('jefe');
+select pruebas.ok('el jefe de bodega cuenta como bodeguero',
+  interno.tiene_rol(pruebas.v('pa'), array['bodeguero']::public.rol_proyecto[]));
+select pruebas.ok('el jefe de bodega no cuenta como gerente ni residente',
+  not interno.tiene_rol(pruebas.v('pa'), array['gerente', 'residente']::public.rol_proyecto[]));
+
+select pruebas.usuario('suplente');  -- ahora técnico en esta obra, con compras urgentes
+set role authenticated;
+select pruebas.guardar('cuj', public.registrar_compra_urgente(
+  pruebas.v('pa'), 'Faltaron breakers (ficticio)', 9.50, pruebas.v('pa')::text || '/2026/ticket-jefe.jpg',
+  jsonb_build_array(jsonb_build_object('material_id', pruebas.v('brk'), 'cantidad', 1, 'unidad', 'u', 'costo_unitario', 9.5)),
+  null, 'Ferretería ficticia'));
+reset role;
+select pruebas.usuario('jefe');
+set role authenticated;
+select public.decidir_compra_urgente(pruebas.v('cuj'), true, 'Aprobada por el jefe de bodega (ficticio)');
+select pruebas.ok('el jefe de bodega aprueba la compra urgente (no solo la confirma)',
+  (select estado from public.compras_urgentes where id = pruebas.v('cuj')) = 'aprobada');
+select pruebas.guardar('cj', public.iniciar_conteo(pruebas.v('pa'), null, 'Conteo del jefe (ficticio)'));
+select pruebas.ok('el jefe de bodega inicia conteos, como el bodeguero',
+  exists (select 1 from public.conteos where id = pruebas.v('cj')));
+select public.cancelar_conteo(pruebas.v('cj'), 'Prueba del jefe (ficticio)');
+reset role;
+
+update public.proyectos set encargado_bodega_id = pruebas.v('jefe') where id = pruebas.v('pa');
+select pruebas.ok('el jefe de bodega puede ser el encargado de bodega',
+  (select encargado_bodega_id from public.proyectos where id = pruebas.v('pa')) = pruebas.v('jefe'));
+
 select count(*) filter (where ok) as aprobadas, count(*) filter (where not ok) as fallidas from pruebas.resultados;
 select nombre, detalle from pruebas.resultados where not ok order by n;
 do $$
@@ -62,7 +98,7 @@ declare
 begin
   select string_agg(nombre || ': ' || coalesce(detalle, 'resultado inesperado'), E'\n' order by n)
   into v_fallas from pruebas.resultados where not ok;
-  if v_fallas is not null then raise exception E'Fallaron pruebas del residente suplente:\n%', v_fallas; end if;
+  if v_fallas is not null then raise exception E'Fallaron pruebas de los roles nuevos:\n%', v_fallas; end if;
 end;
 $$;
 rollback;
