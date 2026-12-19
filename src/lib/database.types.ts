@@ -1237,14 +1237,14 @@ isOneToOne: false
                   ]
                 },"proyectos": {
                   Row: {
-                    "archivado_en": string | null,"archivado_por": string | null,"cliente": string | null,"codigo": string,"creado_en": string,"creado_por": string | null,"encargado_bodega_id": string | null,"estado": Database["public"]['Enums']["estado_proyecto"],"fecha_fin": string | null,"fecha_inicio": string | null,"id": string,"nombre": string,"ubicacion": string | null
+                    "archivado_en": string | null,"archivado_por": string | null,"cliente": string | null,"codigo": string,"creado_en": string,"creado_por": string | null,"encargado_bodega_id": string | null,"estado": Database["public"]['Enums']["estado_proyecto"],"fecha_fin": string | null,"fecha_inicio": string | null,"id": string,"latitud": number | null,"longitud": number | null,"nombre": string,"ubicacion": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archivado_en"?: string | null,"archivado_por"?: string | null,"cliente"?: string | null,"codigo": string,"creado_en"?: string,"creado_por"?: string | null,"encargado_bodega_id"?: string | null,"estado"?: Database["public"]['Enums']["estado_proyecto"],"fecha_fin"?: string | null,"fecha_inicio"?: string | null,"id"?: string,"nombre": string,"ubicacion"?: string | null
+                    "archivado_en"?: string | null,"archivado_por"?: string | null,"cliente"?: string | null,"codigo": string,"creado_en"?: string,"creado_por"?: string | null,"encargado_bodega_id"?: string | null,"estado"?: Database["public"]['Enums']["estado_proyecto"],"fecha_fin"?: string | null,"fecha_inicio"?: string | null,"id"?: string,"latitud"?: number | null,"longitud"?: number | null,"nombre": string,"ubicacion"?: string | null
                   }
                   Update: {
-                    "archivado_en"?: string | null,"archivado_por"?: string | null,"cliente"?: string | null,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"encargado_bodega_id"?: string | null,"estado"?: Database["public"]['Enums']["estado_proyecto"],"fecha_fin"?: string | null,"fecha_inicio"?: string | null,"id"?: string,"nombre"?: string,"ubicacion"?: string | null
+                    "archivado_en"?: string | null,"archivado_por"?: string | null,"cliente"?: string | null,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"encargado_bodega_id"?: string | null,"estado"?: Database["public"]['Enums']["estado_proyecto"],"fecha_fin"?: string | null,"fecha_inicio"?: string | null,"id"?: string,"latitud"?: number | null,"longitud"?: number | null,"nombre"?: string,"ubicacion"?: string | null
                   }
                   Relationships: [
                     {

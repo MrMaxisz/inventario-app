@@ -93,6 +93,7 @@ npm run dev            # abre http://localhost:5173
 6. **Publicar la Edge Function `admin-usuarios`** (invitar, desactivar y enviar enlaces desde la app):
    ```bash
    npx supabase functions deploy admin-usuarios
+   npx supabase functions deploy ubicacion-mapa
    ```
    No hay que copiar ninguna clave: Supabase le da a cada función `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` como variables del servidor (verificado el 02/12/2026 con `npx supabase secrets list`). La clave `service_role` nunca sale de ahí. La función primero pregunta a la base, con el token de quien llama, si es administrador (`soy_admin`, que respeta la regla de 2FA), y solo entonces usa esa clave.
 
@@ -196,7 +197,7 @@ npx supabase db push --linked
 npx supabase link --project-ref xzangbrqytvnqrahpdmq
 ```
 
-Si cambia la función `admin-usuarios`: `npx supabase functions deploy admin-usuarios --project-ref jriltvvttggomxpesmln`.
+Si cambia la función `admin-usuarios`: `npx supabase functions deploy admin-usuarios --project-ref jriltvvttggomxpesmln` (igual con `ubicacion-mapa`, que lee los enlaces cortos de Google Maps).
 
 **Correos:** con el plan gratuito y el correo incluido de Supabase no se pueden cambiar las plantillas, así que las invitaciones salen en inglés y con un límite bajo por hora (verificar). Al configurar el SMTP (`13-correos.md`) se suben las plantillas en español con `npx supabase config push --project-ref jriltvvttggomxpesmln`. Hasta entonces, ese comando falla en las plantillas: para cambiar solo lo demás de Auth hay que usar una copia de `config.toml` sin las secciones `auth.email.template` ni `auth.email.notification` (con `--workdir`). Tampoco se aplicaron los cambios de pooler ni de storage vector.
 

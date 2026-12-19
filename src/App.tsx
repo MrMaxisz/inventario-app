@@ -86,6 +86,7 @@ const router = createBrowserRouter([
           { path: 'cerrar', lazy: () => import('./proyectos/CerrarProyecto').then((m) => ({ Component: m.CerrarProyecto })) },
           { path: 'reportes', lazy: () => import('./reportes/Reportes').then((m) => ({ Component: m.Reportes })) },
           { path: 'equipo', lazy: () => import('./usuarios/Equipo').then((m) => ({ Component: m.Equipo })) },
+          { path: 'datos', lazy: () => import('./proyectos/DatosProyecto').then((m) => ({ Component: m.DatosProyecto })) },
           { path: 'movimientos/:movimientoId', lazy: () => import('./movimientos/DetalleMovimiento').then((m) => ({ Component: m.DetalleMovimiento })) },
         ],
       },

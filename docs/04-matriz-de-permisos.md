@@ -199,6 +199,8 @@ En Indicadores, los de cotizaciones siguen las reglas de la pantalla de cotizaci
 
 ## Notas importantes
 
+0. **Datos y ubicación del proyecto** (desde el 19/12/2026): todo el equipo ve código, nombre, cliente, fechas y ubicación, con «Abrir en Google Maps» y «Cómo llegar». Solo el administrador (y el CEO) los edita, en **Datos y ubicación → Editar datos**. La ubicación se toma de un enlace de Google Maps (también los cortos `maps.app.goo.gl`, que lee la función `ubicacion-mapa`), de la ubicación del celular o de coordenadas escritas. No se usa ninguna API de pago de Google.
+
 1. **Exportar a Excel lo controla la app, no la base.** El archivo se arma en el navegador con datos que la persona ya puede ver. Quitar el permiso evita la descarga, pero no impide que alguien copie lo que tiene en pantalla. La base protege los costos y las cotizaciones con sus permisos de lectura. Compras puede consultar las cotizaciones de su proyecto por su rol.
 2. **El supervisor general no registra entradas ni salidas.** Si en un proyecto también hace de bodeguero, se le asigna el rol Bodeguero o Residente en ese proyecto (un rol por proyecto).
 3. **El administrador puede pedir material (crear requisiciones), pero no las aprueba** ni registra compras, para cumplir "solo Compras". Puede asignarse el rol Compras en un proyecto si hace falta.

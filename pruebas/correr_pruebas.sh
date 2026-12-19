@@ -67,6 +67,9 @@ psqlc -q < pruebas/94_pruebas_ceo.sql | tail -8
 echo "== Roles nuevos (suplente, jefe de bodega, supervisor, auxiliar)"
 psqlc -q < pruebas/95_pruebas_roles_nuevos.sql | tail -8
 
+echo "== Datos y ubicación del proyecto"
+psqlc -q < pruebas/96_pruebas_datos_proyecto.sql | tail -8
+
 echo "== Dos salidas simultáneas del mismo material"
 psqlc -qtA <<'SQL' >/dev/null
 select pruebas.usuario('bodeguero'); set role authenticated;

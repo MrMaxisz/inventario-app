@@ -34,6 +34,7 @@ const SECCIONES = [
   { ruta: 'expediente', nombre: 'Expediente', icono: 'M3 7h7l2 2h9v11H3zM3 9V5h7l2 2h7v2' },
   { ruta: 'reportes', nombre: 'Reportes', icono: 'M4 20h16M7 16v-5M12 16V6M17 16v-8' },
   { ruta: 'equipo', nombre: 'Equipo', icono: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6' },
+  { ruta: 'datos', nombre: 'Datos y ubicación', icono: 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z' },
 ] as { ruta: string; nombre: string; icono: string; soloCostos?: boolean }[];
 
 const ICONO_USUARIOS = 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0';
