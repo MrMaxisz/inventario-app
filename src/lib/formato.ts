@@ -66,7 +66,9 @@ const ROLES: Record<string, string> = {
   bodeguero: 'Bodeguero',
   residente: 'Residente',
   residente_suplente: 'Residente suplente',
+  supervisor: 'Supervisor',
   tecnico: 'Técnico',
+  auxiliar: 'Auxiliar',
   lectura: 'Solo lectura',
   transporte: 'Transporte',
 };

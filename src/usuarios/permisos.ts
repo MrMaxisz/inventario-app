@@ -5,11 +5,13 @@ import type { Permisos } from '../proyectos/proyecto';
 export const ROLES: { valor: RolProyecto; nombre: string; detalle: string }[] = [
   { valor: 'residente', nombre: 'Residente', detalle: 'Encargado de la obra: registra entradas y salidas y pide material a Compras' },
   { valor: 'residente_suplente', nombre: 'Residente suplente', detalle: 'Cubre al Residente cuando hace falta: los mismos permisos, sin ser el encargado' },
+  { valor: 'supervisor', nombre: 'Supervisor', detalle: 'Supervisa en campo con los permisos del Residente, sin ser el encargado' },
   { valor: 'jefe_bodega', nombre: 'Jefe de bodega', detalle: 'Manda en la bodega: lo del Bodeguero, y además aprueba compras urgentes; trae activados los ajustes para aplicar conteos' },
   { valor: 'bodeguero', nombre: 'Bodeguero', detalle: 'Registra entradas, salidas y préstamos y pide material a Compras' },
   { valor: 'gerente', nombre: 'Supervisor general', detalle: 'Revisa entradas con diferencias, aprueba compras urgentes y pide material a Compras' },
   { valor: 'compras', nombre: 'Compras', detalle: 'Aprueba requisiciones, registra la compra y revisa entradas con diferencias' },
   { valor: 'tecnico', nombre: 'Técnico', detalle: 'Consulta existencias; puede registrar compras urgentes' },
+  { valor: 'auxiliar', nombre: 'Auxiliar', detalle: 'Como el Técnico: consulta existencias y pide herramientas; puede registrar compras urgentes' },
   { valor: 'transporte', nombre: 'Transporte', detalle: 'Ve qué hay que recoger y marca la recolección' },
   { valor: 'lectura', nombre: 'Solo lectura', detalle: 'Solo consulta' },
 ];
@@ -22,8 +24,8 @@ export type ClavePermiso = 'ver_costos' | 'compras_urgentes' | 'ajustes' | 'apro
  */
 export const PERMISOS: { clave: ClavePermiso; nombre: string; detalle: string; roles?: RolProyecto[]; porDefecto: RolProyecto[] }[] = [
   { clave: 'ver_costos', nombre: 'Ver costos', detalle: 'Montos, costo promedio, presupuesto, imprevistos e historial de precios pagados', porDefecto: ['compras', 'gerente'] },
-  { clave: 'compras_urgentes', nombre: 'Compras urgentes', detalle: 'Registrar compras en ferretería', roles: ['compras', 'gerente', 'jefe_bodega', 'bodeguero', 'residente', 'residente_suplente', 'tecnico'], porDefecto: ['gerente', 'jefe_bodega', 'bodeguero', 'residente', 'residente_suplente'] },
-  { clave: 'ajustes', nombre: 'Ajustes y reversiones', detalle: 'Corregir existencias y revertir movimientos', roles: ['gerente', 'jefe_bodega', 'bodeguero', 'residente', 'residente_suplente'], porDefecto: ['gerente', 'jefe_bodega', 'bodeguero'] },
+  { clave: 'compras_urgentes', nombre: 'Compras urgentes', detalle: 'Registrar compras en ferretería', roles: ['compras', 'gerente', 'jefe_bodega', 'bodeguero', 'residente', 'residente_suplente', 'supervisor', 'tecnico', 'auxiliar'], porDefecto: ['gerente', 'jefe_bodega', 'bodeguero', 'residente', 'residente_suplente', 'supervisor'] },
+  { clave: 'ajustes', nombre: 'Ajustes y reversiones', detalle: 'Corregir existencias y revertir movimientos', roles: ['gerente', 'jefe_bodega', 'bodeguero', 'residente', 'residente_suplente', 'supervisor'], porDefecto: ['gerente', 'jefe_bodega', 'bodeguero'] },
   { clave: 'aprobar_requisiciones', nombre: 'Aprobar requisiciones', detalle: 'Solo el rol Compras', roles: ['compras'], porDefecto: ['compras'] },
   { clave: 'exportar', nombre: 'Exportar a Excel', detalle: 'Descargar reportes', porDefecto: ['compras', 'gerente'] },
 ];

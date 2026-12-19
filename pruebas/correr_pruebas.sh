@@ -64,7 +64,7 @@ psqlc -q < pruebas/93_pruebas_conteo.sql | tail -8
 echo "== Rango CEO"
 psqlc -q < pruebas/94_pruebas_ceo.sql | tail -8
 
-echo "== Residente suplente y jefe de bodega"
+echo "== Roles nuevos (suplente, jefe de bodega, supervisor, auxiliar)"
 psqlc -q < pruebas/95_pruebas_roles_nuevos.sql | tail -8
 
 echo "== Dos salidas simultáneas del mismo material"

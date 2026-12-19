@@ -5,7 +5,7 @@ import { useSesion } from '../auth/sesion';
 
 export type Permisos = {
   esAdmin: boolean;
-  /** Rol para decidir permisos: el residente suplente cuenta como residente y el jefe de bodega como bodeguero. */
+  /** Rol para decidir permisos: suplente y supervisor cuentan como residente, jefe de bodega como bodeguero y auxiliar como técnico. */
   rol: RolProyecto | null;
   /** Rol tal como está asignado, para mostrarlo. */
   rolAsignado: RolProyecto | null;
@@ -81,9 +81,15 @@ export const SELECT_BODEGA = 'bodega:proyecto_miembros!proyecto_miembros_proyect
 
 type MiembroBodega = { rol: string; perfil: { nombre: string; activo: boolean } | null };
 
-/** El residente suplente tiene los permisos del residente y el jefe de bodega los del bodeguero (la base hace lo mismo). */
+/** Roles que tienen los permisos de otro (la base hace lo mismo con interno.rol_equivalente). */
+const EQUIVALENTE: Partial<Record<RolProyecto, RolProyecto>> = {
+  residente_suplente: 'residente',
+  supervisor: 'residente',
+  jefe_bodega: 'bodeguero',
+  auxiliar: 'tecnico',
+};
 export const rolEfectivo = (r: RolProyecto | null | undefined): RolProyecto | null =>
-  r === 'residente_suplente' ? 'residente' : r === 'jefe_bodega' ? 'bodeguero' : r ?? null;
+  r ? EQUIVALENTE[r] ?? r : null;
 
 /** Los encargados de la obra son sus residentes activos (los suplentes solo cubren). */
 export function encargadosObra(miembros: MiembroBodega[] | null | undefined): string[] {
@@ -93,9 +99,9 @@ export function encargadosObra(miembros: MiembroBodega[] | null | undefined): st
     .sort((a, b) => a.localeCompare(b, 'es'));
 }
 
-/** Los encargados de bodega son el jefe de bodega, los bodegueros, residentes y residentes suplentes activos. */
+/** Los encargados de bodega son el jefe de bodega, los bodegueros, residentes, suplentes y supervisores activos. */
 export function encargadosBodega(miembros: MiembroBodega[] | null | undefined): string[] {
-  const orden = ['jefe_bodega', 'bodeguero', 'residente', 'residente_suplente'];
+  const orden = ['jefe_bodega', 'bodeguero', 'residente', 'residente_suplente', 'supervisor'];
   return (miembros ?? [])
     .filter((m) => orden.includes(m.rol) && m.perfil?.activo)
     .sort((a, b) => orden.indexOf(a.rol) - orden.indexOf(b.rol) || a.perfil!.nombre.localeCompare(b.perfil!.nombre, 'es'))

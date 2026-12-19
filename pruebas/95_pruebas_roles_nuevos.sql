@@ -1,4 +1,5 @@
--- Residente suplente (= residente en su obra) y jefe de bodega (= bodeguero, y aprueba compras urgentes).
+-- Roles nuevos: residente suplente y supervisor (= residente), jefe de bodega (= bodeguero,
+-- y aprueba compras urgentes) y auxiliar (= técnico).
 -- Usa los proyectos y usuarios ficticios de 10_pruebas_flujos.sql.
 \set ON_ERROR_STOP on
 begin;
@@ -89,6 +90,44 @@ reset role;
 update public.proyectos set encargado_bodega_id = pruebas.v('jefe') where id = pruebas.v('pa');
 select pruebas.ok('el jefe de bodega puede ser el encargado de bodega',
   (select encargado_bodega_id from public.proyectos where id = pruebas.v('pa')) = pruebas.v('jefe'));
+
+-- ------------------------------------------------------------------ supervisor y auxiliar
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000a3', 'supervisor@demo.test', '{"nombre":"Supervisor Demo"}'),
+  ('00000000-0000-0000-0000-0000000000a4', 'auxiliar@demo.test', '{"nombre":"Auxiliar Demo"}');
+select pruebas.guardar('superv', '00000000-0000-0000-0000-0000000000a3');
+select pruebas.guardar('aux', '00000000-0000-0000-0000-0000000000a4');
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol, compras_urgentes, ajustes)
+values (pruebas.v('pa'), pruebas.v('superv'), 'supervisor', true, true);
+insert into public.proyecto_miembros (proyecto_id, usuario_id, rol, compras_urgentes)
+values (pruebas.v('pa'), pruebas.v('aux'), 'auxiliar', true);
+select pruebas.ok('el supervisor puede tener «ajustes» y el auxiliar «compras urgentes»', true);
+select pruebas.falla('el auxiliar no puede tener «ajustes» (como el técnico)',
+  format('update public.proyecto_miembros set ajustes = true where proyecto_id = %L and usuario_id = %L', pruebas.v('pa'), pruebas.v('aux')),
+  'ajustes_solo_bodega');
+
+select pruebas.usuario('superv');
+select pruebas.ok('el supervisor cuenta como residente',
+  interno.tiene_rol(pruebas.v('pa'), array['residente']::public.rol_proyecto[]));
+select pruebas.ok('el supervisor no cuenta como gerente (Supervisor general)',
+  not interno.tiene_rol(pruebas.v('pa'), array['gerente']::public.rol_proyecto[]));
+set role authenticated;
+select pruebas.guardar('csv', public.iniciar_conteo(pruebas.v('pa'), null, 'Conteo del supervisor (ficticio)'));
+select pruebas.ok('el supervisor inicia conteos, como el residente', exists (select 1 from public.conteos where id = pruebas.v('csv')));
+select public.cancelar_conteo(pruebas.v('csv'), 'Prueba del supervisor (ficticio)');
+reset role;
+
+select pruebas.usuario('aux');
+select pruebas.ok('el auxiliar cuenta como técnico',
+  interno.tiene_rol(pruebas.v('pa'), array['tecnico']::public.rol_proyecto[]));
+select pruebas.ok('el auxiliar no cuenta como bodeguero ni residente',
+  not interno.tiene_rol(pruebas.v('pa'), array['bodeguero', 'residente']::public.rol_proyecto[]));
+set role authenticated;
+select pruebas.falla('el auxiliar no hace conteos (como el técnico)',
+  format('select public.iniciar_conteo(%L)', pruebas.v('pa')), 'bodeguero o el residente');
+reset role;
+select pruebas.falla('el auxiliar no puede ser encargado de bodega',
+  format('update public.proyectos set encargado_bodega_id = %L where id = %L', pruebas.v('aux'), pruebas.v('pa')), 'encargado de bodega');
 
 select count(*) filter (where ok) as aprobadas, count(*) filter (where not ok) as fallidas from pruebas.resultados;
 select nombre, detalle from pruebas.resultados where not ok order by n;

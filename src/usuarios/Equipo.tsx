@@ -29,10 +29,23 @@ export function Equipo() {
     },
   });
 
+  // El CEO está en todas las obras sin asignarlo: se muestra aquí aunque no sea miembro.
+  const ceos = useQuery({
+    queryKey: ['equipo', 'ceos'],
+    enabled: !esInvitado,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('perfiles').select('id, nombre').eq('es_ceo', true).eq('activo', true).order('nombre');
+      if (error) throw error;
+      const contactos = await contactosDe(data.map((p) => p.id));
+      return data.map((p) => ({ ...p, correo: contactos.get(p.id)?.correo ?? '' }));
+    },
+  });
+
   if (equipo.isPending) return <Cargando />;
   if (equipo.isError) return <ErrorDeCarga error={equipo.error} reintentar={() => void equipo.refetch()} />;
   // Un invitado solo se ve a sí mismo; los encargados de bodega siguen arriba.
   const miembros = esInvitado ? equipo.data.filter((m) => m.usuario_id === perfil?.id) : equipo.data;
+  const direccion = (ceos.data ?? []).filter((c) => !miembros.some((m) => m.usuario_id === c.id));
 
   return (
     <div className="grid gap-5">
@@ -46,6 +59,24 @@ export function Equipo() {
       </div>
 
       <Encargados obra={encargadosObra(equipo.data)} bodega={encargadosBodega(equipo.data)} esAdmin={esAdmin} />
+
+      {direccion.length > 0 && (
+        <section className="grid gap-2" aria-label="Dirección">
+          <ul className="grid gap-2">
+            {direccion.map((c) => (
+              <li key={c.id} className="tarjeta grid gap-1 p-4">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  {esAdmin ? <Link to={`/admin/usuarios/${c.id}`} className="font-semibold hover:underline">{c.nombre}</Link> : <span className="font-semibold">{c.nombre}</span>}
+                  <Pill tipo="rango">CEO</Pill>
+                  {c.id === perfil?.id && <span className="text-xs text-tenue">(tú)</span>}
+                  <span className="w-full truncate text-xs text-tenue">{c.correo}</span>
+                </div>
+                <p className="text-xs text-tenue">Está en todas las obras, también en las nuevas, y puede todo lo del administrador. No hace falta agregarlo.</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="grid gap-3">
         <h2 className="font-semibold">{miembros.length} {miembros.length === 1 ? 'persona' : 'personas'}</h2>
@@ -94,7 +125,7 @@ function Encargados({ obra, bodega, esAdmin }: { obra: string[]; bodega: string[
         <h2 className="font-semibold">Encargados de bodega</h2>
         <p className="text-sm">{bodega.length ? textoBodega(bodega) : 'Nadie todavía.'}</p>
         <p className="text-xs text-tenue">
-          Jefe de bodega, bodegueros, residentes y suplentes: registran entradas, salidas y préstamos.
+          Jefe de bodega, bodegueros, residentes, suplentes y supervisores: registran entradas, salidas y préstamos.
           {esAdmin ? ' Para cambiarlos, cambia el rol de la persona abajo.' : ''}
         </p>
       </div>
