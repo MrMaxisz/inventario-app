@@ -39,6 +39,8 @@ Mientras no haya SMTP, el correo incluido de Supabase solo entrega a los miembro
 
 Cada enlace sirve una sola vez y vence en 24 horas (`otp_expiry = 86400`). Generar uno nuevo invalida el anterior. Da acceso a la cuenta: se manda solo a esa persona, nunca a un grupo. Lo genera la Edge Function `admin-usuarios` (acciones `invitar` con `modo: "enlace"` y `generar_enlace`), solo para administradores con 2FA.
 
+**Vista previa de WhatsApp (corregido el 19/12/2026).** Al principio el enlace compartido era el de Supabase (`/auth/v1/verify`). WhatsApp lo abre solo, para armar la vista previa, apenas se pega en el chat, y eso gastaba el código de un solo uso. En la base real se vio que cada enlace se usaba entre 6 y 11 segundos después de generarlo. Ahora el enlace lleva a la app (`/restablecer?token_hash=…&tipo=invite|recovery`), que muestra «Continuar» y usa el código (`verifyOtp`) solo cuando la persona lo toca. Abrir la página sin tocar el botón no gasta nada.
+
 ## SMTP de la empresa (pendiente)
 
 Para que los correos salgan desde una dirección de la empresa (por ejemplo `inventario@<dominio>`), sin el límite del servicio incluido, la empresa debe dar estos datos:

@@ -43,6 +43,18 @@ function traducir(mensaje: string): string {
   return mensaje;
 }
 
+// Enlace para compartir por WhatsApp o Teams. No se comparte el enlace de Supabase
+// (/auth/v1/verify): la vista previa de WhatsApp lo abre al pegarlo y gasta el
+// código de un solo uso. Este lleva a la app, que usa el código solo cuando la
+// persona toca «Continuar».
+function enlaceParaCompartir(volverA: string | undefined, props: { action_link: string; hashed_token: string }, tipo: 'invite' | 'recovery') {
+  if (!volverA) return props.action_link;
+  const url = new URL(volverA);
+  url.searchParams.set('token_hash', props.hashed_token);
+  url.searchParams.set('tipo', tipo);
+  return url.toString();
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return fallar('Método no permitido', 405);
@@ -87,7 +99,7 @@ Deno.serve(async (req) => {
       if (pedido.modo === 'enlace') {
         const { data, error } = await admin.auth.admin.generateLink({ type: 'invite', email: correo, options: { data: { nombre }, redirectTo: volverA } });
         if (error) return fallar(traducir(error.message));
-        return responder({ id: data.user.id, enlace: data.properties.action_link });
+        return responder({ id: data.user.id, enlace: enlaceParaCompartir(volverA, data.properties, 'invite') });
       }
       const { data, error } = await admin.auth.admin.inviteUserByEmail(correo, { data: { nombre }, redirectTo: volverA });
       if (error) return fallar(traducir(error.message));
@@ -106,7 +118,7 @@ Deno.serve(async (req) => {
           ? { type: 'invite', email: u.email, options: { redirectTo: volverA } }
           : { type: 'recovery', email: u.email, options: { redirectTo: volverA } });
       if (errEnlace) return fallar(traducir(errEnlace.message));
-      return responder({ tipo: pendiente ? 'invitacion' : 'restablecer', enlace: enlace.properties.action_link });
+      return responder({ tipo: pendiente ? 'invitacion' : 'restablecer', enlace: enlaceParaCompartir(volverA, enlace.properties, pendiente ? 'invite' : 'recovery') });
     }
 
     case 'enviar_enlace': {
