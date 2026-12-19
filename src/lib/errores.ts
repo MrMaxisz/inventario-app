@@ -25,6 +25,7 @@ const MENSAJES_AUTH: [string, string][] = [
   ['For security purposes', 'Por seguridad, espera unos segundos antes de volver a intentarlo.'],
   ['Password should be', 'La contraseña es muy corta o muy simple.'],
   ['New password should be different', 'La nueva contraseña debe ser distinta de la anterior.'],
+  ['AAL2 session is required', 'Escribe primero el código de tu app autenticadora (verificación en dos pasos).'],
 ];
 
 // Mensajes de Supabase Storage (fotos de comprobantes).

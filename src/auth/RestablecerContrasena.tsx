@@ -23,11 +23,16 @@ function codigoDelEnlace(): { tokenHash: string; tipo: EmailOtpType } | null {
  * solo uso. Se usa cuando la persona toca «Continuar».
  */
 export function RestablecerContrasena() {
-  const { sesion, cargando } = useSesion();
+  const { sesion, cargando, faltaCodigo } = useSesion();
   const navegar = useNavigate();
   const [codigo, setCodigo] = useState(codigoDelEnlace);
   const [verificando, setVerificando] = useState(false);
   const [enlaceVencido, setEnlaceVencido] = useState(false);
+  // Quien tiene verificación en dos pasos debe escribir el código antes de cambiar
+  // la contraseña: Supabase lo exige (sesión «aal2»).
+  const [pedirCodigo, setPedirCodigo] = useState(false);
+  const [codigoApp, setCodigoApp] = useState('');
+  const necesitaCodigo = faltaCodigo || pedirCodigo;
   const [clave, setClave] = useState('');
   const [repetir, setRepetir] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -52,9 +57,28 @@ export function RestablecerContrasena() {
     if (clave.length < 10) return setError('Usa al menos 10 caracteres.');
     if (clave !== repetir) return setError('Las dos contraseñas no coinciden.');
     setEnviando(true);
+    if (necesitaCodigo) {
+      const { data: factores } = await supabase.auth.mfa.listFactors();
+      const totp = factores?.totp.find((f) => f.status === 'verified');
+      if (!totp) {
+        setEnviando(false);
+        return setError('No se encontró tu app autenticadora. Pide al administrador que te quite la verificación en dos pasos.');
+      }
+      const { error: errCodigo } = await supabase.auth.mfa.challengeAndVerify({ factorId: totp.id, code: codigoApp.trim() });
+      if (errCodigo) {
+        setEnviando(false);
+        return setError('El código no es válido o ya venció. Escribe el código actual de tu app autenticadora.');
+      }
+    }
     const { error: err } = await supabase.auth.updateUser({ password: clave });
     setEnviando(false);
-    if (err) return setError(mensajeDeError(err));
+    if (err) {
+      if (/aal2/i.test(err.message)) {
+        setPedirCodigo(true);
+        return setError('Tienes la verificación en dos pasos activada: escribe el código de 6 dígitos de tu app autenticadora y vuelve a tocar «Guardar y entrar».');
+      }
+      return setError(mensajeDeError(err));
+    }
     // Recargar limpia el estado de "recuperación" y entra a la app.
     navegar('/', { replace: true });
     window.location.reload();
@@ -90,6 +114,13 @@ export function RestablecerContrasena() {
               <span className="etiqueta">Repite la contraseña</span>
               <input id="clave-repetir" className="campo" type="password" autoComplete="new-password" required value={repetir} onChange={(e) => setRepetir(e.target.value)} />
             </label>
+            {necesitaCodigo && (
+              <label className="grid gap-1">
+                <span className="etiqueta">Código de 6 dígitos de tu app autenticadora</span>
+                <input id="codigo-dos-pasos" className="campo num tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={codigoApp} onChange={(e) => setCodigoApp(e.target.value)} />
+                <span className="text-xs text-tenue">Tienes la verificación en dos pasos activada: sin el código no se puede cambiar la contraseña.</span>
+              </label>
+            )}
             {error && <Aviso tipo="error">{error}</Aviso>}
             <button className="boton-principal" type="submit" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar y entrar'}</button>
           </form>
