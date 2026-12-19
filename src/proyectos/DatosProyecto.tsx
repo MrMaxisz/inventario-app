@@ -7,6 +7,7 @@ import { fmtFecha } from '../lib/formato';
 import { useProyecto } from './proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Pill } from '../ui/Estados';
 import { enlaceComoLlegar, enlaceMapa, esEnlaceCorto, leerCoordenadas, validas, type Coordenadas } from './coordenadas';
+import { BuscarLugar, MapaObra } from './MapaObra';
 
 type Datos = {
   codigo: string; nombre: string; cliente: string | null; ubicacion: string | null;
@@ -68,6 +69,7 @@ export function DatosProyecto() {
             <p className="text-sm">{d.ubicacion || <span className="text-tenue">Sin dirección escrita.</span>}</p>
             {c ? (
               <>
+                <MapaObra coords={c} alto="h-64" />
                 <p className="num text-xs text-tenue">Coordenadas: {c.latitud}, {c.longitud}</p>
                 <div className="flex flex-wrap gap-2">
                   <a className="boton-principal" href={enlaceMapa(c)} target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a>
@@ -151,8 +153,8 @@ function EditarDatos({ datos, cerrar }: { datos: Datos; cerrar: () => void }) {
       (e) => {
         setLeyendo(null);
         setAvisoMapa(e.code === e.PERMISSION_DENIED
-          ? 'No diste permiso para usar tu ubicación. Actívalo en el navegador o pega el enlace de Google Maps.'
-          : 'No se pudo obtener tu ubicación. Inténtalo al aire libre o pega el enlace de Google Maps.');
+          ? 'No diste permiso para usar tu ubicación. Actívalo en el navegador, o busca el lugar o toca el mapa.'
+          : 'Este dispositivo no pudo dar tu ubicación (en computadora es normal). Busca el lugar o toca el mapa.');
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
@@ -216,12 +218,21 @@ function EditarDatos({ datos, cerrar }: { datos: Datos; cerrar: () => void }) {
 
       <section className="tarjeta grid gap-3 p-5" aria-labelledby="titulo-mapa">
         <div className="grid gap-1">
-          <h2 id="titulo-mapa" className="font-semibold">Ubicación en Google Maps</h2>
+          <h2 id="titulo-mapa" className="font-semibold">Ubicación en el mapa</h2>
           <p className="text-sm text-tenue">
-            En Google Maps busca la obra, toca <b>Compartir</b> y luego <b>Copiar enlace</b>, y pégalo aquí. También sirven las coordenadas
-            (mantén presionado el punto en el mapa y cópialas) o tu ubicación si estás en la obra.
+            Busca el lugar por nombre o <b>toca el mapa</b> en el punto exacto de la obra. Puedes arrastrar el punto para afinarlo.
           </p>
         </div>
+        <BuscarLugar elegir={(r) => {
+          setCoords(r.coords);
+          setAvisoMapa(null);
+          // Si no hay dirección escrita, se propone la del lugar encontrado (las tres primeras partes).
+          if (!ubicacion.trim()) setUbicacion(r.nombre.split(', ').slice(0, 3).join(', '));
+        }} />
+        <MapaObra coords={coords} cambiar={(c) => { setCoords(c); setAvisoMapa(null); }} alto="h-80" />
+        <details className="grid gap-2">
+          <summary className="cursor-pointer text-sm font-medium">Otras formas: enlace de Google Maps, coordenadas o tu ubicación</summary>
+          <div className="mt-2 grid gap-3">
         <label className="grid gap-1">
           <span className="etiqueta">Enlace de Google Maps o coordenadas</span>
           <input id="datos-enlace-mapa" className="campo" inputMode="url" value={enlace} onChange={(e) => setEnlace(e.target.value)}
@@ -235,16 +246,18 @@ function EditarDatos({ datos, cerrar }: { datos: Datos; cerrar: () => void }) {
             {leyendo === 'gps' ? 'Buscando…' : 'Mi ubicación actual'}
           </button>
         </div>
+          </div>
+        </details>
         {avisoMapa && <Aviso tipo="alerta">{avisoMapa}</Aviso>}
         {coords ? (
           <div className="grid gap-2 rounded-lg border border-linea p-3">
-            <p className="num text-sm">Ubicación elegida: <b>{coords.latitud}, {coords.longitud}</b></p>
+            <p className="num text-sm">Punto elegido: <b>{coords.latitud}, {coords.longitud}</b></p>
             <div className="flex flex-wrap gap-2">
               <a className="boton" href={enlaceMapa(coords)} target="_blank" rel="noopener noreferrer">Revisar en Google Maps</a>
               <button type="button" className="boton" onClick={() => setCoords(null)}>Quitar ubicación</button>
             </div>
           </div>
-        ) : <p className="text-sm text-tenue">Sin ubicación en el mapa.</p>}
+        ) : <p className="text-sm text-tenue">Todavía sin punto: busca el lugar o toca el mapa.</p>}
       </section>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
