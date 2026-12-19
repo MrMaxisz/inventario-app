@@ -370,7 +370,7 @@ function Diferencias({ conteo: c, lineas, alCambiar }: {
         </form>
       )}
       {enCurso && !aplicar && contados.length > 0 && (
-        <Aviso>Lo aplica quien tiene el permiso de hacer ajustes en esta obra (por ejemplo, el gerente o el residente).</Aviso>
+        <Aviso>Lo aplica quien tiene el permiso de hacer ajustes en esta obra (por ejemplo, el supervisor general o el residente).</Aviso>
       )}
 
       {cancelar && (

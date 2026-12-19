@@ -49,7 +49,7 @@ export function DetalleCompraUrgente() {
           .eq('id', compraId!)
           .eq('proyecto_id', proyecto.id)
           .maybeSingle(),
-        // Las líneas (con costos) las ven bodega, gerente, compras, quien compró y quien ve costos.
+        // Las líneas (con costos) las ven bodega, supervisor general, compras, quien compró y quien ve costos.
         supabase.from('compra_urgente_lineas').select('id, cantidad, unidad, factor, costo_unitario, material:materiales(id, codigo, descripcion, unidad_base)').eq('compra_id', compraId!),
         supabase.from('movimientos').select('id, numero').eq('compra_urgente_id', compraId!).maybeSingle(),
       ]);
@@ -117,7 +117,7 @@ export function DetalleCompraUrgente() {
         <p className="text-sm text-tenue">Compró {c.comprador?.nombre ?? '—'} · registrada {fmtFechaHora(c.registrado_en)}</p>
       </div>
 
-      {recien && c.estado === 'pendiente' && <Aviso tipo="ok">Compra registrada. Queda pendiente: sumará al inventario cuando bodega la confirme o el gerente la apruebe.</Aviso>}
+      {recien && c.estado === 'pendiente' && <Aviso tipo="ok">Compra registrada. Queda pendiente: sumará al inventario cuando bodega la confirme o el supervisor general la apruebe.</Aviso>}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid content-start gap-4">
@@ -133,7 +133,7 @@ export function DetalleCompraUrgente() {
           <section className="grid gap-2">
             <h2 className="font-semibold">Materiales</h2>
             {lineas.length === 0 ? (
-              <Aviso>El detalle de materiales y costos lo ven bodega, el gerente, Compras y quien hizo la compra.</Aviso>
+              <Aviso>El detalle de materiales y costos lo ven bodega, el supervisor general, Compras y quien hizo la compra.</Aviso>
             ) : (
               <>
                 <ul className="tarjeta divide-y divide-linea">
@@ -181,9 +181,9 @@ export function DetalleCompraUrgente() {
                 {c.estado === 'rechazada' && <p className="text-xs text-tenue">No sumó nada al inventario.</p>}
               </>
             ) : propia && puedeDecidirCompras(proyecto) ? (
-              <Aviso tipo="alerta">No puedes confirmar tu propia compra. Otra persona de bodega o el gerente debe decidirla.</Aviso>
+              <Aviso tipo="alerta">No puedes confirmar tu propia compra. Otra persona de bodega o el supervisor general debe decidirla.</Aviso>
             ) : !puedeDecidir ? (
-              <p className="text-sm text-tenue">Pendiente: la confirma el bodeguero o el residente cuando recibe el material, o la aprueba el gerente.</p>
+              <p className="text-sm text-tenue">Pendiente: la confirma el bodeguero o el residente cuando recibe el material, o la aprueba el supervisor general.</p>
             ) : (
               <>
                 <p className="text-sm text-tenue">

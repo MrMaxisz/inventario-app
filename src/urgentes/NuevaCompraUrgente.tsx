@@ -127,7 +127,7 @@ export function NuevaCompraUrgente() {
       <div className="grid gap-1">
         <Link to={`/p/${proyecto.id}/compras-urgentes`} className="text-sm text-tenue hover:text-tinta">← Compras urgentes</Link>
         <h1 className="text-2xl font-bold">Nueva compra urgente</h1>
-        <p className="text-sm text-tenue">Material comprado de emergencia en ferretería. Queda <b>pendiente</b> y no suma al inventario hasta que bodega la confirme o el gerente la apruebe.</p>
+        <p className="text-sm text-tenue">Material comprado de emergencia en ferretería. Queda <b>pendiente</b> y no suma al inventario hasta que bodega la confirme o el supervisor general la apruebe.</p>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">

@@ -35,7 +35,7 @@ export function FichaMaterial() {
       {!nuevo && !material ? (
         <Vacio titulo="No encontramos este material">Puede que el enlace esté incompleto.</Vacio>
       ) : nuevo && !permisos.crear ? (
-        <Vacio titulo="No puedes agregar materiales">Los agregan el administrador, Compras, el gerente, el bodeguero y el residente.</Vacio>
+        <Vacio titulo="No puedes agregar materiales">Los agregan el administrador, Compras, el supervisor general, el bodeguero y el residente.</Vacio>
       ) : (nuevo ? permisos.crear : permisos.editar) ? (
         <FormMaterial key={materialId ?? 'nuevo'} material={material} existentes={materiales.data} />
       ) : (

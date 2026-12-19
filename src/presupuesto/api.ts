@@ -18,11 +18,11 @@ export type EstadoPartida = {
   lineas_sin_precio: number;
 };
 
-/** Editan el presupuesto: admin, o el gerente con «ver costos», en un proyecto activo. */
+/** Editan el presupuesto: admin, o el supervisor general con «ver costos», en un proyecto activo. */
 export const puedeEditarPresupuesto = (p: ProyectoActual) =>
   p.estado === 'activo' && (p.permisos.esAdmin || (p.permisos.rol === 'gerente' && p.permisos.verCostos));
 
-/** Cambian la partida de una requisición, compra urgente o entrada: admin, gerente o Compras. */
+/** Cambian la partida de una requisición, compra urgente o entrada: admin, supervisor general o Compras. */
 export const puedeAsignarPartida = (p: ProyectoActual) =>
   p.estado === 'activo' && (p.permisos.esAdmin || p.permisos.rol === 'gerente' || p.permisos.rol === 'compras');
 

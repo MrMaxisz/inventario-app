@@ -6,16 +6,20 @@ Esta matriz describe lo que **ya hace cumplir la base de datos** (RLS y funcione
 
 - **Administrador:** es una marca global de la persona (`perfiles.es_admin`), no un rol por proyecto. Ve todos los proyectos.
 - **CEO** (desde el 18/12/2026): es un administrador con otra etiqueta (`perfiles.es_ceo`, que la base solo permite si también es admin). Puede todo lo del admin en todas las obras, también las nuevas, y la app muestra «CEO» a la par de su nombre. Lo asigna un administrador en **Usuarios → (persona) → Hacer CEO**. Quitarle administrador también le quita CEO.
+- **Residente, Residente suplente y Supervisor general** (desde el 19/12/2026):
+  - El **Residente** es el encargado de la obra; la app lo muestra así en Inicio, en Mis proyectos y en Equipo. Puede haber más de uno por obra.
+  - El **Residente suplente** cubre al Residente: tiene sus mismos permisos en todo (la base lo trata como residente con `interno.rol_equivalente`), pero no aparece como encargado de la obra. En las tablas de abajo, la columna Residente vale también para él.
+  - El **Supervisor general** es el rol que antes se llamaba Gerente: mismos permisos. En la base sigue siendo `gerente`; solo cambió el nombre que muestra la app, y la app traduce los mensajes de la base que dicen «gerente».
 - **Los demás roles se asignan por proyecto:** una persona puede ser Bodeguero en un proyecto y Técnico en otro. En cada proyecto tiene un solo rol, y quien no está asignado a un proyecto no lo ve.
 - **Cinco permisos se activan por separado** en cada asignación. Algunos solo se permiten a ciertos roles (lo exige la base):
 
 | Permiso | Roles que pueden tenerlo | Activado al asignar el rol (la app lo propone; el admin lo cambia) |
 |---|---|---|
-| Ver costos | Todos menos Transporte | Compras, Gerente |
-| Registrar compras urgentes | Todos menos Solo lectura y Transporte | Gerente, Bodeguero, Residente |
-| Hacer ajustes y reversiones | Gerente, Bodeguero, Residente | Gerente, Bodeguero |
+| Ver costos | Todos menos Transporte | Compras, Supervisor general |
+| Registrar compras urgentes | Todos menos Solo lectura y Transporte | Supervisor general, Bodeguero, Residente |
+| Hacer ajustes y reversiones | Supervisor general, Bodeguero, Residente | Supervisor general, Bodeguero |
 | Aprobar requisiciones | Solo Compras | Compras |
-| Exportar a Excel | Todos menos Transporte | Compras, Gerente |
+| Exportar a Excel | Todos menos Transporte | Compras, Supervisor general |
 
 ## Matriz
 
@@ -24,7 +28,7 @@ Esta matriz describe lo que **ya hace cumplir la base de datos** (RLS y funcione
 - 🔑 solo si tiene ese permiso activado
 - — no puede
 - ¹ no puede decidir sobre una compra que hizo él mismo
-- ² solo en proyectos donde tiene ese rol (las de la bodega de la empresa las ven Gerente, Bodeguero y Residente de cualquier proyecto)
+- ² solo en proyectos donde tiene ese rol (las de la bodega de la empresa las ven Supervisor general, Bodeguero y Residente de cualquier proyecto)
 - ³ el admin siempre ve costos
 
 En todas las filas el usuario debe estar activo, y para registrar algo el proyecto debe estar activo: un proyecto archivado solo se consulta.
@@ -35,7 +39,7 @@ Transporte tiene un menú de proyecto con **Inicio**, **Por recoger** y **Ayuda*
 
 Los frentes activos se pueden seleccionar según el permiso de cada flujo. El autor puede elegir un frente por línea de su borrador de requisición. Quien puede registrar salidas y devoluciones puede elegir un frente para el movimiento. Los frentes desactivados siguen disponibles en consultas históricas.
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Ver el proyecto, su equipo y sus encargados de bodega | ✅ todos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Crear y editar proyectos | ✅ | — | — | — | — | — | — | — |
@@ -69,7 +73,7 @@ El presupuesto por frente requiere «ver costos». Residente y Bodeguero conserv
 
 ### Catálogo (común a todos los proyectos)
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Ver materiales, unidades y proveedores | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Crear material, sus unidades alternas o proveedor | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
@@ -86,7 +90,7 @@ Reglas que aplica la base para todos: la **unidad base** de un material no cambi
 
 ### Inventario y movimientos
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Ver existencias y kardex (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Ver valor, costo promedio y costo de cada movimiento | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
@@ -116,7 +120,7 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 
 ### Compras urgentes (ferretería)
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Registrar compra urgente (con foto del recibo) | ✅ | 🔑 compras urg. | 🔑 | 🔑 | 🔑 | 🔑 | — | — |
 | Ver la lista y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
@@ -127,7 +131,7 @@ La **carga inicial desde Excel** se hace desde el proyecto (＋ Registrar). Los 
 
 ### Requisiciones
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Ver requisiciones y su estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Crear, editar en borrador y enviar | ✅ (solo las suyas) | — | ✅ (solo las suyas) | ✅ (solo las suyas) | ✅ (solo las suyas) | — | — | — |
@@ -145,7 +149,7 @@ Compras gestiona las cotizaciones de requisiciones aprobadas en proyectos activo
 
 ### Recolección y recepción
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Ver «Por recoger» con el nombre que usa el proveedor | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ |
 | Marcar una recolección y adjuntar su hoja de entrega en un proyecto activo | ✅ | — | — | ✅ | ✅ | — | — | ✅ |
@@ -156,7 +160,7 @@ La lista **Por recoger** muestra cantidades por línea. Se actualiza cuando Bode
 
 ### Herramientas
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Ver herramientas, estado e historial | ✅ | ✅² | ✅² | ✅² | ✅² | ✅² | ✅² | — |
 | Dar de alta y editar la ficha | ✅ | — | ✅ | ✅ | ✅ | — | — | — |
@@ -165,11 +169,11 @@ La lista **Por recoger** muestra cantidades por línea. Se actualiza cuando Bode
 | Asignar (prestar) directamente y recibir devolución | ✅ | — | — | ✅ | ✅ | — | — | — |
 | Cambiar estado (mantenimiento, baja) o trasladar | ✅ | — | ✅ | ✅ | ✅ | — | — | — |
 
-Una herramienta prestada no cambia de estado ni se traslada hasta registrar la devolución. Desde la bodega de la empresa, gerente, bodeguero y residente solo pueden traerla a su proyecto; el administrador puede todo. El código no se edita. Al entregar una solicitud, el préstamo queda a nombre de quien la pidió; solo quien pidió puede cancelarla mientras esté pendiente. El bodeguero y el residente no necesitan pedir: asignan directamente.
+Una herramienta prestada no cambia de estado ni se traslada hasta registrar la devolución. Desde la bodega de la empresa, supervisor general, bodeguero y residente solo pueden traerla a su proyecto; el administrador puede todo. El código no se edita. Al entregar una solicitud, el préstamo queda a nombre de quien la pidió; solo quien pidió puede cancelarla mientras esté pendiente. El bodeguero y el residente no necesitan pedir: asignan directamente.
 
 ### Reportes y auditoría
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Existencias, movimientos por fechas y consumo (cantidades) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Costos por proyecto y consumo contra presupuesto | ✅ | 🔑 ver costos | 🔑 | 🔑 | 🔑 | 🔑 | 🔑 | — |
@@ -182,7 +186,7 @@ En Indicadores, los de cotizaciones siguen las reglas de la pantalla de cotizaci
 
 ### Ayuda, preguntas y sugerencias
 
-| Acción | Admin | Compras | Gerente | Bodeguero | Residente | Técnico | Lectura | Transporte |
+| Acción | Admin | Compras | Supervisor general | Bodeguero | Residente | Técnico | Lectura | Transporte |
 |---|---|---|---|---|---|---|---|---|
 | Ver la guía inicial y las preguntas frecuentes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Enviar una pregunta, sugerencia o problema (hasta 20 al día) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -193,8 +197,8 @@ En Indicadores, los de cotizaciones siguen las reglas de la pantalla de cotizaci
 ## Notas importantes
 
 1. **Exportar a Excel lo controla la app, no la base.** El archivo se arma en el navegador con datos que la persona ya puede ver. Quitar el permiso evita la descarga, pero no impide que alguien copie lo que tiene en pantalla. La base protege los costos y las cotizaciones con sus permisos de lectura. Compras puede consultar las cotizaciones de su proyecto por su rol.
-2. **El gerente no registra entradas ni salidas.** Si en un proyecto también hace de bodeguero, se le asigna el rol Bodeguero o Residente en ese proyecto (un rol por proyecto).
+2. **El supervisor general no registra entradas ni salidas.** Si en un proyecto también hace de bodeguero, se le asigna el rol Bodeguero o Residente en ese proyecto (un rol por proyecto).
 3. **El administrador puede pedir material (crear requisiciones), pero no las aprueba** ni registra compras, para cumplir "solo Compras". Puede asignarse el rol Compras en un proyecto si hace falta.
 4. **Encargados de bodega:** son todos los bodegueros y residentes del proyecto; no se eligen aparte. Ambos registran entradas, salidas y préstamos con los mismos permisos. Para cambiar quién es encargado, se cambia su rol en *Equipo*.
 5. **Verificación en dos pasos:** si un administrador la activa, sus poderes de administrador solo valen en una sesión verificada.
-6. **Quién crea requisiciones:** residente o supervisor, gerente, bodeguero y administrador. Compras no pide (aprueba y compra); técnico y lectura tampoco. Cada requisición la edita y envía solo quien la creó.
+6. **Quién crea requisiciones:** residente, supervisor general, bodeguero y administrador. Compras no pide (aprueba y compra); técnico y lectura tampoco. Cada requisición la edita y envía solo quien la creó.

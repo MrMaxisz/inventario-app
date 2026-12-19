@@ -45,7 +45,7 @@ function AltaHerramienta({ proyecto }: { proyecto: ProyectoActual }) {
     return (
       <div className="grid gap-4">
         <Encabezado volver={raiz}><h1 className="text-2xl font-bold">Alta de herramienta</h1></Encabezado>
-        <Aviso>Dan de alta herramientas el administrador y el gerente, bodeguero o residente del proyecto activo.</Aviso>
+        <Aviso>Dan de alta herramientas el administrador y el supervisor general, bodeguero o residente del proyecto activo.</Aviso>
       </div>
     );
   }

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { mensajeDeError } from '../lib/errores';
 import { useSesion } from '../auth/sesion';
-import { encargadosBodega, textoBodega, useProyecto } from '../proyectos/proyecto';
+import { encargadosBodega, encargadosObra, textoBodega, useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio, rangoGlobal } from '../ui/Estados';
 import { EditorAsignacion, TarjetaAsignacion, guardarAsignacion, quitarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import { ROLES, deFila, type Asignacion } from './permisos';
@@ -45,7 +45,7 @@ export function Equipo() {
         </p>
       </div>
 
-      <EncargadosBodega nombres={encargadosBodega(equipo.data)} esAdmin={esAdmin} />
+      <Encargados obra={encargadosObra(equipo.data)} bodega={encargadosBodega(equipo.data)} esAdmin={esAdmin} />
 
       <section className="grid gap-3">
         <h2 className="font-semibold">{miembros.length} {miembros.length === 1 ? 'persona' : 'personas'}</h2>
@@ -61,6 +61,7 @@ export function Equipo() {
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {esAdmin ? <Link to={`/admin/usuarios/${m.usuario_id}`} className="font-semibold hover:underline">{m.perfil.nombre}</Link> : <span className="font-semibold">{m.perfil.nombre}</span>}
                     {rangoGlobal(m.perfil) && <Pill tipo="rango">{rangoGlobal(m.perfil)}</Pill>}
+                    {m.rol === 'residente' && <Pill tipo="ok">Encargado de la obra</Pill>}
                     {m.usuario_id === perfil?.id && <span className="text-xs text-tenue">(tú)</span>}
                     {!m.perfil.activo && <Pill tipo="error">Desactivado</Pill>}
                     <span className="w-full truncate text-xs text-tenue">{m.contacto?.correo}{m.contacto?.telefono ? ` · ${m.contacto.telefono}` : ''}</span>
@@ -80,16 +81,23 @@ export function Equipo() {
   );
 }
 
-/** Los encargados de bodega salen de los roles: todos los bodegueros y residentes del proyecto. */
-function EncargadosBodega({ nombres, esAdmin }: { nombres: string[]; esAdmin: boolean }) {
+/** Los encargados salen de los roles: el Residente es el encargado de la obra; bodega la llevan bodegueros, residentes y suplentes. */
+function Encargados({ obra, bodega, esAdmin }: { obra: string[]; bodega: string[]; esAdmin: boolean }) {
   return (
-    <section className="tarjeta grid gap-1 p-4">
-      <h2 className="font-semibold">Encargados de bodega</h2>
-      <p className="text-sm">{nombres.length ? textoBodega(nombres) : 'Nadie todavía.'}</p>
-      <p className="text-xs text-tenue">
-        Son los bodegueros y residentes del proyecto: registran entradas, salidas y préstamos.
-        {esAdmin ? ' Para cambiarlos, cambia el rol de la persona abajo.' : ''}
-      </p>
+    <section className="tarjeta grid gap-3 p-4 sm:grid-cols-2">
+      <div className="grid content-start gap-1">
+        <h2 className="font-semibold">Encargado de la obra</h2>
+        <p className="text-sm">{obra.length ? textoBodega(obra) : 'Nadie todavía.'}</p>
+        <p className="text-xs text-tenue">Es el Residente del proyecto. El Residente suplente lo cubre cuando hace falta, con los mismos permisos.</p>
+      </div>
+      <div className="grid content-start gap-1">
+        <h2 className="font-semibold">Encargados de bodega</h2>
+        <p className="text-sm">{bodega.length ? textoBodega(bodega) : 'Nadie todavía.'}</p>
+        <p className="text-xs text-tenue">
+          Bodegueros, residentes y suplentes: registran entradas, salidas y préstamos.
+          {esAdmin ? ' Para cambiarlos, cambia el rol de la persona abajo.' : ''}
+        </p>
+      </div>
     </section>
   );
 }

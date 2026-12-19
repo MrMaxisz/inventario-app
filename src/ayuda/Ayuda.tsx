@@ -1,3 +1,4 @@
+import { rolEfectivo } from '../proyectos/proyecto';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -100,7 +101,7 @@ function Guia() {
   const { perfil, esInvitado } = useSesion();
   const esAdmin = !!perfil?.es_admin;
   const misRoles = useMisRoles(perfil?.id);
-  const roles = new Set<RolProyecto>((misRoles.data ?? []).map((m) => m.rol));
+  const roles = new Set<RolProyecto>((misRoles.data ?? []).map((m) => rolEfectivo(m.rol)!));
   // Al invitado no le toca ninguna tarea: solo consulta.
   const meToca = (r: RolProyecto[]) => !esInvitado && (esAdmin || r.length === 0 || r.some((x) => roles.has(x)));
   const escritorio = esEscritorio();

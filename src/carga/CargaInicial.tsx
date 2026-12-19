@@ -83,7 +83,7 @@ export function CargaInicial() {
         <Aviso>
           {proyecto.estado !== 'activo'
             ? 'El proyecto está archivado: ya no admite movimientos.'
-            : 'La carga inicial la hacen el administrador y el gerente, bodeguero o residente del proyecto.'}
+            : 'La carga inicial la hacen el administrador y el supervisor general, bodeguero o residente del proyecto.'}
         </Aviso>
       </div>
     );

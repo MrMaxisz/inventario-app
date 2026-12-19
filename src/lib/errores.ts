@@ -10,7 +10,7 @@ const RESTRICCIONES: Record<string, string> = {
   compra_con_proveedor: 'Indica dónde se hizo la compra.',
   prestamo_con_responsable: 'Indica a quién se le presta la herramienta.',
   aprobar_solo_compras: 'Solo el rol Compras puede aprobar requisiciones.',
-  ajustes_solo_bodega: 'Solo gerente, bodeguero o residente pueden hacer ajustes.',
+  ajustes_solo_bodega: 'Solo el supervisor general, el bodeguero, el residente o el residente suplente pueden hacer ajustes.',
   lectura_sin_compras: 'El rol Solo lectura no registra compras urgentes.',
 };
 
@@ -51,7 +51,8 @@ export function mensajeDeError(error: unknown): string {
     if (texto.includes('row-level security') || texto.startsWith('permission denied')) {
       return 'No tienes permiso para hacer esto en este proyecto.';
     }
-    return texto;
+    // En la base el rol se sigue llamando «gerente»; en la app es «Supervisor general».
+    return texto.replace(/\bgerente\b/g, 'supervisor general');
   }
   if (e.code === '23514') {
     const nombre = Object.keys(RESTRICCIONES).find((r) => texto.includes(r));

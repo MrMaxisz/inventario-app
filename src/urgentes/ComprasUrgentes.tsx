@@ -81,7 +81,7 @@ export function ComprasUrgentes() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Compras urgentes</h1>
-          <p className="text-sm text-tenue">Compras de emergencia en ferretería. Suman al inventario solo cuando bodega las confirma o el gerente las aprueba.</p>
+          <p className="text-sm text-tenue">Compras de emergencia en ferretería. Suman al inventario solo cuando bodega las confirma o el supervisor general las aprueba.</p>
         </div>
         {puedeRegistrar && <Link to={`/p/${proyecto.id}/registrar/compra-urgente`} className="boton-principal">＋ Registrar compra urgente</Link>}
       </div>

@@ -198,7 +198,7 @@ export function EditarRequisicion() {
     return (
       <div className="mx-auto grid max-w-md gap-4">
         <Vacio titulo="No puedes crear requisiciones aquí">
-          {proyecto.estado !== 'activo' ? 'El proyecto está archivado: solo se puede consultar.' : 'Las requisiciones las crean el residente o supervisor, el gerente, el bodeguero y el administrador del proyecto.'}
+          {proyecto.estado !== 'activo' ? 'El proyecto está archivado: solo se puede consultar.' : 'Las requisiciones las crean el residente, el supervisor general, el bodeguero y el administrador del proyecto.'}
         </Vacio>
         <Link to={`${raiz}/requisiciones`} className="boton">Ver requisiciones</Link>
       </div>

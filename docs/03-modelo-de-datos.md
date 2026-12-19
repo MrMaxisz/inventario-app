@@ -379,6 +379,7 @@ Las consultas exigen un usuario activo y acceso según su rol. El registro de en
 - **17 pruebas de niveles y frentes** y **31 pruebas de presupuesto por frente**.
 - **51 pruebas de cotizaciones:** permisos y bitácora, estados, edición atómica, cálculos y cobertura, elección, presupuesto por frente, vínculo de la OC e historial de precios.
 - **Pruebas del rango CEO** (`94_pruebas_ceo.sql`): solo el admin nombra CEO; hacer CEO también hace admin; quitar admin quita CEO; no se nombra a alguien desactivado; la base exige que un CEO sea admin.
+- **Pruebas del residente suplente** (`95_pruebas_residente_suplente.sql`): el suplente cuenta como residente solo en su obra (conteos, catálogo, ajustes, encargado de bodega), no como bodeguero ni gerente; si cambia a otro rol deja de ser encargado de bodega; el gerente (Supervisor general en la app) sigue sin hacer conteos.
 - **Pruebas del conteo físico** (`93_pruebas_conteo.sql`): quién inicia, cuenta, aplica y cancela; un solo conteo en curso; conteo por categorías; unidad alterna; material agregado; salida mientras se cuenta; ajuste con solo las diferencias; no aplicar dos veces ni revertir; no archivar con conteo en curso.
 - **Pruebas de traslados entre obras** (`92_pruebas_traslados.sql`): quién envía, recibe y cancela, saldo insuficiente, recepción con faltante y notas, costo en destino, no recibir dos veces, cancelar devuelve el saldo, no archivar con traslados en camino y no revertir envío ni llegada.
 - **Dos salidas simultáneas de 200 m sobre 270 m:** la segunda esperó, vio 70 m y fue rechazada.

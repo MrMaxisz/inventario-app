@@ -27,7 +27,7 @@ export function SelectorPartida({ valor, cambiar, id = 'partida', disabled }: { 
     <label className="grid gap-1">
       <span className="etiqueta">Partida del presupuesto{partidas.data.length > 1 ? '' : ' (única)'}</span>
       <select id={id} className="campo" value={valor} disabled={disabled} onChange={(e) => cambiar(e.target.value)}>
-        {partidas.data.length > 1 && <option value="">Sin partida (la asigna Compras o el gerente)</option>}
+        {partidas.data.length > 1 && <option value="">Sin partida (la asigna Compras o el supervisor general)</option>}
         {partidas.data.map((p) => <option key={p.id} value={p.id}>{etiquetaPartida(p)}</option>)}
       </select>
     </label>

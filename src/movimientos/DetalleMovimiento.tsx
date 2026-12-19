@@ -282,7 +282,7 @@ export function DetalleMovimiento() {
       {recien && (
         <Aviso tipo="ok">
           {mov.tipo === 'reversion' ? 'Reversión registrada. El inventario ya se corrigió.' : 'Registro guardado. El inventario ya se actualizó.'}
-          {porRevisar && ' Quedó marcada para revisión del gerente y Compras.'}
+          {porRevisar && ' Quedó marcada para revisión del supervisor general y Compras.'}
           {otraRuta && <> <Link to={otraRuta} className="font-semibold underline">Registrar {OTRO[mov.tipo] ?? 'otro'} {nombreTipoMovimiento(mov.tipo).toLowerCase()}</Link></>}
         </Aviso>
       )}
@@ -448,7 +448,7 @@ export function DetalleMovimiento() {
                       </button>
                     </>
                   ) : (
-                    <p className="text-xs text-tenue">El gerente o Compras revisa la entrada y deja un comentario.</p>
+                    <p className="text-xs text-tenue">El supervisor general o Compras revisa la entrada y deja un comentario.</p>
                   )}
                 </>
               )}

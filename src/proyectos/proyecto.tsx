@@ -5,7 +5,10 @@ import { useSesion } from '../auth/sesion';
 
 export type Permisos = {
   esAdmin: boolean;
+  /** Rol para decidir permisos: el residente suplente cuenta como residente. */
   rol: RolProyecto | null;
+  /** Rol tal como está asignado, para mostrarlo. */
+  rolAsignado: RolProyecto | null;
   verCostos: boolean;
   comprasUrgentes: boolean;
   ajustes: boolean;
@@ -20,8 +23,10 @@ export type ProyectoActual = {
   codigo: string;
   nombre: string;
   estado: 'activo' | 'archivado';
-  /** Encargados de bodega: bodegueros y residentes activos del proyecto. */
+  /** Encargados de bodega: bodegueros, residentes y suplentes activos del proyecto. */
   bodega: string[];
+  /** Encargados de la obra: los residentes activos del proyecto. */
+  encargados: string[];
   permisos: Permisos;
 };
 
@@ -54,15 +59,17 @@ export function useCargarProyecto(proyectoId: string | undefined) {
         nombre: proy.data.nombre,
         estado: proy.data.estado,
         bodega: encargadosBodega(proy.data.bodega),
+        encargados: encargadosObra(proy.data.bodega),
         permisos: {
           esAdmin,
-          rol: m?.rol ?? null,
+          rol: rolEfectivo(m?.rol),
+          rolAsignado: m?.rol ?? null,
           verCostos: esAdmin || !!m?.ver_costos,
           comprasUrgentes: esAdmin || !!m?.compras_urgentes,
           ajustes: esAdmin || !!m?.ajustes,
           aprobarRequisiciones: !!m?.aprobar_requisiciones,
           exportar: esAdmin || !!m?.exportar,
-          bodega: esAdmin || m?.rol === 'bodeguero' || m?.rol === 'residente',
+          bodega: esAdmin || m?.rol === 'bodeguero' || rolEfectivo(m?.rol) === 'residente',
         },
       };
     },
@@ -74,9 +81,21 @@ export const SELECT_BODEGA = 'bodega:proyecto_miembros!proyecto_miembros_proyect
 
 type MiembroBodega = { rol: string; perfil: { nombre: string; activo: boolean } | null };
 
-/** Los encargados de bodega son quienes tienen rol de bodeguero o residente (y están activos). */
+/** El residente suplente tiene los mismos permisos que el residente (la base hace lo mismo). */
+export const rolEfectivo = (r: RolProyecto | null | undefined): RolProyecto | null =>
+  r === 'residente_suplente' ? 'residente' : r ?? null;
+
+/** Los encargados de la obra son sus residentes activos (los suplentes solo cubren). */
+export function encargadosObra(miembros: MiembroBodega[] | null | undefined): string[] {
+  return (miembros ?? [])
+    .filter((m) => m.rol === 'residente' && m.perfil?.activo)
+    .map((m) => m.perfil!.nombre)
+    .sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+/** Los encargados de bodega son quienes tienen rol de bodeguero, residente o residente suplente (y están activos). */
 export function encargadosBodega(miembros: MiembroBodega[] | null | undefined): string[] {
-  const orden = ['bodeguero', 'residente'];
+  const orden = ['bodeguero', 'residente', 'residente_suplente'];
   return (miembros ?? [])
     .filter((m) => orden.includes(m.rol) && m.perfil?.activo)
     .sort((a, b) => orden.indexOf(a.rol) - orden.indexOf(b.rol) || a.perfil!.nombre.localeCompare(b.perfil!.nombre, 'es'))

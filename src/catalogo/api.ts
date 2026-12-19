@@ -1,4 +1,5 @@
 // Datos y permisos del catálogo común (materiales, unidades y proveedores).
+import { rolEfectivo } from '../proyectos/proyecto';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { supabase, type Enums, type RolProyecto, type Tablas } from '../lib/supabase';
 import { useSesion } from '../auth/sesion';
@@ -27,7 +28,7 @@ export const nombreTipoProveedor = (t: string) => TIPOS_PROVEEDOR.find((x) => x.
 
 /**
  * Lo que la persona puede hacer en el catálogo. Igual que en la base:
- * crean admin, compras, gerente, bodeguero y residente; editan admin y compras;
+ * crean admin, compras, supervisor general, bodeguero y residente; editan admin y compras;
  * los precios de lista los ven admin, compras y quien tiene «ver costos».
  * Solo deciden qué botones se muestran: la base vuelve a validar todo.
  */
@@ -48,7 +49,7 @@ export function usePermisosCatalogo() {
     },
   });
   const activos = (miembros.data ?? []).filter((m) => m.proyecto?.estado === 'activo');
-  const tiene = (roles: RolProyecto[]) => activos.some((m) => roles.includes(m.rol));
+  const tiene = (roles: RolProyecto[]) => activos.some((m) => roles.includes(rolEfectivo(m.rol)!));
   return {
     cargando: miembros.isPending && !esAdmin,
     crear: esAdmin || tiene(['compras', 'gerente', 'bodeguero', 'residente']),

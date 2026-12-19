@@ -102,7 +102,7 @@ export function Presupuesto() {
 
           {conPartida.length === 0 ? (
             <Vacio titulo="Este proyecto todavía no tiene presupuesto">
-              {edita ? 'Agrega las partidas con «＋ Partida» o impórtalas desde Excel. Si el presupuesto no viene dividido, crea una sola partida «General».' : 'Lo carga el gerente o el administrador.'}
+              {edita ? 'Agrega las partidas con «＋ Partida» o impórtalas desde Excel. Si el presupuesto no viene dividido, crea una sola partida «General».' : 'Lo carga el supervisor general o el administrador.'}
             </Vacio>
           ) : (
             <TablaPartidas filas={conPartida} sinPartida={sinPartida} edita={edita} editando={editando} setEditando={(id) => { setAviso(null); setEditando(id); }} proyecto={proyecto} listo={listo} />
@@ -146,7 +146,7 @@ function TablaPartidas({ filas, sinPartida, edita, editando, setEditando, proyec
                 {f.partida_id && <span className="text-sm text-tenue">Materiales {fmtUsd(f.materiales_usd)} · M. de obra {fmtUsd(f.mano_obra_usd)} · Indirectos {fmtUsd(f.indirectos_usd)}</span>}
                 <span className="text-sm">Ejecutado {fmtUsd(f.ejecutado_usd)} · Comprometido {fmtUsd(f.comprometido_usd)}{f.partida_id && <> · <b className={disponible(f) < 0 ? 'text-error' : ''}>Disponible {fmtUsd(disponible(f))}</b></>}</span>
                 {f.lineas_sin_precio > 0 && <span className="text-xs text-tenue">{f.lineas_sin_precio} {f.lineas_sin_precio === 1 ? 'línea aprobada' : 'líneas aprobadas'} todavía sin precio</span>}
-                {!f.partida_id && <span className="text-xs text-tenue">Compras o el gerente las asignan desde cada requisición, compra urgente o entrada.</span>}
+                {!f.partida_id && <span className="text-xs text-tenue">Compras o el supervisor general las asignan desde cada requisición, compra urgente o entrada.</span>}
                 {edita && f.partida_id && <button type="button" className="justify-self-start text-sm text-tenue underline" onClick={() => setEditando(f.partida_id)}>Editar</button>}
               </>
             )}

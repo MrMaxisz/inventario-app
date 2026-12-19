@@ -176,7 +176,7 @@ export function Frentes() {
         <Vacio titulo="Todavía no hay frentes">
           {puedeEditar
             ? 'Crea el primero con Agregar frente. Luego podrás elegirlo al pedir o entregar material para esa parte de la obra.'
-            : 'Cuando el administrador, el gerente o el residente cree el primer frente, aquí podrás consultar sus pedidos y salidas.'}
+            : 'Cuando el administrador, el supervisor general o el residente cree el primer frente, aquí podrás consultar sus pedidos y salidas.'}
         </Vacio>
       )}
       {[...porFrente.values()].map(({ frente, filas }) => (

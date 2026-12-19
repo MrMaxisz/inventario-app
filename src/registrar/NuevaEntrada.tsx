@@ -393,7 +393,7 @@ export function NuevaEntrada() {
         <aside className="grid content-start gap-3 xl:sticky xl:top-4">
           <CampoFoto etiqueta="Foto del comprobante (obligatoria)" foto={foto} cambiar={setFoto} deshabilitado={ocupado} />
           {totalDiferencias > 0 && <Aviso tipo="alerta">
-            {totalDiferencias} {totalDiferencias === 1 ? 'línea con diferencia' : 'líneas con diferencia'}: se avisará al gerente y a Compras para revisarlas.
+            {totalDiferencias} {totalDiferencias === 1 ? 'línea con diferencia' : 'líneas con diferencia'}: se avisará al supervisor general y a Compras para revisarlas.
           </Aviso>}
           {intento && faltantes.length > 0 && <Aviso tipo="error">Falta: {faltantes.join(', ')}.</Aviso>}
           {error && <Aviso tipo="error">{error}</Aviso>}

@@ -166,7 +166,7 @@ export function ProyectoLayout() {
     );
   }
   const p = consulta.data;
-  const rol = p.permisos.rol ? nombreRol(p.permisos.rol) : null;
+  const rol = p.permisos.rolAsignado ? nombreRol(p.permisos.rolAsignado) : null;
   const etiquetaCierre = p.estado === 'archivado' ? 'Ver cierre del proyecto' : veCierre(p) ? 'Cerrar proyecto' : null;
   const veExpediente = puedeVerExpediente(p.permisos);
   const secciones = SECCIONES.filter((s) => transporte ? s.ruta === 'inicio' || s.ruta === 'recoger' :
@@ -182,6 +182,7 @@ export function ProyectoLayout() {
           <Link to="/" className="mb-2 flex items-center gap-2 px-2 py-1 font-bold"><Logo className="h-7 w-7" />Inventario</Link>
           <Link to="/" className="tarjeta mb-2 grid gap-0.5 px-3 py-2 hover:border-tinta" title="Cambiar de proyecto">
             <span className="text-sm font-semibold leading-tight">{p.nombre}</span>
+            <span className="text-xs text-tenue">Encargado: {textoBodega(p.encargados)}</span>
             <span className="text-xs text-tenue">Bodega: {textoBodega(p.bodega)}</span>
             <span className="text-xs text-tenue">Cambiar de proyecto ▾</span>
           </Link>

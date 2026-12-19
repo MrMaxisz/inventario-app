@@ -42,7 +42,7 @@ export const TAREAS: Tarea[] = [
       <>Si la cantidad cambia, indica el tipo de diferencia. También puedes tocar <b>Hay una diferencia</b> para registrar daños, otro material u otra observación. Puedes copiar el texto de la hoja y agregar una nota.</>,
       'Toma la foto de la factura y guarda.',
     ],
-    nota: <>La entrada con diferencias queda <b>«Por revisar»</b> para el gerente y Compras. El residente ve el material de sus requisiciones en <b>Llegó material</b>, en Inicio.</>,
+    nota: <>La entrada con diferencias queda <b>«Por revisar»</b> para el supervisor general y Compras. El residente ve el material de sus requisiciones en <b>Llegó material</b>, en Inicio.</>,
   },
   {
     id: 'salida',
@@ -86,7 +86,7 @@ export const TAREAS: Tarea[] = [
   {
     id: 'requisicion',
     titulo: 'Pedir material a Compras (requisición)',
-    quien: 'Residente o supervisor, gerente, bodeguero y administrador',
+    quien: 'Residente, supervisor general, bodeguero y administrador',
     roles: ['residente', 'gerente', 'bodeguero'],
     pasos: [
       <>Toca <b>＋ Registrar → Requisición a Compras</b>.</>,
@@ -99,19 +99,19 @@ export const TAREAS: Tarea[] = [
   {
     id: 'frentes',
     titulo: 'Niveles y frentes',
-    quien: 'Todo el equipo consulta. El administrador, el gerente y el residente administran.',
+    quien: 'Todo el equipo consulta. El administrador, el supervisor general y el residente administran.',
     roles: ['compras', 'gerente', 'bodeguero', 'residente', 'tecnico', 'lectura'],
     pasos: [
       <>En el menú del proyecto, abre <b>Niveles y frentes</b>. Para crear uno, toca <b>Agregar frente</b>, escribe su nombre y elige el tipo y el orden.</>,
       'Al pedir material puedes asignar un frente a cada línea. Al registrar una salida o devolución, elige el frente al que va el material o del que regresa.',
       'Consulta cuánto se pidió, cuánto salió y cuánto queda pendiente por material. Si un frente ya no se usa, desactívalo para conservar su historial.',
     ],
-    nota: <>La regla de <b>Material completo</b> es provisional. El frente está activo, tiene al menos una línea comprada y ninguna aprobada o comprada pendiente de recibir. En Inicio puedes ver los frentes completados en los últimos 14 días si eres residente, gerente, bodeguero o de Compras.</>,
+    nota: <>La regla de <b>Material completo</b> es provisional. El frente está activo, tiene al menos una línea comprada y ninguna aprobada o comprada pendiente de recibir. En Inicio puedes ver los frentes completados en los últimos 14 días si eres residente, supervisor general, bodeguero o de Compras.</>,
   },
   {
     id: 'expediente',
     titulo: 'Subir y descargar una planilla',
-    quien: 'Residente, gerente, Compras y administrador pueden subir documentos.',
+    quien: 'Residente, supervisor general, Compras y administrador pueden subir documentos.',
     roles: ['residente', 'gerente', 'compras', 'bodeguero', 'tecnico', 'lectura'],
     pasos: [
       <>Entra a <b>Expediente</b> en el menú del proyecto. En el celular está en <b>Más</b>.</>,
@@ -126,8 +126,8 @@ export const TAREAS: Tarea[] = [
     quien: 'Quien tenga «ver costos» puede consultar la proyección.',
     roles: ['residente', 'gerente', 'compras', 'bodeguero', 'tecnico', 'lectura'],
     pasos: [
-      <>Un imprevisto es un gasto que esperas hacer. Si eres residente o gerente con acceso a costos, abre <b>Presupuesto → Imprevistos</b> y registra su monto estimado. También puede hacerlo el administrador.</>,
-      'Cuando el gasto ya figure en las compras, el gerente con costos o el administrador lo marca resuelto. Si se canceló, lo descarta. En ambos casos escribe una nota de cierre.',
+      <>Un imprevisto es un gasto que esperas hacer. Si eres residente o supervisor general con acceso a costos, abre <b>Presupuesto → Imprevistos</b> y registra su monto estimado. También puede hacerlo el administrador.</>,
+      'Cuando el gasto ya figure en las compras, el supervisor general con costos o el administrador lo marca resuelto. Si se canceló, lo descarta. En ambos casos escribe una nota de cierre.',
       <>En <b>Proyección al cierre</b> ves lo ejecutado, lo comprometido, lo que falta comprar y los imprevistos abiertos. El saldo frente al presupuesto indica ahorro o sobrecosto. Si faltan precios, la proyección queda incompleta.</>,
     ],
   },
@@ -166,7 +166,7 @@ export const TAREAS: Tarea[] = [
       <>Toca <b>＋ Registrar → Compra urgente</b>.</>,
       'Escribe qué compraste, cantidades, costo de cada cosa, para qué y toma la foto del recibo.',
       <>Queda <b>pendiente</b>: todavía no suma al inventario.</>,
-      'Bodega la confirma al recibir el material, o el gerente la aprueba. Entonces suma al inventario.',
+      'Bodega la confirma al recibir el material, o el supervisor general la aprueba. Entonces suma al inventario.',
     ],
     nota: 'Quien hizo la compra no puede confirmarla ni aprobarla: siempre la revisa otra persona.',
   },
@@ -194,20 +194,20 @@ export const TAREAS: Tarea[] = [
   {
     id: 'cerrar-proyecto',
     titulo: 'Cerrar (archivar) un proyecto al terminar la obra',
-    quien: 'Archiva el gerente o el admin; bodega deja la bodega en cero',
+    quien: 'Archiva el supervisor general o el admin; bodega deja la bodega en cero',
     roles: ['gerente', 'bodeguero', 'residente'],
     pasos: [
       <>Abre <b>Cerrar proyecto</b> (en la computadora, abajo en el menú; en el celular, en <b>Más</b>). Verás la lista de verificación.</>,
       <>Si hay existencia, bodega toca <b>Trasladar todo el sobrante</b> (va a la bodega de la empresa). Lo que falta o se dañó se registra antes como ajuste.</>,
       <>Si hay herramientas, se reciben las prestadas y se tocan <b>Mover todas a la bodega de la empresa</b>.</>,
-      <>Cuando todo esté en «Listo», el gerente escribe una nota y toca <b>Archivar proyecto</b>.</>,
+      <>Cuando todo esté en «Listo», el supervisor general escribe una nota y toca <b>Archivar proyecto</b>.</>,
     ],
     nota: 'Archivado = solo consulta: no admite movimientos, pero su consumo y costos siguen en Reportes. Solo el administrador lo reabre, con un motivo que queda en la bitácora.',
   },
   {
     id: 'pedir-herramienta',
     titulo: 'Pedir una herramienta',
-    quien: 'Técnico, gerente o Compras',
+    quien: 'Técnico, supervisor general o Compras',
     roles: ['tecnico', 'gerente', 'compras'],
     pasos: [
       <>Abre <b>Herramientas</b> (en el celular, en <b>Más</b>) y toca la que necesitas. Debe estar «Disponible».</>,
@@ -232,7 +232,7 @@ export const TAREAS: Tarea[] = [
   {
     id: 'carga-inicial',
     titulo: 'Cargar desde Excel lo que ya hay en bodega',
-    quien: 'Admin, gerente, bodeguero o residente del proyecto',
+    quien: 'Admin, supervisor general, bodeguero o residente del proyecto',
     roles: ['gerente', 'bodeguero', 'residente'],
     pasos: [
       <>Entra al proyecto y toca <b>＋ Registrar → Carga inicial desde Excel</b>.</>,
@@ -258,7 +258,7 @@ export const TAREAS: Tarea[] = [
   {
     id: 'catalogo',
     titulo: 'Agregar un material, proveedor o presentación al catálogo',
-    quien: 'Agregan admin, Compras, gerente, bodeguero y residente; editan Compras y el admin',
+    quien: 'Agregan admin, Compras, supervisor general, bodeguero y residente; editan Compras y el admin',
     roles: ['compras', 'gerente', 'bodeguero', 'residente'],
     pasos: [
       <>Abre <b>Catálogo</b> (en la computadora, arriba o en el menú del proyecto; en el celular, en <b>Más</b>).</>,
@@ -271,7 +271,7 @@ export const TAREAS: Tarea[] = [
   {
     id: 'presupuesto',
     titulo: 'Cargar el presupuesto por partidas y frentes',
-    quien: 'El gerente (con «ver costos») o el administrador',
+    quien: 'El supervisor general (con «ver costos») o el administrador',
     roles: ['gerente'],
     pasos: [
       <>Abre <b>Presupuesto</b> en el menú del proyecto.</>,
@@ -324,7 +324,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: 'Me equivoqué al registrar. ¿Lo puedo borrar?',
-    respuesta: <>No se borra, se corrige: quien tenga el permiso de ajustes abre el movimiento y toca <b>Revertir…</b> con un motivo. Si no tienes el permiso, avísale al bodeguero o al gerente.</>,
+    respuesta: <>No se borra, se corrige: quien tenga el permiso de ajustes abre el movimiento y toca <b>Revertir…</b> con un motivo. Si no tienes el permiso, avísale al bodeguero o al supervisor general.</>,
   },
   {
     pregunta: 'No encuentro un material al registrar.',
@@ -332,11 +332,11 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: '¿Por qué mi entrada dice «Por revisar»?',
-    respuesta: 'Porque Bodega detectó una diferencia con la orden de compra, como un faltante, un sobrante o material dañado. La entrada ya sumó al inventario. El gerente o Compras revisa las diferencias y deja un comentario.',
+    respuesta: 'Porque Bodega detectó una diferencia con la orden de compra, como un faltante, un sobrante o material dañado. La entrada ya sumó al inventario. El supervisor general o Compras revisa las diferencias y deja un comentario.',
   },
   {
     pregunta: '¿Por qué no puedo confirmar mi propia compra urgente?',
-    respuesta: 'Es un control: otra persona (bodega o el gerente) confirma que el material llegó. Así nadie aprueba su propio gasto.',
+    respuesta: 'Es un control: otra persona (bodega o el supervisor general) confirma que el material llegó. Así nadie aprueba su propio gasto.',
   },
   {
     pregunta: '¿Quién ve lo que registro?',

@@ -56,7 +56,7 @@ function useArchivo(proyectoId: string, habilitado: boolean) {
     queryFn: async () => {
       const [proy, nota] = await Promise.all([
         supabase.from('proyectos').select('archivado_en, por:perfiles!proyectos_archivado_por_fkey(nombre)').eq('id', proyectoId).single(),
-        // La nota solo la ven el gerente y el admin (bitácora); para los demás viene vacía.
+        // La nota solo la ven el supervisor general y el admin (bitácora); para los demás viene vacía.
         supabase.from('bitacora').select('motivo').eq('proyecto_id', proyectoId).eq('accion', 'ARCHIVAR').order('ocurrido_en', { ascending: false }).limit(1),
       ]);
       if (proy.error) throw proy.error;
@@ -272,7 +272,7 @@ export function CerrarProyecto() {
           </div>
         </section>
       )}
-      {!archivado && !puedeArchivar(proyecto) && <p className="text-sm text-tenue">El archivado lo hace el gerente del proyecto o el administrador.</p>}
+      {!archivado && !puedeArchivar(proyecto) && <p className="text-sm text-tenue">El archivado lo hace el supervisor general del proyecto o el administrador.</p>}
 
       {archivado && proyecto.permisos.esAdmin && (
         <section className="tarjeta grid gap-3 p-4">

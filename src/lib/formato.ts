@@ -61,9 +61,10 @@ export const nombreTipoMovimiento = (t: string) => TIPOS[t] ?? t;
 
 const ROLES: Record<string, string> = {
   compras: 'Compras',
-  gerente: 'Gerente',
+  gerente: 'Supervisor general',
   bodeguero: 'Bodeguero',
   residente: 'Residente',
+  residente_suplente: 'Residente suplente',
   tecnico: 'Técnico',
   lectura: 'Solo lectura',
   transporte: 'Transporte',

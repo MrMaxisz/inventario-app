@@ -36,9 +36,9 @@ export const CONDICIONES: { valor: CondicionHerramienta; nombre: string }[] = [
 ];
 export const nombreCondicion = (c: string) => CONDICIONES.find((x) => x.valor === c)?.nombre ?? c;
 
-const ROLES_FICHA = ['gerente', 'bodeguero', 'residente'];
+const ROLES_FICHA = ['gerente', 'bodeguero', 'residente', 'residente_suplente'];
 
-/** Dar de alta en este proyecto: admin, o gerente, bodeguero o residente del proyecto activo. */
+/** Dar de alta en este proyecto: admin, o supervisor general, bodeguero o residente del proyecto activo. */
 export const puedeDarDeAlta = (p: ProyectoActual) =>
   p.estado === 'activo' && (p.permisos.esAdmin || ROLES_FICHA.includes(p.permisos.rol ?? ''));
 
@@ -58,7 +58,7 @@ export const puedeDespachar = (p: ProyectoActual) => p.estado === 'activo' && p.
 export const puedePrestar = (h: { proyecto_id: string | null }, p: ProyectoActual) =>
   p.estado === 'activo' && h.proyecto_id === p.id && p.permisos.bodega;
 
-/** Cambiar estado o trasladar: admin, o gerente, bodeguero o residente si está aquí o en la bodega de la empresa. */
+/** Cambiar estado o trasladar: admin, o supervisor general, bodeguero o residente si está aquí o en la bodega de la empresa. */
 export const puedeCambiar = (h: { proyecto_id: string | null }, p: ProyectoActual) =>
   p.permisos.esAdmin || (puedeDarDeAlta(p) && (h.proyecto_id === p.id || h.proyecto_id === null));
 
@@ -120,7 +120,7 @@ export function useEquipoProyecto(proyectoId: string) {
   });
 }
 
-/** Proyectos activos a los que la persona puede trasladar (el admin, a todos; los demás, donde son gerente, bodeguero o residente). */
+/** Proyectos activos a los que la persona puede trasladar (el admin, a todos; los demás, donde son supervisor general, bodeguero o residente). */
 export function useDestinos(esAdmin: boolean) {
   const { perfil } = useSesion();
   return useQuery({
