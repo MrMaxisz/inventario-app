@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { mensajeDeError } from '../lib/errores';
 import { useSesion } from '../auth/sesion';
-import { encargadosBodega, encargadosObra, textoBodega, useProyecto } from '../proyectos/proyecto';
+import { encargadosBodega, encargadosObra, textoBodega, tituloBodega, useProyecto } from '../proyectos/proyecto';
 import { Aviso, Cargando, ErrorDeCarga, Pill, Vacio, rangoGlobal } from '../ui/Estados';
 import { EditorAsignacion, TarjetaAsignacion, guardarAsignacion, quitarAsignacion, refrescarEquipos } from './EditorAsignacion';
 import { ROLES, deFila, type Asignacion } from './permisos';
@@ -112,7 +112,7 @@ export function Equipo() {
   );
 }
 
-/** Los encargados salen de los roles: el Residente es el encargado de la obra; bodega la llevan bodegueros, residentes y suplentes. */
+/** Los encargados salen de los roles: el Residente es el encargado de la obra; el de bodega es el bodeguero o, si no hay, el Residente. */
 function Encargados({ obra, bodega, esAdmin }: { obra: string[]; bodega: string[]; esAdmin: boolean }) {
   return (
     <section className="tarjeta grid gap-3 p-4 sm:grid-cols-2">
@@ -122,11 +122,11 @@ function Encargados({ obra, bodega, esAdmin }: { obra: string[]; bodega: string[
         <p className="text-xs text-tenue">Es el Residente del proyecto. El Residente suplente lo cubre cuando hace falta, con los mismos permisos.</p>
       </div>
       <div className="grid content-start gap-1">
-        <h2 className="font-semibold">Encargados de bodega</h2>
+        <h2 className="font-semibold">{tituloBodega(bodega)}</h2>
         <p className="text-sm">{bodega.length ? textoBodega(bodega) : 'Nadie todavía.'}</p>
         <p className="text-xs text-tenue">
-          Jefe de bodega, bodegueros, residentes, suplentes y supervisores: registran entradas, salidas y préstamos.
-          {esAdmin ? ' Para cambiarlos, cambia el rol de la persona abajo.' : ''}
+          Es el bodeguero o jefe de bodega; si no hay, el Residente del proyecto.
+          {esAdmin ? ' Para cambiarlo, cambia el rol de la persona abajo.' : ''}
         </p>
       </div>
     </section>

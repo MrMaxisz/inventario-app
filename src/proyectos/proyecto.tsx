@@ -23,7 +23,7 @@ export type ProyectoActual = {
   codigo: string;
   nombre: string;
   estado: 'activo' | 'archivado';
-  /** Encargados de bodega: bodegueros, residentes y suplentes activos del proyecto. */
+  /** Encargados de bodega: los bodegueros activos o, si no hay, el residente. */
   bodega: string[];
   /** Encargados de la obra: los residentes activos del proyecto. */
   encargados: string[];
@@ -99,14 +99,21 @@ export function encargadosObra(miembros: MiembroBodega[] | null | undefined): st
     .sort((a, b) => a.localeCompare(b, 'es'));
 }
 
-/** Los encargados de bodega son el jefe de bodega, los bodegueros, residentes, suplentes y supervisores activos. */
+/**
+ * Encargado de bodega que se muestra: el bodeguero (o jefe de bodega) activo y, si no hay, el
+ * residente. Nadie más aparece. Es solo lo que se ve: los permisos de bodega dependen del rol.
+ */
 export function encargadosBodega(miembros: MiembroBodega[] | null | undefined): string[] {
-  const orden = ['jefe_bodega', 'bodeguero', 'residente', 'residente_suplente', 'supervisor'];
-  return (miembros ?? [])
+  const orden = ['jefe_bodega', 'bodeguero'];
+  const bodegueros = (miembros ?? [])
     .filter((m) => orden.includes(m.rol) && m.perfil?.activo)
     .sort((a, b) => orden.indexOf(a.rol) - orden.indexOf(b.rol) || a.perfil!.nombre.localeCompare(b.perfil!.nombre, 'es'))
     .map((m) => m.perfil!.nombre);
+  return bodegueros.length ? bodegueros : encargadosObra(miembros);
 }
+
+/** «Encargado de bodega» o, si son varios, «Encargados de bodega». */
+export const tituloBodega = (nombres: string[]) => (nombres.length > 1 ? 'Encargados de bodega' : 'Encargado de bodega');
 
 /** «Bodeguero Demo y Residente Demo», o «sin asignar». */
 export const textoBodega = (nombres: string[]) =>

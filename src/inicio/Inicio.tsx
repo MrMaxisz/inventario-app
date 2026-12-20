@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { fmtCantidad, fmtFecha, fmtFechaHora, fmtNumero, fmtUsd, hoySV, nombreTipoMovimiento } from '../lib/formato';
 import { useCambiosEnVivo } from '../lib/useCambiosEnVivo';
 import { useSesion } from '../auth/sesion';
-import { textoBodega, useProyecto, type ProyectoActual } from '../proyectos/proyecto';
+import { textoBodega, tituloBodega, useProyecto, type ProyectoActual } from '../proyectos/proyecto';
 import { Cargando, ErrorDeCarga, Llave, Pill } from '../ui/Estados';
 import { numeroTraslado, useTrasladosEnVivo } from '../traslados/api';
 import { numeroConteo } from '../conteo/api';
@@ -242,7 +242,7 @@ function InicioProyecto() {
           <h1 className="text-2xl font-bold">Inicio</h1>
           <p className="text-sm text-tenue">{proyecto.codigo} · {proyecto.nombre}. Se actualiza en vivo.</p>
           <p className="text-sm text-tenue md:hidden">Encargado de la obra: {textoBodega(proyecto.encargados)}</p>
-          <p className="text-sm text-tenue md:hidden">Encargados de bodega: {textoBodega(proyecto.bodega)}</p>
+          <p className="text-sm text-tenue md:hidden">{tituloBodega(proyecto.bodega)}: {textoBodega(proyecto.bodega)}</p>
         </div>
       </div>
 

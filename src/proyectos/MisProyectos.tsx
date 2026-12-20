@@ -7,7 +7,7 @@ import { useSesion } from '../auth/sesion';
 import { Cargando, ErrorDeCarga, Llave, Pill, Rangos, Vacio } from '../ui/Estados';
 import { BarraSuperior } from '../layout/BarraSuperior';
 import { AyudaInstalar } from '../pwa/AyudaInstalar';
-import { SELECT_BODEGA, encargadosBodega, encargadosObra, textoBodega } from './proyecto';
+import { SELECT_BODEGA, encargadosBodega, encargadosObra, textoBodega, tituloBodega } from './proyecto';
 import { NuevoProyecto } from './NuevoProyecto';
 
 type Filtro = 'activo' | 'archivado';
@@ -107,7 +107,7 @@ export function MisProyectos() {
                   </div>
                   <p className="text-sm text-tenue">
                     Encargado de la obra: {textoBodega(encargadosObra(p.bodega))}
-                    <br />Encargados de bodega: {textoBodega(encargadosBodega(p.bodega))}
+                    <br />{tituloBodega(encargadosBodega(p.bodega))}: {textoBodega(encargadosBodega(p.bodega))}
                   </p>
                   {p.costos && (
                     <p className="num mt-auto flex items-center gap-1 border-t border-linea pt-2 text-sm">
