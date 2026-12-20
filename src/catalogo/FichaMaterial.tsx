@@ -33,15 +33,28 @@ export function FichaMaterial() {
       <div className="grid gap-1">
         <Link to="/catalogo" className="text-sm text-tenue hover:text-tinta">← Catálogo</Link>
         <h1 className="text-2xl font-bold">{nuevo ? 'Nuevo material' : material?.descripcion ?? 'Material'}</h1>
-        {material && <p className="flex flex-wrap items-center gap-2 text-sm text-tenue"><span className="font-mono">{material.codigo}</span>{!material.activo && <Pill tipo="error">Desactivado</Pill>}</p>}
-        {deEste && deEste.length > 0 && (
-          <ul className="mt-1 flex flex-wrap gap-2 text-sm" aria-label="Proveedores y sus códigos">
-            {deEste.map((c) => (
-              <li key={`${c.proveedor}-${c.sku}`} className="chip"><span className="font-semibold">{c.proveedor}</span>&nbsp;<span className="font-mono text-xs">{c.sku}</span></li>
-            ))}
-          </ul>
+        {material && (
+          <p className="flex flex-wrap items-center gap-2 text-sm text-tenue">
+            <span>Código interno <span className="font-mono font-semibold text-tinta">{material.codigo}</span></span>
+            {!material.activo && <Pill tipo="error">Desactivado</Pill>}
+          </p>
         )}
       </div>
+      {deEste && deEste.length > 0 && (
+        <section className="tarjeta" aria-labelledby="titulo-proveedores">
+          <h2 id="titulo-proveedores" className="border-b border-linea px-4 py-2.5 text-sm font-semibold">
+            {deEste.length === 1 ? 'Proveedor que lo vende' : `Proveedores que lo venden (${deEste.length})`}
+          </h2>
+          <ul className="divide-y divide-linea">
+            {deEste.map((c) => (
+              <li key={`${c.proveedor}-${c.sku}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-4 py-2.5">
+                <span className="font-medium">{c.proveedor}</span>
+                <span className="text-sm text-tenue">Código del proveedor: <span className="font-mono text-base font-semibold text-tinta">{c.sku}</span></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!nuevo && !material ? (
         <Vacio titulo="No encontramos este material">Puede que el enlace esté incompleto.</Vacio>
       ) : nuevo && !permisos.crear ? (
