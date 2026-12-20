@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { BarraSuperior } from '../layout/BarraSuperior';
 import { fmtCantidad, fmtNumero } from '../lib/formato';
 import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
+import { textoCodigos, useCodigosProveedor } from '../lib/catalogo';
 import { useMaterialesCatalogo, usePermisosCatalogo } from './api';
 import { Proveedores } from './Proveedores';
 import { Unidades } from './Unidades';
@@ -67,6 +68,7 @@ export function Catalogo() {
 
 function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
   const materiales = useMaterialesCatalogo();
+  const codigos = useCodigosProveedor();
   const [buscar, setBuscar] = useState('');
   const [categoria, setCategoria] = useState<string | null>(null);
   const [inactivos, setInactivos] = useState(false);
@@ -81,17 +83,17 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
     const palabras = buscar.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return (materiales.data ?? []).filter((m) => {
       if (!(inactivos || m.activo) || (categoria && m.categoria !== categoria)) return false;
-      const hay = `${m.codigo} ${m.descripcion} ${m.especificacion ?? ''}`.toLowerCase();
+      const hay = `${m.codigo} ${m.descripcion} ${m.especificacion ?? ''} ${textoCodigos(codigos.data?.get(m.id))}`.toLowerCase();
       return palabras.every((p) => hay.includes(p));
     });
-  }, [materiales.data, buscar, categoria, inactivos]);
+  }, [materiales.data, codigos.data, buscar, categoria, inactivos]);
   const visibles = filas.slice(0, mostrar);
   const totalInactivos = (materiales.data ?? []).filter((m) => !m.activo).length;
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <input id="buscar-catalogo" className="campo min-w-0 flex-1" placeholder="Buscar por nombre, código o especificación…" value={buscar} onChange={(e) => { setBuscar(e.target.value); setMostrar(POR_TANDA); }} />
+        <input id="buscar-catalogo" className="campo min-w-0 flex-1" placeholder="Buscar por nombre, código o código del proveedor…" value={buscar} onChange={(e) => { setBuscar(e.target.value); setMostrar(POR_TANDA); }} />
         {puedeCrear && <Link to="/catalogo/materiales/nuevo" className="boton-principal">＋ Nuevo material</Link>}
       </div>
       <div className="fila-chips" role="group" aria-label="Filtrar materiales">
@@ -121,6 +123,7 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
                     <span className="min-w-0 font-semibold">{m.descripcion}</span>
                     {!m.activo && <Pill tipo="error">Desactivado</Pill>}
                   </span>
+                  {codigos.data?.has(m.id) && <span className="text-sm text-tenue">{textoCodigos(codigos.data.get(m.id))}</span>}
                   <span className="truncate text-sm text-tenue">
                     {m.codigo} · {m.categoria} · en {m.unidad_base}{m.alternas.length > 0 && ` · ${m.alternas.map((a) => `${a.unidad} = ${fmtCantidad(a.factor, m.unidad_base)}`).join(', ')}`}
                   </span>
@@ -149,6 +152,7 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
                       <Link to={`/catalogo/materiales/${m.id}`} className="font-medium hover:underline">{m.descripcion}</Link>
                       {!m.activo && <span className="ml-2"><Pill tipo="error">Desactivado</Pill></span>}
                       {m.especificacion && <span className="block text-xs text-tenue">{m.especificacion}</span>}
+                      {codigos.data?.has(m.id) && <span className="block text-xs text-tenue">{textoCodigos(codigos.data.get(m.id))}</span>}
                     </td>
                     <td className="px-3 py-2 text-tenue">{m.categoria}</td>
                     <td className="px-3 py-2">{m.unidad_base}</td>

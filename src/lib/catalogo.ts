@@ -13,16 +13,43 @@ export type MaterialCatalogo = {
   unidad_base: string;
   /** La unidad base primero (factor 1), luego las de compra de mayor a menor. */
   unidades: UnidadMaterial[];
+  /** Proveedores y sus códigos, en texto: «Vidrí 444782 · Celasa CAB12». */
+  codigos: string;
 };
+
+export type CodigoProveedor = { proveedor: string; sku: string };
+
+async function pedirCodigos(): Promise<Map<string, CodigoProveedor[]>> {
+  const filas = await traerTodo((d, h) => supabase.rpc('codigos_proveedor').range(d, h));
+  const por = new Map<string, CodigoProveedor[]>();
+  for (const f of filas) {
+    const lista = por.get(f.material_id) ?? [];
+    lista.push({ proveedor: f.proveedor, sku: f.sku });
+    por.set(f.material_id, lista);
+  }
+  return por;
+}
+
+export const textoCodigos = (lista: CodigoProveedor[] | undefined) => (lista ?? []).map((c) => `${c.proveedor} ${c.sku}`).join(' · ');
+
+/** Nombre del proveedor y su código para cada material. Sin precios: lo ven todos. */
+export function useCodigosProveedor() {
+  return useQuery({
+    queryKey: ['catalogo', 'codigos-proveedor'],
+    staleTime: 5 * 60_000,
+    queryFn: pedirCodigos,
+  });
+}
 
 export function useMateriales() {
   return useQuery({
     queryKey: ['catalogo', 'materiales'],
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<MaterialCatalogo[]> => {
-      const [mats, alternas] = await Promise.all([
+      const [mats, alternas, codigos] = await Promise.all([
         traerTodo((d, h) => supabase.from('materiales').select('id, codigo, descripcion, categoria, unidad_base').eq('activo', true).order('descripcion').order('id').range(d, h)),
         traerTodo((d, h) => supabase.from('material_unidades').select('material_id, unidad, factor').order('material_id').order('unidad').range(d, h)),
+        pedirCodigos(),
       ]);
       const por = new Map<string, UnidadMaterial[]>();
       for (const a of alternas) {
@@ -32,6 +59,7 @@ export function useMateriales() {
       }
       return mats.map((m) => ({
         ...m,
+        codigos: textoCodigos(codigos.get(m.id)),
         unidades: [
           { unidad: m.unidad_base, factor: 1 },
           ...(por.get(m.id) ?? []).sort((a, b) => b.factor - a.factor),

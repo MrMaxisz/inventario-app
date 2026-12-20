@@ -11,7 +11,7 @@ type Props = {
   etiqueta?: string;
 };
 
-/** Buscador de materiales por nombre o código. Muestra hasta 8 resultados. */
+/** Buscador de materiales por nombre, código o código del proveedor. Muestra hasta 8 resultados. */
 export function SelectorMaterial({ materiales, excluir, existencias, alElegir, etiqueta = 'Agregar material' }: Props) {
   const [texto, setTexto] = useState('');
   const [activo, setActivo] = useState(0);
@@ -24,7 +24,7 @@ export function SelectorMaterial({ materiales, excluir, existencias, alElegir, e
     return materiales
       .filter((m) => !excluir.has(m.id))
       .filter((m) => {
-        const hay = `${m.codigo} ${m.descripcion} ${m.categoria}`.toLowerCase();
+        const hay = `${m.codigo} ${m.descripcion} ${m.categoria} ${m.codigos}`.toLowerCase();
         return palabras.every((p) => hay.includes(p));
       })
       .slice(0, 8);
@@ -88,7 +88,7 @@ export function SelectorMaterial({ materiales, excluir, existencias, alElegir, e
               >
                 <span className="font-medium">{m.descripcion}</span>
                 <span className="text-xs text-tenue">
-                  <span className="font-mono">{m.codigo}</span> · {m.categoria}
+                  <span className="font-mono">{m.codigo}</span> · {m.categoria}{m.codigos && <> · {m.codigos}</>}
                   {existencias && <> · hay {fmtCantidad(existencias.get(m.id) ?? 0, m.unidad_base)}</>}
                 </span>
               </li>

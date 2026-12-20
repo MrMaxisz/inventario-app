@@ -9,6 +9,7 @@ import { Aviso, Cargando, ErrorDeCarga, Llave, Pill, Vacio } from '../ui/Estados
 import { PaginaCatalogo } from './Catalogo';
 import { PreciosPagados } from './PreciosPagados';
 import { leerNumero, refrescarCatalogo, useMaterialesCatalogo, usePermisosCatalogo, usePreciosMaterial, useUnidades, type Material } from './api';
+import { useCodigosProveedor } from '../lib/catalogo';
 
 type FilaAlterna = { clave: string; unidad: string; factor: string };
 let contador = 0;
@@ -21,6 +22,8 @@ export function FichaMaterial() {
   const materiales = useMaterialesCatalogo();
   const permisos = usePermisosCatalogo();
   const material = materiales.data?.find((m) => m.id === materialId);
+  const codigos = useCodigosProveedor();
+  const deEste = material ? codigos.data?.get(material.id) : undefined;
 
   if (materiales.isPending || permisos.cargando) return <PaginaCatalogo><Cargando /></PaginaCatalogo>;
   if (materiales.isError) return <PaginaCatalogo><ErrorDeCarga error={materiales.error} reintentar={() => void materiales.refetch()} /></PaginaCatalogo>;
@@ -31,6 +34,13 @@ export function FichaMaterial() {
         <Link to="/catalogo" className="text-sm text-tenue hover:text-tinta">← Catálogo</Link>
         <h1 className="text-2xl font-bold">{nuevo ? 'Nuevo material' : material?.descripcion ?? 'Material'}</h1>
         {material && <p className="flex flex-wrap items-center gap-2 text-sm text-tenue"><span className="font-mono">{material.codigo}</span>{!material.activo && <Pill tipo="error">Desactivado</Pill>}</p>}
+        {deEste && deEste.length > 0 && (
+          <ul className="mt-1 flex flex-wrap gap-2 text-sm" aria-label="Proveedores y sus códigos">
+            {deEste.map((c) => (
+              <li key={`${c.proveedor}-${c.sku}`} className="chip"><span className="font-semibold">{c.proveedor}</span>&nbsp;<span className="font-mono text-xs">{c.sku}</span></li>
+            ))}
+          </ul>
+        )}
       </div>
       {!nuevo && !material ? (
         <Vacio titulo="No encontramos este material">Puede que el enlace esté incompleto.</Vacio>

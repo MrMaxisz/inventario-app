@@ -2385,6 +2385,11 @@ isOneToOne: false
 "cerrar_imprevisto":
 { Args: { "p_estado": string,"p_id": string,"p_nota": string }; Returns: undefined
                            },
+"codigos_proveedor":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "material_id": string,"proveedor": string,"sku": string
+            }[]
+                           },
 "comparativo_cotizaciones":
 { Args: { "p_requisicion": string }; Returns: {
               "completa": boolean,"cotizacion_id": string,"credito_dias": number,"elegida": boolean,"entrega_dias": number,"fecha": string,"lineas_cotizadas": number,"lineas_totales": number,"mas_barata": boolean,"motivo_eleccion": string,"proveedor": string,"referencia": string,"subtotal_usd": number,"total_usd": number,"transporte": string,"transporte_usd": number,"valida_hasta": string,"vencida": boolean
