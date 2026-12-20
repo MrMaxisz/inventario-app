@@ -117,7 +117,7 @@ function SeccionFoto({ material, puedeCambiar }: { material: Material; puedeCamb
       <FotoMaterial key={visible ?? 'sin'} foto={visible} alt={`Foto de ${material.descripcion}`} tamano="ficha" />
       <div className="grid gap-2 text-sm">
         {visible ? (
-          <p className="text-tenue">{propia ? 'Foto tomada por el equipo.' : <>Foto de referencia de <span className="font-medium text-tinta">{material.foto_fuente}</span>. Puede no coincidir en color o tamaño con lo que llega.</>}</p>
+          <p className="text-tenue">{propia ? 'Foto tomada por el equipo.' : <>Foto de referencia de <span className="font-medium text-tinta">{material.foto_fuente}</span>. Puede no coincidir en modelo, color o tamaño con lo que llega.</>}</p>
         ) : (
           <p className="text-tenue">Este material todavía no tiene foto.</p>
         )}
