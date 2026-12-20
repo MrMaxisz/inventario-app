@@ -14,9 +14,14 @@ export function AvisoVersionNueva() {
   } = useRegisterSW({
     onRegisteredSW(_url, registro) {
       if (!registro) return;
-      setInterval(() => {
+      const revisar = () => {
         if (navigator.onLine) void registro.update();
-      }, REVISAR_CADA);
+      };
+      setInterval(revisar, REVISAR_CADA);
+      // Al volver a la app (otra pestaña, el teléfono desbloqueado) también se revisa.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') revisar();
+      });
     },
   });
 

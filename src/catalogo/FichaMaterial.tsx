@@ -14,6 +14,8 @@ import { useCodigosProveedor } from '../lib/catalogo';
 type FilaAlterna = { clave: string; unidad: string; factor: string };
 let contador = 0;
 const nuevaClave = () => `a${++contador}`;
+/** Valor del selector de categoría para escribir una nueva. */
+const OTRA = '__otra__';
 
 /** Ficha de un material: ver, crear o editar (según el permiso), con sus presentaciones y precios de lista. */
 export function FichaMaterial() {
@@ -119,6 +121,7 @@ function FormMaterial({ material, existentes }: { material?: Material; existente
   }, [params, setParams]);
 
   const categorias = useMemo(() => [...new Set(existentes.map((m) => m.categoria))].sort((a, b) => a.localeCompare(b, 'es')), [existentes]);
+  const [otraCategoria, setOtraCategoria] = useState(false);
   const usadas = new Set(alternas.map((a) => a.unidad));
 
   function validar(): string | null {
@@ -225,8 +228,19 @@ function FormMaterial({ material, existentes }: { material?: Material; existente
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1">
           <span className="etiqueta">Categoría</span>
-          <input id="material-categoria" className="campo" list="categorias-material" autoComplete="off" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ej.: Cables (si la dejas vacía: General)" />
-          <datalist id="categorias-material">{categorias.map((c) => <option key={c} value={c} />)}</datalist>
+          <select id="material-categoria" className="campo" value={otraCategoria ? OTRA : categoria}
+            onChange={(e) => {
+              if (e.target.value === OTRA) { setOtraCategoria(true); setCategoria(''); }
+              else { setOtraCategoria(false); setCategoria(e.target.value); }
+            }}>
+            <option value="">Sin categoría (queda en General)</option>
+            {categorias.map((c) => <option key={c} value={c}>{c}</option>)}
+            <option value={OTRA}>Otra categoría nueva…</option>
+          </select>
+          {otraCategoria && (
+            <input aria-label="Nombre de la categoría nueva" className="campo" autoComplete="off" autoFocus value={categoria}
+              onChange={(e) => setCategoria(e.target.value)} placeholder="Escribe la categoría nueva" />
+          )}
         </label>
         <label className="grid gap-1">
           <span className="etiqueta">Especificación (opcional)</span>
