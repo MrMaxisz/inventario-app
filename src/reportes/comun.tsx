@@ -107,19 +107,7 @@ export function BotonExportar({ archivo, hojas, deshabilitado }: { archivo: () =
   );
 }
 
-/**
- * Trae todas las filas de una consulta, de 1000 en 1000
- * (la API de Supabase devuelve como máximo 1000 por petición).
- */
-export async function traerTodo<T>(pedir: (desde: number, hasta: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
-  const todas: T[] = [];
-  for (let desde = 0; ; desde += 1000) {
-    const { data, error } = await pedir(desde, desde + 999);
-    if (error) throw error;
-    todas.push(...(data ?? []));
-    if (!data || data.length < 1000) return todas;
-  }
-}
+export { traerTodo } from '../lib/paginar';
 
 /** Divide una lista en grupos (para filtros «in» que no hagan la dirección demasiado larga). */
 export function enGrupos<T>(lista: T[], tam = 150): T[][] {

@@ -4,6 +4,7 @@ import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { supabase, type Enums, type RolProyecto, type Tablas } from '../lib/supabase';
 import { useSesion } from '../auth/sesion';
 import { puedeVerPreciosPagados } from '../usuarios/permisos';
+import { traerTodo } from '../lib/paginar';
 
 export type Material = Tablas['materiales']['Row'] & { alternas: { unidad: string; factor: number }[] };
 export type Proveedor = Tablas['proveedores']['Row'];
@@ -66,18 +67,16 @@ export function useMaterialesCatalogo() {
     queryKey: ['catalogo', 'materiales-todos'],
     queryFn: async (): Promise<Material[]> => {
       const [mats, alternas] = await Promise.all([
-        supabase.from('materiales').select('*').order('descripcion'),
-        supabase.from('material_unidades').select('material_id, unidad, factor'),
+        traerTodo((d, h) => supabase.from('materiales').select('*').order('descripcion').order('id').range(d, h)),
+        traerTodo((d, h) => supabase.from('material_unidades').select('material_id, unidad, factor').order('material_id').order('unidad').range(d, h)),
       ]);
-      if (mats.error) throw mats.error;
-      if (alternas.error) throw alternas.error;
       const por = new Map<string, { unidad: string; factor: number }[]>();
-      for (const a of alternas.data) {
+      for (const a of alternas) {
         const lista = por.get(a.material_id) ?? [];
         lista.push({ unidad: a.unidad, factor: Number(a.factor) });
         por.set(a.material_id, lista);
       }
-      return mats.data.map((m) => ({ ...m, alternas: (por.get(m.id) ?? []).sort((a, b) => b.factor - a.factor) }));
+      return mats.map((m) => ({ ...m, alternas: (por.get(m.id) ?? []).sort((a, b) => b.factor - a.factor) }));
     },
   });
 }

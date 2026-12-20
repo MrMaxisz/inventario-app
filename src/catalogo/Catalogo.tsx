@@ -1,13 +1,15 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { BarraSuperior } from '../layout/BarraSuperior';
-import { fmtCantidad } from '../lib/formato';
+import { fmtCantidad, fmtNumero } from '../lib/formato';
 import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
 import { useMaterialesCatalogo, usePermisosCatalogo } from './api';
 import { Proveedores } from './Proveedores';
 import { Unidades } from './Unidades';
 
 type Pestana = 'materiales' | 'proveedores' | 'unidades';
+
+const POR_TANDA = 200;
 
 /** Marco de las pantallas del catálogo (fuera de un proyecto: es común a todos). */
 export function PaginaCatalogo({ children }: { children: ReactNode }) {
@@ -68,32 +70,34 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
   const [buscar, setBuscar] = useState('');
   const [categoria, setCategoria] = useState<string | null>(null);
   const [inactivos, setInactivos] = useState(false);
+  // Con miles de materiales no se dibujan todos de una vez: se muestran por tandas.
+  const [mostrar, setMostrar] = useState(POR_TANDA);
 
   const categorias = useMemo(
     () => [...new Set((materiales.data ?? []).map((m) => m.categoria))].sort((a, b) => a.localeCompare(b, 'es')),
     [materiales.data],
   );
   const filas = useMemo(() => {
-    const texto = buscar.trim().toLowerCase();
-    return (materiales.data ?? []).filter(
-      (m) =>
-        (inactivos || m.activo) &&
-        (!categoria || m.categoria === categoria) &&
-        (!texto || `${m.codigo} ${m.descripcion} ${m.especificacion ?? ''}`.toLowerCase().includes(texto)),
-    );
+    const palabras = buscar.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return (materiales.data ?? []).filter((m) => {
+      if (!(inactivos || m.activo) || (categoria && m.categoria !== categoria)) return false;
+      const hay = `${m.codigo} ${m.descripcion} ${m.especificacion ?? ''}`.toLowerCase();
+      return palabras.every((p) => hay.includes(p));
+    });
   }, [materiales.data, buscar, categoria, inactivos]);
+  const visibles = filas.slice(0, mostrar);
   const totalInactivos = (materiales.data ?? []).filter((m) => !m.activo).length;
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <input id="buscar-catalogo" className="campo min-w-0 flex-1" placeholder="Buscar por nombre, código o especificación…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+        <input id="buscar-catalogo" className="campo min-w-0 flex-1" placeholder="Buscar por nombre, código o especificación…" value={buscar} onChange={(e) => { setBuscar(e.target.value); setMostrar(POR_TANDA); }} />
         {puedeCrear && <Link to="/catalogo/materiales/nuevo" className="boton-principal">＋ Nuevo material</Link>}
       </div>
       <div className="fila-chips" role="group" aria-label="Filtrar materiales">
-        <button className={`chip shrink-0 ${!categoria ? 'chip-activo' : ''}`} onClick={() => setCategoria(null)}>Todas</button>
+        <button className={`chip shrink-0 ${!categoria ? 'chip-activo' : ''}`} onClick={() => { setCategoria(null); setMostrar(POR_TANDA); }}>Todas</button>
         {categorias.map((c) => (
-          <button key={c} className={`chip shrink-0 ${categoria === c ? 'chip-activo' : ''}`} onClick={() => setCategoria(categoria === c ? null : c)}>{c}</button>
+          <button key={c} className={`chip shrink-0 ${categoria === c ? 'chip-activo' : ''}`} onClick={() => { setCategoria(categoria === c ? null : c); setMostrar(POR_TANDA); }}>{c}</button>
         ))}
         {totalInactivos > 0 && (
           <button className={`chip shrink-0 ${inactivos ? 'chip-activo' : ''}`} onClick={() => setInactivos((v) => !v)}>Incluir desactivados ({totalInactivos})</button>
@@ -104,10 +108,13 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
         <Vacio titulo="No hay materiales que coincidan">{puedeCrear ? 'Prueba con otra búsqueda o agrega el material nuevo.' : 'Prueba con otra búsqueda o quita los filtros.'}</Vacio>
       ) : (
         <>
-          <p className="text-sm text-tenue">{filas.length} {filas.length === 1 ? 'material' : 'materiales'}</p>
+          <p className="text-sm text-tenue">
+            {fmtNumero(filas.length)} {filas.length === 1 ? 'material' : 'materiales'}
+            {filas.length > mostrar && ` · se muestran los primeros ${fmtNumero(mostrar)}; escribe en el buscador para encontrar uno`}
+          </p>
           {/* Celular: lista */}
           <ul className="tarjeta divide-y divide-linea md:hidden">
-            {filas.map((m) => (
+            {visibles.map((m) => (
               <li key={m.id}>
                 <Link to={`/catalogo/materiales/${m.id}`} className="grid gap-0.5 px-3 py-2.5 active:bg-suave">
                   <span className="flex items-baseline justify-between gap-3">
@@ -135,7 +142,7 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {filas.map((m) => (
+                {visibles.map((m) => (
                   <tr key={m.id} className="hover:bg-suave">
                     <td className="whitespace-nowrap px-3 py-2 font-mono text-xs text-tenue">{m.codigo}</td>
                     <td className="px-3 py-2">
@@ -152,6 +159,11 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
               </tbody>
             </table>
           </div>
+          {filas.length > mostrar && (
+            <button className="boton justify-self-center" onClick={() => setMostrar((n) => n + POR_TANDA)}>
+              Mostrar {fmtNumero(Math.min(POR_TANDA, filas.length - mostrar))} más
+            </button>
+          )}
         </>
       )}
     </div>

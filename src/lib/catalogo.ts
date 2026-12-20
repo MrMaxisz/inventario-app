@@ -1,6 +1,7 @@
 // Catálogo común (materiales con sus unidades y proveedores) para los formularios de registro.
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabase';
+import { traerTodo } from './paginar';
 
 export type UnidadMaterial = { unidad: string; factor: number };
 
@@ -20,18 +21,16 @@ export function useMateriales() {
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<MaterialCatalogo[]> => {
       const [mats, alternas] = await Promise.all([
-        supabase.from('materiales').select('id, codigo, descripcion, categoria, unidad_base').eq('activo', true).order('descripcion'),
-        supabase.from('material_unidades').select('material_id, unidad, factor'),
+        traerTodo((d, h) => supabase.from('materiales').select('id, codigo, descripcion, categoria, unidad_base').eq('activo', true).order('descripcion').order('id').range(d, h)),
+        traerTodo((d, h) => supabase.from('material_unidades').select('material_id, unidad, factor').order('material_id').order('unidad').range(d, h)),
       ]);
-      if (mats.error) throw mats.error;
-      if (alternas.error) throw alternas.error;
       const por = new Map<string, UnidadMaterial[]>();
-      for (const a of alternas.data) {
+      for (const a of alternas) {
         const lista = por.get(a.material_id) ?? [];
         lista.push({ unidad: a.unidad, factor: Number(a.factor) });
         por.set(a.material_id, lista);
       }
-      return mats.data.map((m) => ({
+      return mats.map((m) => ({
         ...m,
         unidades: [
           { unidad: m.unidad_base, factor: 1 },
