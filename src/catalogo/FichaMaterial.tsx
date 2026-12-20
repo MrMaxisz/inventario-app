@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -10,6 +10,7 @@ import { PaginaCatalogo } from './Catalogo';
 import { PreciosPagados } from './PreciosPagados';
 import { leerNumero, refrescarCatalogo, useMaterialesCatalogo, usePermisosCatalogo, usePreciosMaterial, useUnidades, type Material } from './api';
 import { useCodigosProveedor } from '../lib/catalogo';
+import { FotoMaterial, fotoVisible, quitarFotoPropia, subirFotoPropia } from './FotoMaterial';
 
 type FilaAlterna = { clave: string; unidad: string; factor: string };
 let contador = 0;
@@ -42,6 +43,7 @@ export function FichaMaterial() {
           </p>
         )}
       </div>
+      {material && <SeccionFoto material={material} puedeCambiar={permisos.editar} />}
       {deEste && deEste.length > 0 && (
         <section className="tarjeta" aria-labelledby="titulo-proveedores">
           <h2 id="titulo-proveedores" className="border-b border-linea px-4 py-2.5 text-sm font-semibold">
@@ -69,6 +71,68 @@ export function FichaMaterial() {
       {material && permisos.verPrecios && <PreciosMaterial material={material} puedeEditar={permisos.editar} />}
       {material && permisos.verPreciosPagados && <PreciosPagados key={material.id} material={material} />}
     </PaginaCatalogo>
+  );
+}
+
+function SeccionFoto({ material, puedeCambiar }: { material: Material; puedeCambiar: boolean }) {
+  const qc = useQueryClient();
+  const [trabajando, setTrabajando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const propia = material.foto_propia;
+  const visible = fotoVisible(material);
+
+  async function elegir(e: ChangeEvent<HTMLInputElement>) {
+    const archivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!archivo) return;
+    setError(null);
+    setTrabajando(true);
+    try {
+      await subirFotoPropia(material.id, archivo, material.foto_propia);
+      await refrescarCatalogo(qc);
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setTrabajando(false);
+    }
+  }
+
+  async function quitar() {
+    if (!propia || !window.confirm(material.foto ? '¿Quitar tu foto? Volverá a verse la del proveedor.' : '¿Quitar la foto de este material?')) return;
+    setError(null);
+    setTrabajando(true);
+    try {
+      await quitarFotoPropia(material.id, propia);
+      await refrescarCatalogo(qc);
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setTrabajando(false);
+    }
+  }
+
+  if (!visible && !puedeCambiar) return null;
+  return (
+    <section className="tarjeta flex flex-col gap-3 p-4 sm:flex-row sm:items-end" aria-label="Foto del material">
+      <FotoMaterial key={visible ?? 'sin'} foto={visible} alt={`Foto de ${material.descripcion}`} tamano="ficha" />
+      <div className="grid gap-2 text-sm">
+        {visible ? (
+          <p className="text-tenue">{propia ? 'Foto tomada por el equipo.' : <>Foto de referencia de <span className="font-medium text-tinta">{material.foto_fuente}</span>. Puede no coincidir en color o tamaño con lo que llega.</>}</p>
+        ) : (
+          <p className="text-tenue">Este material todavía no tiene foto.</p>
+        )}
+        {puedeCambiar && (
+          <div className="flex flex-wrap gap-2">
+            <label className={`boton ${trabajando ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
+              {trabajando ? 'Guardando…' : propia ? 'Cambiar foto' : visible ? 'Cambiar por una foto propia' : 'Subir una foto'}
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => void elegir(e)} disabled={trabajando} />
+            </label>
+            {propia && <button type="button" className="boton" onClick={() => void quitar()} disabled={trabajando}>{material.foto ? 'Quitar mi foto' : 'Quitar foto'}</button>}
+          </div>
+        )}
+        {error && <Aviso tipo="error">{error}</Aviso>}
+      </div>
+    </section>
   );
 }
 

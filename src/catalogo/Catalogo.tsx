@@ -4,6 +4,7 @@ import { BarraSuperior } from '../layout/BarraSuperior';
 import { fmtCantidad, fmtNumero } from '../lib/formato';
 import { Cargando, ErrorDeCarga, Pill, Vacio } from '../ui/Estados';
 import { textoCodigos, useCodigosProveedor } from '../lib/catalogo';
+import { FotoMaterial, fotoVisible } from './FotoMaterial';
 import { useMaterialesCatalogo, usePermisosCatalogo } from './api';
 import { Proveedores } from './Proveedores';
 import { Unidades } from './Unidades';
@@ -118,7 +119,9 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
           <ul className="tarjeta divide-y divide-linea md:hidden">
             {visibles.map((m) => (
               <li key={m.id}>
-                <Link to={`/catalogo/materiales/${m.id}`} className="grid gap-0.5 px-3 py-2.5 active:bg-suave">
+                <Link to={`/catalogo/materiales/${m.id}`} className="flex items-center gap-3 px-3 py-2.5 active:bg-suave">
+                  <FotoMaterial foto={fotoVisible(m)} alt={m.descripcion} tamano="lista" />
+                  <span className="grid min-w-0 flex-1 gap-0.5">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 font-semibold">{m.descripcion}</span>
                     {!m.activo && <Pill tipo="error">Desactivado</Pill>}
@@ -126,6 +129,7 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
                   {codigos.data?.has(m.id) && <span className="text-sm text-tenue">{textoCodigos(codigos.data.get(m.id))}</span>}
                   <span className="truncate text-sm text-tenue">
                     {m.codigo} · {m.categoria} · en {m.unidad_base}{m.alternas.length > 0 && ` · ${m.alternas.map((a) => `${a.unidad} = ${fmtCantidad(a.factor, m.unidad_base)}`).join(', ')}`}
+                  </span>
                   </span>
                 </Link>
               </li>
@@ -136,6 +140,7 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-tenue">
                 <tr className="border-b border-linea">
+                  <th className="w-16 px-3 py-2 font-medium"><span className="sr-only">Foto</span></th>
                   <th className="px-3 py-2 font-medium">Código</th>
                   <th className="px-3 py-2 font-medium">Material</th>
                   <th className="px-3 py-2 font-medium">Categoría</th>
@@ -147,6 +152,7 @@ function Materiales({ puedeCrear }: { puedeCrear: boolean }) {
               <tbody className="divide-y divide-linea">
                 {visibles.map((m) => (
                   <tr key={m.id} className="hover:bg-suave">
+                    <td className="px-3 py-1.5"><FotoMaterial foto={fotoVisible(m)} alt={m.descripcion} tamano="lista" /></td>
                     <td className="whitespace-nowrap px-3 py-2 font-mono text-xs text-tenue">{m.codigo}</td>
                     <td className="px-3 py-2">
                       <Link to={`/catalogo/materiales/${m.id}`} className="font-medium hover:underline">{m.descripcion}</Link>

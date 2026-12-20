@@ -731,14 +731,14 @@ isOneToOne: false
                   ]
                 },"materiales": {
                   Row: {
-                    "activo": boolean,"categoria": string,"codigo": string,"creado_en": string,"creado_por": string | null,"descripcion": string,"especificacion": string | null,"id": string,"stock_minimo": number,"unidad_base": string
+                    "activo": boolean,"categoria": string,"codigo": string,"creado_en": string,"creado_por": string | null,"descripcion": string,"especificacion": string | null,"foto": string | null,"foto_fuente": string | null,"foto_propia": string | null,"id": string,"stock_minimo": number,"unidad_base": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"categoria"?: string,"codigo": string,"creado_en"?: string,"creado_por"?: string | null,"descripcion": string,"especificacion"?: string | null,"id"?: string,"stock_minimo"?: number,"unidad_base": string
+                    "activo"?: boolean,"categoria"?: string,"codigo": string,"creado_en"?: string,"creado_por"?: string | null,"descripcion": string,"especificacion"?: string | null,"foto"?: string | null,"foto_fuente"?: string | null,"foto_propia"?: string | null,"id"?: string,"stock_minimo"?: number,"unidad_base": string
                   }
                   Update: {
-                    "activo"?: boolean,"categoria"?: string,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string,"especificacion"?: string | null,"id"?: string,"stock_minimo"?: number,"unidad_base"?: string
+                    "activo"?: boolean,"categoria"?: string,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string,"especificacion"?: string | null,"foto"?: string | null,"foto_fuente"?: string | null,"foto_propia"?: string | null,"id"?: string,"stock_minimo"?: number,"unidad_base"?: string
                   }
                   Relationships: [
                     {
