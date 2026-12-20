@@ -6,6 +6,12 @@
 -- Se puede correr varias veces: lo que ya existe no se duplica ni se cambia.
 begin;
 
+-- Las dos unidades que usa este catálogo (si ya existen, no se cambian).
+insert into public.unidades (codigo, nombre, tipo) values
+  ('u', 'unidad', 'conteo'),
+  ('m', 'metro', 'longitud')
+on conflict (codigo) do nothing;
+
 insert into public.proveedores (nombre, tipo, telefono)
 select x.n, 'empresa', x.t from jsonb_to_recordset($cat$[{"n": "Celasa", "t": null}, {"n": "Vidrí", "t": null}, {"n": "Prestelectro", "t": null}, {"n": "MADESA", "t": "2522-5300"}, {"n": "ESINSA", "t": null}, {"n": "Dismatel", "t": "2239-8500"}, {"n": "SESA", "t": "2249-3900"}]$cat$::jsonb) as x(n text, t text)
 on conflict (lower(nombre)) do nothing;
